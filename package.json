@@ -1,0 +1,20 @@
+{
+  "name": "ai-career-workbench",
+  "private": true,
+  "version": "0.0.1",
+  "workspaces": [
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace apps/web",
+    "build:web": "npm run build --workspace apps/web",
+    "lint:web": "npm run lint --workspace apps/web",
+    "typecheck:web": "npm run typecheck --workspace apps/web"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ai-career-workbench": "file:"
+  }
+}
