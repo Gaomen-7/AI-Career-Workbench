@@ -79,9 +79,9 @@
 
 ## 7. 未验证项 / 未执行项（明示，不宣称通过）
 
-- 【未验证】GitHub Actions 远端实际运行：workflow 已提交就绪，但仓库未推送远端（按要求本地 commit 为止）；本地等价命令全部实测通过。
+- 【已实现且已验证】GitHub Actions 远端实际运行（2026-12-15 推送后补验）：commit db43882 已推送至 github.com/Gaomen-7/AI-Career-Workbench main；CI run 49506527985 结论 **success**，Web（lint/typecheck/build）与 API（ruff/mypy/pytest + PostgreSQL service container）两个 job 均 success。https://github.com/Gaomen-7/AI-Career-Workbench/actions/runs/49506527985
 - 【未验证】数据库备份/恢复演练：README 提供命令，未实际执行恢复验证。
-- 【未验证】Linux/macOS 启动路径（README 已给差异说明；CI 若远端运行可覆盖 Linux 路径）。
+- 【未验证】Linux/macOS 本地启动路径（README 已给差异说明；CI 已在 ubuntu-latest 实测通过 Linux 下的安装、迁移与测试）。
 - 【未验证】Docker Hub 直连恢复后的原始拉取路径（当前依赖镜像源 + retag）。
 - 未执行（超出 P0 范围）：真实 LLM 调用评估、业务功能测试、安全渗透类测试（P1+ 测试矩阵）。
 - 无【验证失败】遗留项。
