@@ -1,13 +1,15 @@
 # AI Career Workbench V3.0
 # P1 — JD Intelligence Engine 最终详细设计
 
-- 文档版本：1.2 Final Design Baseline（Review Revision R1）
+- 文档版本：1.3 Final Design Baseline（Design Amendment — ADR-P1-006/007）
 - 日期：2026-12-15
 - 修订记录：R1（2026-12-15）— 按 PO/架构审查意见更新 §13/§15 文档同步状态；§0.1/§8.2 明确 MockProvider 与 JDFixtureProvider 区分及默认 `jd_fixture`；§7.4 补充元数据并发策略；§7.7/§7.10 同步命名。详见 docs/dev-log/P1_LOG.md。
-- 对应阶段：P1-T0b — Architecture Decision & Design Freeze
-- 设计状态：Product Owner 五项决策全部批准
+- 修订记录：R2（2026-12-15）— PO 正式批准设计修订：ADR-P1-006（BR-05 方案 A，requirements 新增 requirement_type_source）、ADR-P1-007（Revision 双重去重）、Analysis schema_version 1.0→1.1；修订 §0/§2.4/§3.2/§5.3/§5.5/§5.6/§5.9/§7.4/§7.7/§10.2/§11/§12.2。详见 docs/dev-log/P1_LOG.md §9。
+- 修订记录：R3（2026-12-15）— ChatGPT 最终文档一致性修订：§13 P1-T0b 状态更新为 CLOSED — Architecture & Design Freeze（历史记录保留）；§5.8 补充 idempotency operation 规范化命名（集合级 jobs:create，ADR-P1-003 决策不变）。详见 docs/dev-log/P1_LOG.md §10。
+- 对应阶段：P1-T0b — Architecture Decision & Design Freeze（含 2026-12-15 设计修订）
+- 设计状态：Product Owner 五项决策全部批准；设计修订 ADR-P1-006/007 与 schema_version 1.1 已批准
 - 编码状态：**未授权；本文件不是业务编码授权**
-- 基线提交：`b5c0604b0d110abd150b2998f61489e4ece6ff3d`（来自 P1-T0 豆包只读核验报告）
+- 基线提交：`b5c0604b0d110abd150b2998f61489e4ece6ff3d`（来自 P1-T0 豆包只读核验报告）；文档修订基线 `a19d8dabd02cbabd04c77c3a98af220edbdc6c9d`（T0b 文档独立提交）
 - 仓库：<https://github.com/Gaomen-7/AI-Career-Workbench>
 
 > 本文是 P1 的设计基线。凡标记为“设计要求”的内容，是后续实施必须遵循的契约；凡标记为“默认参数”的数值，是初始配置建议，真实模型供应商选定后仍须验证。本文不表示任何功能已经实现或测试通过。
@@ -26,6 +28,8 @@ Product Owner 已明确批准以下五项架构决策：
 
 补充意见：无。
 
+2026-12-15 设计修订（PO 正式批准）：ADR-P1-006 — BR-05 采用方案 A，requirements 新增 `requirement_type_source`；ADR-P1-007 — Revision 复用须 content_hash 与规范化 metadata_json 双重一致；Analysis `schema_version` 升级为 1.1。
+
 ### 0.1 已冻结的核心原则
 
 - P1 仅实施全局功能 `F01 — JD Intelligence`，只分析岗位侧信息。
@@ -37,6 +41,8 @@ Product Owner 已明确批准以下五项架构决策：
 - Run 与 Analysis 具有独立状态机；用户审核不延长后台任务运行生命周期。
 - P1 JD Workflow 默认使用 JD Fixture Provider（建议配置名 `jd_fixture`），无网络、无付费 API；保留现有 echo MockProvider 及其全部既有测试。不允许真实 LLM、网络调用或付费 API。真实 LLM 供应商、SDK/HTTP 依赖及发送真实 JD 的能力，必须另行批准。
 - 证据引用必须逐字可定位到 JD 原文；后端 offset 采用 Python Unicode code point 半开区间，前端负责 UTF-16 转换。
+- requirements 区分能力识别来源（`source_type`）与必要性分类来源（`requirement_type_source`），两者独立，不得混淆（ADR-P1-006）。
+- Revision 复用须 `content_hash` 与规范化 `metadata_json` 同时一致于最新 Revision（ADR-P1-007）。
 - CI 中 PostgreSQL 不可用必须失败；本地开发测试可按既有策略 skip。
 - 只能通过新增 Alembic migration 扩展数据库，绝不修改已应用的 `0001_baseline.py`。
 
@@ -141,13 +147,13 @@ P1 内部模块全部属于 F01：
 
 **BR-01 技术名词不等于工程能力。** 例如 LangGraph 是技术名词；Agent 工作流设计、状态管理、工具调用治理是能力维度。模型必须根据 JD 证据判断，不得机械映射或过度推断。
 
-**BR-02 来源类型：** `explicit`（原文明确）、`inferred`（合理推断）。`unknown` 信息统一放入 `unknowns`，不作为已识别能力写入 requirements，不计入能力统计。
+**BR-02 来源类型：** `explicit`（原文明确）、`inferred`（合理推断），指能力识别来源；必要性分类来源另由 `requirement_type_source` 表达（BR-05、ADR-P1-006）。`unknown` 信息统一放入 `unknowns`，不作为已识别能力写入 requirements，不计入能力统计。
 
 **BR-03 要求类型：** `required`、`preferred`、`unspecified`。必要/加分分类与重要程度相互独立。
 
 **BR-04 重要程度：** `critical`、`high`、`medium`、`low`、`unknown`。这是基于 JD 职责关系的定性分析，不是企业披露的招聘权重。
 
-**BR-05 推断保守：** inferred 能力默认 `requirement_type=unspecified`；只有当原文证据同时支持该能力及其必要/加分属性时，才允许赋予 `required` 或 `preferred`。不得从某技术名词的 required 属性自动继承其推断能力的 required 属性。
+**BR-05 推断保守与双来源：** inferred 能力默认 `requirement_type=unspecified`。能力识别来源由 `source_type` 表达，必要性分类来源由 `requirement_type_source`（`explicit`/`inferred`）表达，两者独立、不得混淆（ADR-P1-006）。只有当原文明确支持该能力的必要/加分属性（`requirement_type_source=explicit` 且存在有效 evidence）时，才允许赋予 `required` 或 `preferred`；`requirement_type_source=inferred` 时 `requirement_type` 必须为 `unspecified`。不得从某技术名词的 required 属性自动继承其推断能力的 required 属性。`source_type=inferred` 必填 `reasoning_summary`。
 
 **BR-06 非技能条件：** 学历、工作年限、地点、语言、签证、出差等条件单独结构化，保留原文、否定、AND/OR、范围及任选关系，不得转换为工程能力。
 
@@ -177,6 +183,7 @@ taxonomy 需要带版本号，当前为 `taxonomy_version=1.0`。扩展类别不
   "description": "设计和构建具备明确状态与控制流的 Agent 工作流",
   "technologies": ["LangGraph"],
   "requirement_type": "unspecified",
+  "requirement_type_source": "inferred",
   "importance": "high",
   "source_type": "inferred",
   "reasoning_summary": "JD 要求构建 Agent 应用并提到 LangGraph；工作流设计是相关能力推断，但原文未明确说明其为硬性条件。",
@@ -186,7 +193,7 @@ taxonomy 需要带版本号，当前为 `taxonomy_version=1.0`。扩展类别不
 }
 ```
 
-模型只输出 `segment_id` 和逐字 `quote`，不得生成数据库 ID、字符 offset、Run 状态或用户确认状态。offset 由后端计算。
+模型只输出 `segment_id` 和逐字 `quote`，不得生成数据库 ID、字符 offset、Run 状态或用户确认状态。offset 由后端计算。`source_type` 为能力识别来源，`requirement_type_source` 为必要性分类来源；推断能力在原文对其必要性有明确表述时可标 `required`（`source_type=inferred`、`requirement_type_source=explicit`），见 ADR-P1-006。
 
 ### 3.3 报告结构
 
@@ -273,7 +280,7 @@ apps/api/app/
 | metadata_json | JSONB | Revision 创建时 title/company/source_url 快照 |
 | created_at | TIMESTAMPTZ | NOT NULL |
 
-唯一约束 `(job_id, version)`。Revision 版本按 job 行锁定后递增。只修改岗位元数据不创建新 JD Revision；修改 JD 正文才创建新 Revision。内容 hash 相同则不创建重复正文版本。
+唯一约束 `(job_id, version)`。Revision 版本按 job 行锁定后递增。不带 jd_text 的纯元数据更新不创建新 JD Revision。Revision 复用须 `content_hash` 与规范化 `metadata_json` 同时一致于最新 Revision（ADR-P1-007）；正文相同但元数据快照不同则创建新 Revision，保留历史元数据快照。规范化元数据：固定键 title/company/source_url、键排序、紧凑 JSON、`ensure_ascii=False`、缺失显式 null；不静默 trim 或改写元数据。`content_hash` 只计算 raw_jd UTF-8 字节 SHA-256。
 
 ### 5.4 `runs`
 
@@ -308,7 +315,7 @@ apps/api/app/
 | version | INTEGER | 同一 job_revision 内递增 |
 | status | VARCHAR(20) | draft/confirmed/superseded |
 | origin | VARCHAR(20) | llm/manual |
-| schema_version | VARCHAR(30) | 结构契约版本 |
+| schema_version | VARCHAR(30) | 结构契约版本，P1 固定 1.1（2026-12-15 修订） |
 | taxonomy_version | VARCHAR(30) | 能力分类版本 |
 | summary_json | JSONB | 岗位概要、职责、技术栈、非技能条件及 evidence |
 | unknowns_json | JSONB | 未知项 |
@@ -330,13 +337,16 @@ apps/api/app/
 | description | TEXT | 能力描述 |
 | technologies | JSONB | 技术标签数组 |
 | requirement_type | VARCHAR(30) | required/preferred/unspecified |
+| requirement_type_source | VARCHAR(20) | NOT NULL，explicit/inferred；必要性分类来源（ADR-P1-006） |
 | importance | VARCHAR(20) | critical/high/medium/low/unknown |
-| source_type | VARCHAR(20) | explicit/inferred |
+| source_type | VARCHAR(20) | explicit/inferred；能力识别来源 |
 | reasoning_summary | TEXT | inferred 必填，explicit 可选 |
 | sort_order | INTEGER | 展示顺序 |
 | created_at | TIMESTAMPTZ | NOT NULL |
 
 唯一约束 `(analysis_id, capability_key)`。unknown 项不写入 requirements，放入 unknowns_json。
+
+确定性规则（T1 结构校验，ADR-P1-006）：`required`/`preferred` ⇒ `requirement_type_source=explicit` 且存在有效 evidence；`requirement_type_source=inferred` ⇒ `requirement_type=unspecified`；`source_type=inferred` ⇒ `reasoning_summary` 必填。证据的语义真实性由 T3 工作流与人工审核（P1-07）负责。
 
 ### 5.7 `requirement_evidence`
 
@@ -357,7 +367,7 @@ apps/api/app/
 | 字段 | 类型 | 规则 |
 |---|---|---|
 | id | UUID | PK |
-| operation | VARCHAR(200) | 规范化操作名，含目标资源 ID（如 `jobs.update:{job_id}`） |
+| operation | VARCHAR(200) | 规范化操作名；已存在资源含目标 ID（如 `jobs.update:{job_id}`），创建类为集合级（如 `jobs:create`） |
 | idempotency_key | VARCHAR(128) | 客户端生成 |
 | request_hash | CHAR(64) | 规范化请求指纹 SHA-256 |
 | resource_type | VARCHAR(50) | job/run/analysis |
@@ -369,6 +379,12 @@ apps/api/app/
 唯一约束 `(operation, idempotency_key)`。P1 暂不自动清理幂等记录，避免在重试窗口内重复执行；未来如需清理，必须单独定义保留期和清理机制。
 
 所有有状态的 POST/PATCH 必须携带 `Idempotency-Key`；GET 不需要。记录与业务写入在同一数据库事务中提交。相同 key、相同 request_hash 返回原 status/body；相同 key、不同 request_hash 返回 409 `idempotency_conflict`。request_hash 基于 method、规范化 operation/path 和 Pydantic 规范化后的请求体；不得保存原始请求正文。
+
+operation 规范化命名（ADR-P1-003 原有决策不变）：
+
+- 已存在资源的操作用资源 ID 限定作用域，如 `jobs.update:{job_id}`、`jobs.analyses.create:{job_id}`。
+- `POST /jobs` 使用集合级 `jobs:create`：创建时尚无 job_id，不得要求预先存在的资源 ID；创建成功后将生成的 job_id 保存到 `resource_id` 字段。
+- 同一 `idempotency_key` 在不同 operation 下互不冲突。
 
 ### 5.9 索引与约束
 
@@ -386,7 +402,7 @@ apps/api/app/
 - `requirement_evidence(requirement_id)`；
 - `idempotency_records(operation, idempotency_key)` UNIQUE。
 
-对状态、枚举、正版本号、offset 非负和 `end_offset > start_offset` 建立 CHECK 或等价 Pydantic/Domain 校验。涉及跨表同 revision 的约束由 Service 在事务中验证。
+对状态、枚举（含 `requirement_type_source`）、正版本号、offset 非负和 `end_offset > start_offset` 建立 CHECK 或等价 Pydantic/Domain 校验。涉及跨表同 revision 的约束由 Service 在事务中验证。
 
 ### 5.10 版本与事务语义
 
@@ -537,7 +553,7 @@ Headers：`Idempotency-Key: <UUID-or-opaque-key>`
 
 `PATCH /api/v1/jobs/{job_id}`
 
-允许更新 title/company/source_url、jd_text、status。只有 JD 正文实际变化时才创建新 Revision；只改元数据不创建 Revision。归档只改变状态，不删除历史。
+允许更新 title/company/source_url、jd_text、status。不带 jd_text 的纯元数据更新不创建 Revision；提交 jd_text 时，若正文与最新 Revision 相同但规范化元数据快照不同，仍创建新 Revision；正文与元数据均相同则复用最新 Revision（ADR-P1-007）。归档只改变状态，不删除历史。
 
 并发控制分两层：
 
@@ -593,7 +609,7 @@ revision_id 必须属于 job_id。相同 Revision 已存在 queued/running Run �
   "job_id": "UUID",
   "revision_id": "UUID",
   "version": 1,
-  "schema_version": "1.0",
+  "schema_version": "1.1",
   "taxonomy_version": "1.0",
   "status": "draft",
   "summary": {},
@@ -763,7 +779,7 @@ function codePointToUtf16Offset(
 
 ### 10.2 报告 UI
 
-- 显示岗位概要、职责、技术栈、能力要求、要求类型、重要程度、来源类型、判断理由、原文证据和未知项。
+- 显示岗位概要、职责、技术栈、能力要求、要求类型、重要程度、能力识别来源与必要性分类来源（两者分别显示，不得混淆）、判断理由、原文证据和未知项。
 - 证据点击可定位到原文并高亮。
 - 未知项单独展示，不计入已确定能力数量。
 - 明确标记 `Mock` / Fixture 来源，不能让用户误以为真实 LLM 已分析。
@@ -790,6 +806,8 @@ function codePointToUtf16Offset(
 - 能力归一化、重复能力、taxonomy 枚举；
 - required/preferred/unspecified 分类；
 - inferred 不自动升级为 required；
+- requirement_type_source 与 source_type 双来源结构校验（ADR-P1-006）；
+- Revision 复用双重去重：content_hash + 规范化 metadata_json（ADR-P1-007）；
 - 否定、AND/OR、任选条件和非技能条件；
 - Evidence segment、quote、offset 精确匹配；
 - 重复引用消歧；
@@ -805,6 +823,7 @@ function codePointToUtf16Offset(
 - 独立 `workbench_test`；
 - FK、唯一约束、部分唯一索引；
 - Revision/Analysis 并发版本分配；
+- Revision 双重去重与历史元数据快照保留（ADR-P1-007）；
 - 幂等并发请求；
 - Run 原子 claim；
 - 事务回滚；
@@ -888,6 +907,8 @@ function codePointToUtf16Offset(
 - `docs/adr/ADR-P1-003-reliability-and-worker.md`；
 - `docs/adr/ADR-P1-004-llm-provider-and-budget.md`；
 - `docs/adr/ADR-P1-005-testing-and-acceptance.md`；
+- `docs/adr/ADR-P1-006-requirement-type-provenance.md`（2026-12-15 设计修订）；
+- `docs/adr/ADR-P1-007-revision-dedup.md`（2026-12-15 设计修订）；
 - `docs/dev-log/P1_PLAN.md`：实施计划；
 - `docs/dev-log/P1_LOG.md`：记录 P1-T0、P1-T0b 的实际事实，不虚构测试；
 - `docs/DEVELOPMENT_ROADMAP.md`：修订 P1 退出标准，P2–P6 不变；
@@ -907,7 +928,7 @@ function codePointToUtf16Offset(
 | 任务 | 内容 | 当前授权状态 |
 |---|---|---|
 | P1-T0 | 只读基线核验 | 已完成（报告已提交；未重跑测试） |
-| P1-T0b | ADR 与设计文档定稿、文档同步 | 文档同步已完成，待最终审查 |
+| P1-T0b | ADR 与设计文档定稿、文档同步 | CLOSED — Architecture & Design Freeze |
 | P1-T1 | Domain、0002 migration、Repository、数据库测试 | 未授权 |
 | P1-T2 | JD CRUD API、统一 422、幂等机制 | 未授权 |
 | P1-T3 | Workflow、Fixture Provider、Evidence、Run API、Worker | 未授权 |

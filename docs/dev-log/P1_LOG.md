@@ -121,3 +121,60 @@
 未执行：未运行测试、迁移或数据库操作；未修改 P1_DESIGN、ADR、源码、迁移、测试及依赖；未提交、未推送；历史记录未改写。
 
 状态：等待 PO 最终关闭确认；P1-T1 及任何业务编码仍未授权。
+
+## 8. P1-T1 计划 R1 修订与独立提交后复审轮（同日第五轮）
+
+依据：PO 授权 A（T0b 文档独立 Commit）+ B（P1_T1_PLAN R1 修订）；随后 ChatGPT 对 R1 提出三点补充意见（BR-05 表达缺口、Revision 去重、数据库目标保护），本轮按意见产出 R2。
+
+A 执行事实（已完成）：
+- 提交前核验：HEAD `b5c0604`，工作区仅 P1_T1_PLAN.md 未跟踪；显式路径暂存 13 个 T0b 文档文件，`git diff --cached` 核验无源码/测试/迁移/依赖/P1_T1_PLAN。
+- Commit：`docs(P1): freeze design baseline and ADR-001..005` → **`a19d8dabd02cbabd04c77c3a98af220edbdc6c9d`**（13 文件，+1241/-15）；提交后 main ahead origin/main 1，未推送；未改 Git 配置。
+- P1_T1_PLAN.md 修订为 R1（282 行）：基线 a19d8da；既有测试唯一例外（head 断言 0001→0002）矛盾消除；BR-05 责任边界；operation 命名（jobs:create 不依赖预置 ID）；五组 Repository；T1.6a/T1.6b 拆分。
+
+B 复审修订执行事实（本轮，仅文档）：
+- 新增 docs/p1/P1_T1_DESIGN_CHANGE_PROPOSAL.md：BR-05 方案 A（requirement_type_source 字段）/B（保守规则）影响分析与推荐（推荐 A，**待 PO 最终确认，未自行选择**）；Revision 去重与冻结文字（P1_DESIGN §5.3/§7.4）冲突点及最小修订建议（待批准）。
+- docs/dev-log/P1_T1_PLAN.md 修订为 R2：BR-05 必要性分类校验改为待 PO A/B 决策（共同规则先行）；create_revision 去重改为 content_hash+规范化 metadata_json 双重一致才复用（content_hash 定义不变），补单元/集成测试计划；新增数据库目标保护（T1.3–T1.6a 每次迁移前实际连接 SELECT current_database() 断言 = workbench_test，不匹配立即停止，不依赖默认 DATABASE_URL；T1.6b 单独授权并断言 = workbench）。
+- 本记录为追加，历史未改写。
+
+实际检查：`git diff --check` exit 0（仅 autocrlf 常规提示）；`git status`：HEAD `a19d8da`，main ahead 1 未推送；变更集合 = M docs/dev-log/P1_LOG.md + ?? docs/dev-log/P1_T1_PLAN.md + ?? docs/p1/P1_T1_DESIGN_CHANGE_PROPOSAL.md。
+
+未执行：未修改任何冻结设计文档（P1_DESIGN/ADR/DATABASE_SCHEMA）、源码、迁移、测试、依赖；未执行 Alembic；未连接或修改任何数据库；未安装依赖；本轮（R2 修订）未 Commit、未 Push；未开始 T1.1。
+
+状态：等待 PO 对方案 A/B 与去重文字修订的决策，及 PO/ChatGPT 对 P1_T1_PLAN R2 的最终审批；P1-T1 编码仍未授权。
+
+## 9. P1-T1 设计修订正式执行（同日第六轮，仅文档）
+
+依据：PO 正式批准三项设计决策并授权文档修订——ADR-P1-006（BR-05 方案 A，requirements.requirement_type_source）、ADR-P1-007（Revision 双重去重）、Analysis schema_version 升级 1.1。本轮仅文档修改，不构成编码授权。
+
+实际修改（8 个文件）：
+- docs/p1/P1_DESIGN.md：1.2→**1.3 Final Design Baseline（Design Amendment — ADR-P1-006/007）**。修订 §0 决策摘要/§0.1 冻结原则、§2.4 BR-02/BR-05（双来源语义与确定性规则）、§3.2 Requirement 示例（+requirement_type_source）、§5.3 Revision 双重去重与规范化口径、§5.5 schema_version 固定 1.1、§5.6 requirements 表（+requirement_type_source 列及确定性规则）、§5.9 CHECK 范围、§7.4 更新岗位去重边界、§7.7 响应示例 schema_version 1.1、§10.2 UI 双来源分别显示、§11.1 单元/集成测试项、§12.2 ADR 清单（+006/007）；头部补修订基线 a19d8da。
+- docs/DATABASE_SCHEMA.md：补设计修订注记；requirements 行 +requirement_type_source（并补齐 description 字段与设计一致）；job_revisions 行补双重去重注记；约束节补 ADR-P1-006 结构规则。
+- docs/adr/ADR-P1-002-api-and-data-model.md：追加修订记录（原决策继续有效）。
+- 新建 docs/adr/ADR-P1-006-requirement-type-provenance.md（Accepted，字段定义/三字段职责/确定性规则/T1-T3 责任边界/schema_version 1.1/后果）。
+- 新建 docs/adr/ADR-P1-007-revision-dedup.md（Accepted，双重去重/规范化口径/纯元数据 PATCH 不建 Revision/content_hash 定义不变/后果）。
+- docs/dev-log/P1_T1_PLAN.md：R2→**R3**。落实方案 A（enums+RequirementTypeSource、requirements 表列、schemas、validators 结构规则、测试项 3/9）；schema_version 1.1；移除全部待决标记；设计依据升级 1.3；基线仍 a19d8da；T1.6a 仅 workbench_test、T1.6b 单独授权不变；预计新增测试 38–48。
+- docs/p1/P1_T1_DESIGN_CHANGE_PROPOSAL.md：标记已批准归档，新增审批结果节（含如实记录：schema_version PO 决定升 1.1，与提案建议保持 1.0 不同）。
+- docs/dev-log/P1_LOG.md：追加本记录，历史未改写。
+
+一致性交叉检查（详见本轮交付报告）：P1_DESIGN↔DATABASE_SCHEMA 字段一致；ORM 计划↔CHECK 约束一致；Pydantic Schema↔API 示例一致（schema_version 1.1）；双来源语义独立无混淆；去重规则在设计/Repository 计划/测试矩阵一致；基线 a19d8da；T1.6a/T1.6b 授权边界不变。
+
+实际检查：`git diff --check` exit 0，无空白错误（仅 4 条 LF→CRLF autocrlf 常规提示）；4 个未跟踪文件以 `--no-index --check` 补查无空白错误；`git status`：HEAD `a19d8da`，main ahead origin/main 1 未推送；变更集合 = 4 个已跟踪修改（P1_DESIGN、DATABASE_SCHEMA、ADR-P1-002、P1_LOG）+ 4 个未跟踪（ADR-P1-006、ADR-P1-007、P1_T1_PLAN、设计变更提案）。行数：P1_DESIGN 963、P1_T1_PLAN 302。grep 交叉核验：requirement_type_source 在设计/数据库文档/ADR/计划共 39 处语义一致；schema_version 1.0 无活契约残留（仅历史修订记录引用）；计划正文无待决标记。
+
+未执行：未编写业务源码、未创建 ORM 实体、未创建 0002 迁移、未修改 migrations/env.py、未修改测试代码、未执行 Alembic、未连接或修改 workbench/workbench_test、未安装依赖、未 Git Commit、未 Git Push、未开始 T1.1。
+
+状态：等待 ChatGPT 架构复审及 PO 的 P1-T1 编码授权。
+
+## 10. P1-T1 最终文档一致性修订（同日第七轮，仅文档）
+
+依据：ChatGPT 最终审查——主体设计全部通过，仅需三项文档一致性修订；本轮未授权第二次 Git Commit。
+
+实际修改（3 个文件）：
+- docs/p1/P1_DESIGN.md：§13 P1-T0b 状态 "文档同步已完成，待最终审查" → "CLOSED — Architecture & Design Freeze"（历史执行记录保留，§13.1/P1_LOG 历史未删除）；§5.8 operation 字段说明更新并补充规范化命名段（已存在资源用 ID 限定；POST /jobs 集合级 jobs:create，创建时尚无 job_id、不得要求预置资源 ID，创建成功后 job_id 存入 resource_id；同 key 不同 operation 互不冲突；ADR-P1-003 原有决策不变）；头部追加修订记录 R3。
+- docs/dev-log/P1_T1_PLAN.md：数据库目标守卫改为"在实际执行迁移的同一数据库连接上执行 SELECT current_database()，确认 workbench_test 后才能执行 Alembic；不得仅通过另一连接预检查；不匹配立即停止"，§3/§6.12/§8 T1.3 与 T1.6b 验证列同步；头部追加修订记录 R3a。基线仍 a19d8da，待设计 Commit 完成后再更新。
+- docs/dev-log/P1_LOG.md：追加本记录，历史未改写。
+
+实际检查：`git diff --check` exit 0，无空白错误（仅 4 条 LF→CRLF autocrlf 常规提示）；P1_T1_PLAN（未跟踪）以 `--no-index --check` 补查无空白错误；`git status`：HEAD `a19d8da`，main ahead origin/main 1 未推送，变更集合与上一轮一致（4 修改 + 4 未跟踪，本轮仅其中 3 个文件内容更新）。行数：P1_DESIGN 970、P1_T1_PLAN 303。
+
+未执行：未编写业务源码、未创建 ORM/0002 迁移、未修改测试、未执行 Alembic、未连接数据库、未变更依赖、未 Git Commit、未 Git Push；ADR-P1-003 未改动；P1_T1_PLAN.md 保持独立未跟踪。
+
+状态：等待最终审批；设计修订文档的独立 Commit 须 PO 明确批准后执行。
