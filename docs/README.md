@@ -1,0 +1,5 @@
+# AI Career Workbench V3.0
+
+设计基线 V1.0，尚未实现或运行验证。建议按 PRD → SYSTEM_ARCHITECTURE → DATABASE_SCHEMA → AGENT_DESIGN → KNOWLEDGE_ENGINE → UI_DESIGN → PROMPT_LIBRARY → DEVELOPMENT_ROADMAP → AGENTS 顺序阅读。
+
+默认个人本地部署、外部 IDE 编程、Markdown 导出；均为待确认设计决策。
