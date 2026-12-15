@@ -76,10 +76,15 @@
 - starlette 1.10 对 httpx TestClient 的弃用警告（第三方内部，建议迁移 httpx2）；P0 不追改依赖，留待后续评估。
 - dev 模式 favicon.ico 404（未提供图标，非阻断）。
 - dev 控制台曾有 HMR ws 报错，修复 #5 后消失。
+- **GitHub Actions Node.js 20 弃用警告**（Run #1 注解原文核实，2 warnings，非阻断）：
+  - Web job："Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4."
+  - API job：同上，涉及 actions/checkout@v4、actions/setup-python@v5。
+  - 参考：https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+  - 处置：P0 仅记录不改 workflow；建议 P1 顺手升级 actions 主版本（checkout@v5、setup-node@v5、setup-python@v6）消除警告。
 
 ## 7. 未验证项 / 未执行项（明示，不宣称通过）
 
-- 【已实现且已验证】GitHub Actions 远端实际运行（2026-12-15 推送后补验）：commit db43882 已推送至 github.com/Gaomen-7/AI-Career-Workbench main；CI run 49506527985 结论 **success**，Web（lint/typecheck/build）与 API（ruff/mypy/pytest + PostgreSQL service container）两个 job 均 success。https://github.com/Gaomen-7/AI-Career-Workbench/actions/runs/49506527985
+- 【已实现且已验证】GitHub Actions 远端实际运行（2026-12-15 推送后补验）：commit db43882 已推送至 github.com/Gaomen-7/AI-Career-Workbench main；**CI Run #1（id 49506527985）结论 success**，Web（lint/typecheck/build）与 API（ruff/mypy/pytest + PostgreSQL service container）两个 job 均 success。https://github.com/Gaomen-7/AI-Career-Workbench/actions/runs/49506527985
 - 【未验证】数据库备份/恢复演练：README 提供命令，未实际执行恢复验证。
 - 【未验证】Linux/macOS 本地启动路径（README 已给差异说明；CI 已在 ubuntu-latest 实测通过 Linux 下的安装、迁移与测试）。
 - 【未验证】Docker Hub 直连恢复后的原始拉取路径（当前依赖镜像源 + retag）。
@@ -88,6 +93,7 @@
 
 ## 8. AI 辅助开发范围
 
-- 本阶段全部代码、配置、测试与文档由 AI 助手（豆包 Agent）在用户批准的 P0_PLAN 范围内生成与调试；用户负责计划审批与验收。
+- 本阶段全部代码、配置、测试与文档由 AI 助手（豆包 Agent，豆包桌面端 Agent 模式）在用户批准的 P0_PLAN 范围内生成与调试；用户负责计划审批与验收。
+- 开发来源核实（2026-12-15 收尾时复核）：本阶段实际使用的工具为豆包 Agent，**未使用 Qwen4 或其他外部模型/编程工具**；原记录准确，无需修正。底层模型版本信息不在档案披露范围内。
 - 未导入或执行任何外部仓库代码；测试数据全部为合成数据；无真实个人信息、密钥入库。
 - 排障过程使用了本机 Docker、真实 Chrome（chrome-devtools 工具）与 PowerShell，所有结果均为实际运行输出。
