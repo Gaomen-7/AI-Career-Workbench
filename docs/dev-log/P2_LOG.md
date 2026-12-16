@@ -742,3 +742,32 @@ P1 阻断问题排查：未发现新的未关闭阻断问题。T1.6a R2 两项�
 - 风险/说明：Dossier 仓库上限 50 仍待 PO 明确确认；浏览器上传表单级 E2E 仍未自动化（由 API E2E 与后端回归测试覆盖）；F2-R 依赖 PostgreSQL 事务级 advisory lock 已在 workbench_test 真实验证。
 
 状态：本轮唯一残余缺陷已按最小修复方案修复并通过全量质量门与 E2E；停于最终验收门禁，等待 PO 集中复核与 Git 提交授权，不自行宣布 P2 最终验收通过。
+
+## §24 P2 正式发布与开发数据库迁移关闭（2026-12-16）
+
+### 24.1 授权与边界
+- 依据 PO《P2 Release and Development Database Migration Authorization》：PO 已批准 P2 最终产品验收，System Architect 已批准 R4 最终技术验收；授权 Git Commit、Git Push 与 workbench 开发数据库迁移。P3 不在授权范围内。
+- 维持冻结：API Contract V1.0 R2.3、Database Schema R2.2、已验收 R4 交付物与全部 536 项测试未修改；未新增迁移 0007、未修改 0001–0006、未启 P3、未改业务功能；仅执行正常 `git push origin main`，未使用 force/reset/rebase/clean/stash 或 `git add .`/`-A`。
+
+### 24.2 提交前核验与发布提交
+- R4 归档：`P2_T2_T6_Final_Close_Submission_2026-12-16.zip`（1,849,462 bytes，61 成员）SHA-256 `373dcdfa2cbbf291a2d6f5b06a0660bc89d2406b8fc1408c573b7a8ce1b86a79` 与 sidecar 一致；`verify_delivery_close.py` → 63/63 PASS。
+- 提交前 Git：HEAD `cebe8d48dd5447a88b91a57680e25bf2ea3307b2`，分支 `main`，远端 `origin https://github.com/Gaomen-7/AI-Career-Workbench.git`；工作区 248 项 = `complete_patch_paths` 141 项 + `complete_excluded` 107 项。按 `CLOSE_delivery_manifest.json` 的 141 项白名单逐项 `git add -- <paths>`，暂存集合与清单精确一致（无差异、无额外文件）；`git diff --cached --shortstat` = 141 files changed, 35496 insertions(+), 141 deletions(-)。`git diff --cached --check` 仅报告已验收文件中的空白提示（2 个测试文件 EOF 空行、P2_IMPLEMENTATION_PLAN 行尾空白、冻结契约 R2.2/R2.3 EOF 空行），未修改这些文件。
+- 排除项：根级旧 zip/sha/patch（18）、`.scratch/`（2）、各轮 gate 目录/日志/截图/测试 IDs（87）、`.env`（已忽略，未暂存）等；对完整 Diff 扫描高置信度密钥模式无命中；未发现被误排除的源码、配置或迁移文件。
+- 发布 Commit：`8c22fb9348b2fda8f72bfdf5d841e0fbfc5eed64`（`feat(P2): complete career workbench workspace T2-T6 with final acceptance remediation`），作者 `Gaomen-7 <323154867+Gaomen-7@users.noreply.github.com>`。实际提交文件清单 141 项见 `docs/dev-log/P2_RELEASE_GATE/CLOSE_release_staged_files.txt`（与 `docs/dev-log/P2_T2_T6_FINAL_CLOSE_GATE/CLOSE_release_staged_files.txt` 同内容）与 `CLOSE_release_staged_stat.txt`。
+- 正常 Push（release commit）：`git push origin main` exit 0，远端输出 `b5c0604..8c22fb9  main -> main`（原始日志 `docs/dev-log/P2_RELEASE_GATE/git_push_release_commit.txt`）。
+
+### 24.3 workbench 开发库迁移前备份与验证
+- 只读核验：`acw-db` healthy；`current_database()=workbench`、`current_user=workbench`；迁移前 `alembic_version=0002`；public 表 = `alembic_version` + P1 七张业务表；P1 七表行数均为 0（`workbench_pre_snapshot.txt`、`workbench_pre_rowcounts.txt`）。
+- 备份：`docs/dev-log/P2_RELEASE_GATE/workbench_pre_p2_20261216.dump`（pg_dump 17.12 custom format，21,726 bytes，SHA-256 `76556dc1d30e4586119a41c99ab3754c8d4b18dd9282dbd925d1a031cc016551`，sidecar `workbench_pre_p2_20261216.dump.sha256`）。
+- 备份验证：将备份用 `pg_restore --exit-on-error` 恢复至临时库 `workbench_p2_backup_verify_20261216`（exit 0），恢复后 revision `0002`、表集合与基线完全一致；随后删除临时验证库与容器内临时 dump。记录见 `docs/dev-log/P2_RELEASE_GATE/workbench_backup_verify.txt`。
+
+### 24.4 受控迁移至 0006 与迁移后核验
+- 机制说明：既有 `migrations/env.py` 数据库目标守卫与固定目标常量保持不变。原 T1.6b 专用入口硬编码仅接受 0001→0002（在 0002 时报告 ALREADY COMPLETE），无法覆盖本次已授权的 0002→0006；因此在未修改 `env.py`、未修改 0001–0006、未新增 0007 的前提下，由仓库外发布门脚本 `docs/dev-log/P2_RELEASE_GATE/upgrade_workbench_to_0006.py` 复用同一受控机制——注入 SQLAlchemy 连接并设置精确布尔标记 `config.attributes["t1_6b_upgrade_head"] = True`，由 `env.py` 在实际迁移连接上执行 `SELECT current_database()` 守卫（必须为 workbench）后运行 `upgrade head`；脚本另加严格前后置校验（URL 库名、单 head=0006、版本精确 0002、表集合精确、Alembic `compare_metadata` 零差异）。
+- 迁移执行：`python docs/dev-log/P2_RELEASE_GATE/upgrade_workbench_to_0006.py` exit 0。原始输出（`workbench_migration_0002_to_0006.log`）：迁移前 `current_database()=workbench`、`alembic_version=['0002']`、public 表 8 张（含 `alembic_version`）、`compare_metadata diff (0)`；执行 `alembic upgrade head` 并提交事务；迁移后 `current_database()=workbench`、`alembic_version=['0006']`、public 表 17 张（`alembic_version` + 16 张业务表）、`compare_metadata diff (0)`；`P2 RELEASE MIGRATION COMPLETE: workbench upgraded 0002 -> 0006`。
+- 独立复核（`workbench_post_snapshot.txt`、`workbench_post_rowcounts.txt`）：`workbench|workbench`、revision `0006`、业务表 16 张（`audit_evidence_links, engineering_evidence, git_repositories, git_snapshot_files, git_snapshots, idempotency_records, jd_analyses, job_revisions, jobs, project_audits, project_contributions, project_repositories, projects, requirement_evidence, requirements, runs`）；P1 七表行数保持 0；`workbench_test` 仍为 `0006` / 16 张业务表，未受影响。
+- 冒烟（只读，`workbench_smoke_api.txt`，exit 0）：FastAPI `create_app()` + `TestClient` 访问 `GET /api/v1/health` → 200 `{"status":"ok"}`；`GET /api/v1/health/db` → 200 `{"status":"ok","database":"ok"}`；`GET /api/v1/projects` → 200 `{"items":[],"limit":50,"offset":0}`；`GET /api/v1/repositories` → 200 同空列表。测试启动时上传目录对账因未配置可用 upload root 打印非阻断告警，不影响启动与数据库健康检查。
+
+### 24.5 交付、未执行项与最终状态
+- 证据与交付：修订关闭报告 `docs/dev-log/P2_RELEASE_CLOSEOUT_REPORT_2026-12-16.md`；原始日志/快照/备份/备份 SHA 均在 `docs/dev-log/P2_RELEASE_GATE/`；汇总证据包 `P2_RELEASE_CLOSEOUT_2026-12-16.zip`（含报告、§24 文本、提交文件清单、提交/推送日志、备份验证、迁移/冒烟日志与最终 Git 状态；sha256 见同目录 `.sha256`）。
+- 未执行：未启动 P3；未创建 0007；未修改冻结契约或业务功能；未执行 force push/reset/rebase/clean/stash/amend；未连接其他数据库；未重新运行业务代码质量门（本轮未改产品/测试代码，沿用 R4 全绿质量门结果）。
+- 最终状态：release commit 已正常 push 至 origin/main；workbench 已由 0002 迁移至 0006 并完成备份/恢复验证/迁移后核验/只读冒烟；本 §24 与关闭报告作为发布后文档提交正常 push，最终 HEAD、远端 SHA 与 `git status` 记录于 `docs/dev-log/P2_RELEASE_GATE/CLOSE_release_final_git_status.txt` 及最终关闭报告。正式停止于 P2 发布归档状态，等待 PO 下一阶段授权。
