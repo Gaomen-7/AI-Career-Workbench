@@ -4,19 +4,29 @@ P0 scope only: no business routes, no agent orchestration.
 """
 
 import logging
-from collections.abc import Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.api.audits import router as audits_router
+from app.api.contributions import router as contributions_router
+from app.api.dossier import router as dossier_router
+from app.api.evidence import router as evidence_router
 from app.api.health import router as health_router
+from app.api.projects import router as projects_router
+from app.api.repositories import router as repositories_router
+from app.api.snapshots import router as snapshots_router
 from app.core.config import Settings, get_settings
 from app.core.db import build_engine
 from app.core.errors import AppError
+from app.services.upload_storage import reconcile_uploads
 
 logger = logging.getLogger("acw.api")
 
@@ -31,13 +41,22 @@ def _error_response(status_code: int, code: str, message: str, request: Request)
 
 def create_app(settings: Settings | None = None, engine: Engine | None = None) -> FastAPI:
     resolved = settings if settings is not None else get_settings()
-    app = FastAPI(title="AI Career Workbench API", version="0.0.1")
-    app.state.settings = resolved
-    app.state.engine = (
+    resolved_engine = (
         engine
         if engine is not None
         else build_engine(resolved.database_url, resolved.db_connect_timeout_seconds)
     )
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        # Startup reconciliation runs once per process; failures are logged
+        # inside reconcile_uploads and never block application startup.
+        reconcile_uploads(resolved_engine, resolved)
+        yield
+
+    app = FastAPI(title="AI Career Workbench API", version="0.0.1", lifespan=lifespan)
+    app.state.settings = resolved
+    app.state.engine = resolved_engine
 
     # CORS: explicit allowlist from configuration, added before request-id so that
     # the request-id middleware wraps it (outermost) and tags every response.
@@ -75,7 +94,22 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
             exc.status_code, f"http_{exc.status_code}", str(exc.detail), request
         )
 
+    @app.exception_handler(RequestValidationError)
+    async def validation_error_handler(request: Request, exc: Exception) -> JSONResponse:
+        # P2-T1: unified 422 shape. The message stays generic on purpose —
+        # validation details can echo request values (e.g. filesystem paths),
+        # and error responses must never expose local absolute paths
+        # (API contract §6).
+        return _error_response(422, "validation_error", "Request validation failed", request)
+
     app.include_router(health_router)
+    app.include_router(projects_router)
+    app.include_router(repositories_router)
+    app.include_router(snapshots_router)
+    app.include_router(evidence_router)
+    app.include_router(audits_router)
+    app.include_router(contributions_router)
+    app.include_router(dossier_router)
     return app
 
 

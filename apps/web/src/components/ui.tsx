@@ -1,0 +1,119 @@
+"use client";
+
+import type { ReactNode } from "react";
+
+export function Panel({
+  title,
+  description,
+  actions,
+  children,
+  testId,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+  children: ReactNode;
+  testId?: string;
+}) {
+  return (
+    <section className="panel" data-testid={testId}>
+      <header className="panel-head">
+        <div>
+          <h2>{title}</h2>
+          {description ? <p className="muted">{description}</p> : null}
+        </div>
+        {actions ? <div className="panel-actions">{actions}</div> : null}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+export type BadgeTone =
+  | "neutral"
+  | "ok"
+  | "warn"
+  | "danger"
+  | "info"
+  | "user"
+  | "agent"
+  | "git"
+  | "system"
+  | "fixture";
+
+export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; children: ReactNode }) {
+  return <span className={`badge tone-${tone}`}>{children}</span>;
+}
+
+export function ErrorBanner({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <div className="banner banner-error" role="alert">
+      {message}
+    </div>
+  );
+}
+
+export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "ok"; children: ReactNode }) {
+  return <div className={`banner banner-${tone}`}>{children}</div>;
+}
+
+export function EmptyState({ children }: { children: ReactNode }) {
+  return <div className="empty-state">{children}</div>;
+}
+
+export function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      {children}
+      {hint ? <span className="field-hint">{hint}</span> : null}
+    </label>
+  );
+}
+
+export function formatBytes(bytes: number | null): string {
+  if (bytes === null) return "—";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
+}
+
+export function sourceTone(sourceType: string): BadgeTone {
+  switch (sourceType) {
+    case "git_metadata":
+      return "git";
+    case "system_verified":
+      return "system";
+    case "agent_reported":
+      return "agent";
+    case "user_declared":
+    case "user_uploaded":
+      return "user";
+    default:
+      return "neutral";
+  }
+}
+
+export function verificationTone(status: string): BadgeTone {
+  switch (status) {
+    case "system_verified":
+    case "source_checked":
+      return "ok";
+    case "unverified":
+      return "warn";
+    case "rejected":
+    case "stale":
+      return "danger";
+    default:
+      return "neutral";
+  }
+}

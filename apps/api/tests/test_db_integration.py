@@ -22,6 +22,7 @@ from app.core.config import Settings
 from app.core.db import build_engine
 from app.main import create_app
 from tests.conftest import API_ROOT
+from tests.test_migration_0002 import HEAD_VERSION
 
 pytestmark = pytest.mark.integration
 
@@ -79,7 +80,7 @@ def test_alembic_upgrade_repeatable(test_engine: Engine) -> None:
     command.upgrade(cfg, "head")  # second run must be a no-op, not an error
     with test_engine.connect() as conn:
         version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
-    assert version == "0001"
+    assert version == HEAD_VERSION  # head at the current authorized P2 head
 
 
 def test_integration_uses_test_database(test_engine: Engine) -> None:
