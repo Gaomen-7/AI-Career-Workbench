@@ -1,0 +1,28 @@
+--- docs/p3/governance_evidence/adr_preintegration_v1/ADR-P3-011-published-blueprints-task-packages-immutable.md	2026-12-18 05:50:22.594465800 +0000
++++ docs/adr/ADR-P3-011-published-blueprints-task-packages-immutable.md	2026-12-19 06:00:44.464536800 +0000
+@@ -1,6 +1,6 @@
+ # ADR-P3-011 — Published Blueprints and Task Packages Are Not Silently Overwritten
+ 
+-- 状态：Proposed（架构师 2026-12-18 R2 复审原则接受；正式 Accepted 待 PO 正式接受记录核验）
++- 状态：**Proposed**（PO Disposition: **DEFERRED**；Architecture Classification: **NON-BLOCKING**；Mandatory P3.0 Accepted Scope: **Excluded**；Follow-up: **Future M4 Governance**；PO 2026-12-18 DEFER + PO-02 2026-12-19 CLOSED；证据：`docs/p3/P3_0_PO_GOVERNANCE_DECISION_RECORD.md`、`docs/p3/P3_0_ADR_P3_011_ARCHITECTURE_SCOPE_CLASSIFICATION.md`）
+ - 日期：2026-12-18
+ - 阶段：P3.0 Architecture & Design
+ - 仓库基线：`7e0a9bc7c82695f4c42f250d9170b1864f54d96c`；数据库基线：P2 Migration `0006`
+@@ -30,4 +30,14 @@
+ 
+ - 已发布内容与外部执行结果之间的映射永久可查；验收与复盘不会因文档被改写而失真。
+ - 存储成本与版本数量增长可接受；不采用"覆盖式编辑"的简化方案。
+-- 后续 M4 Blueprint/任务包的表结构与 API 设计必须落实本 ADR 的版本化、不可变与显式发布规则；本 ADR 不构成 M4 编码授权。
+\ No newline at end of file
++- 后续 M4 Blueprint/任务包的表结构与 API 设计必须落实本 ADR 的版本化、不可变与显式发布规则；本 ADR 不构成 M4 编码授权。
++
++## 治理状态登记（2026-12-19）
++
++- Status：**Proposed**（不变，不改为 Accepted，不删除）。
++- PO Disposition：**DEFERRED**（PO Decision Record v1.0，2026-12-18；PO-02 CLOSED，2026-12-19）。
++- Architecture Classification：**NON-BLOCKING / FUTURE M4**（S5 正式分类）。
++- Mandatory P3.0 Accepted Scope：**Excluded**（PO-02 正式决定）。
++- Follow-up：Future M4 Governance；延期边界见 `docs/p3/P3_0_M4_DEFERRED_GOVERNANCE_ITEMS.md`。
++- 证据：`docs/p3/P3_0_PO_GOVERNANCE_DECISION_RECORD.md`；`docs/p3/P3_0_ADR_P3_011_ARCHITECTURE_SCOPE_CLASSIFICATION.md`；外部归档原 PO 决定 `docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`。
++- 上述登记取代 R2.1 历史状态说明中待 PO 核验的临时状态；原说明保留为历史记录，原始实质决策内容未改。不授权 M4 编码。
+\ No newline at end of file

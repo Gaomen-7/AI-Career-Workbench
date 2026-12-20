@@ -30,8 +30,10 @@ from tests.conftest import API_ROOT
 
 EXPECTED_TEST_DB = "workbench_test"
 REPO_ROOT = Path(API_ROOT).parents[1]
-# Current migration head (updated as authorized P2 migrations are added).
+# P2 migration chain head asserted by P2 migration tests. P3 adds 0007-0009;
+# the true head (0009) is asserted by test_p3_schema_head.py.
 HEAD_VERSION = "0006"
+P3_HEAD_VERSION = "0009"
 
 
 class DatabaseTargetError(RuntimeError):
@@ -106,6 +108,10 @@ def ensure_test_database() -> str:
 
 def upgrade_head_guarded(url: str) -> None:
     run_guarded_alembic(url, EXPECTED_TEST_DB, lambda cfg: command.upgrade(cfg, "head"))
+
+
+def upgrade_to_guarded(url: str, target: str) -> None:
+    run_guarded_alembic(url, EXPECTED_TEST_DB, lambda cfg: command.upgrade(cfg, target))
 
 
 @pytest.fixture(scope="module")
@@ -239,25 +245,23 @@ class TestMigration0002:
         # Remediation Issue C: this test targets the 0002 migration itself,
         # so pin the upgrade to 0002 (not head) — it keeps verifying the P1
         # chain while head advances to 0003.
-        run_guarded_alembic(
-            test_db_url, EXPECTED_TEST_DB, lambda cfg: command.upgrade(cfg, "0002")
-        )
+        run_guarded_alembic(test_db_url, EXPECTED_TEST_DB, lambda cfg: command.upgrade(cfg, "0002"))
         assert _version_num(test_db_url) == "0002"
         assert P1_TABLES <= _table_names(test_db_url)
 
     def test_upgrade_head_repeatable(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
-        upgrade_head_guarded(test_db_url)  # second run must be a no-op
+        upgrade_to_guarded(test_db_url, "0006")
+        upgrade_to_guarded(test_db_url, "0006")  # second run must be a no-op
         assert _version_num(test_db_url) == HEAD_VERSION
 
     def test_downgrade_to_0001_and_upgrade_back(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         run_guarded_alembic(
             test_db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0001")
         )
         assert _version_num(test_db_url) == "0001"
         assert not (P1_TABLES & _table_names(test_db_url))
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert P1_TABLES <= _table_names(test_db_url)
 
@@ -266,7 +270,7 @@ class TestMigration0002:
         # substring of the verbose output (the verbose revision chain also
         # contains historical ids, which let the old "0002" string check
         # pass spuriously after head advanced).
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         buffer = io.StringIO()
 
         def operation(cfg: Config) -> None:
@@ -280,7 +284,7 @@ class TestMigration0002:
         assert HEAD_VERSION in buffer.getvalue()
 
     def test_guard_stops_before_migration_on_mismatch(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         ran: list[str] = []
 
         def operation(cfg: Config) -> None:
@@ -317,7 +321,7 @@ class TestDefaultPathTargetGuard:
     against the postgres admin DB, never the workbench development database."""
 
     def test_default_path_upgrade_workbench_test_allowed(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         cfg = alembic_config(test_db_url)  # NO connection attribute injected
         command.upgrade(cfg, "head")  # default path; env.py guard must allow
         assert _version_num(test_db_url) == HEAD_VERSION
@@ -359,7 +363,7 @@ class TestT1_6bGuardControl:
     def test_t1_6b_marker_on_test_connection_rejected(self, test_db_url: str) -> None:
         # The dedicated marker switches the frozen target to workbench, so an
         # injected workbench_test connection must be rejected by env.py.
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         engine = create_engine(test_db_url, connect_args={"connect_timeout": 3})
         try:
             with engine.connect() as conn:
@@ -385,7 +389,7 @@ class TestT1_6bGuardControl:
     def test_t1_6b_marker_non_boolean_not_honored(self, test_db_url: str) -> None:
         # Only the exact boolean True enables the dedicated target; a string
         # value keeps the normal workbench_test target (upgrade is a no-op).
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         engine = create_engine(test_db_url, connect_args={"connect_timeout": 3})
         try:
             with engine.connect() as conn:
@@ -397,4 +401,6 @@ class TestT1_6bGuardControl:
                 conn.commit()
         finally:
             engine.dispose()
-        assert _version_num(test_db_url) == HEAD_VERSION
+        # Non-boolean marker keeps the normal workbench_test target, so head
+        # upgrade proceeds on workbench_test to the current head (0009).
+        assert _version_num(test_db_url) == P3_HEAD_VERSION

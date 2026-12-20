@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from sqlalchemy import CheckConstraint, String, UniqueConstraint, Uuid
 
 from app.domain.base import Base
+from app.domain.gap import entities as gap_entities  # noqa: F401  (P3 registration)
 from app.domain.jd import entities
 from app.domain.jd.enums import (
     ANALYSIS_SCHEMA_VERSION,
@@ -57,7 +58,9 @@ from app.domain.jd.validators import (
     verify_evidence,
 )
 from app.domain.p2 import entities as p2_entities  # noqa: F401  (P2 T3-T5 registration)
+from app.domain.profile import entities as profile_entities  # noqa: F401  (P3 registration)
 from app.domain.project import entities as project_entities  # noqa: F401  (P2 registration)
+from app.domain.skills import entities as skill_entities  # noqa: F401  (P3 registration)
 
 # ---------------------------------------------------------------------------
 # Fixtures/builders (synthetic data only, per AGENTS.md)
@@ -120,6 +123,22 @@ P2_TABLES = {
     "project_audits",
     "audit_evidence_links",
     "project_contributions",
+}
+P3_TABLES = {
+    "career_profiles",
+    "career_profile_revisions",
+    "education_records",
+    "work_experience_records",
+    "career_goals",
+    "skill_catalog",
+    "profile_skills",
+    "skill_assessments",
+    "career_skill_evidence",
+    "jd_skill_mapping_sets",
+    "jd_requirement_skill_mappings",
+    "gap_analyses",
+    "gap_analysis_items",
+    "gap_recommendations",
 }
 IMMUTABLE_TABLES = {"job_revisions", "requirements", "requirement_evidence", "idempotency_records"}
 MUTABLE_TABLES = {"jobs", "jd_analyses", "runs"}
@@ -203,9 +222,10 @@ def test_metadata_registers_exactly_the_p1_and_p2_tables() -> None:
     # Remediation Issue C (PO authorized): EXACT set equality over P1 ∪ P2 —
     # all ten business tables must be explicitly registered (not a subset
     # check). P2 entities are imported above so registration is deterministic
-    # regardless of test collection order.
+    # regardless of test collection order. P3.1 adds the frozen P3 tables to
+    # the exact registered set (design freeze Registry v1.18).
     assert entities.Job.__tablename__ == "jobs"
-    assert set(Base.metadata.tables) == P1_TABLES | P2_TABLES
+    assert set(Base.metadata.tables) == P1_TABLES | P2_TABLES | P3_TABLES
 
 
 def test_timestamp_lifecycle_columns() -> None:

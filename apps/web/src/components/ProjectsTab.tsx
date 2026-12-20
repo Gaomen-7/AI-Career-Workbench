@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { api, ApiError, errorMessage, formatTime, shortSha, type Project } from "@/lib/api";
+import { api, type Project } from "@/lib/api";
 import { Badge, EmptyState, ErrorBanner, Field, Panel } from "@/components/ui";
+import { enumLabel, formatApiError, formatInstant, t, type ApiErrorDisplay } from "@/i18n";
 
 interface Props {
   projects: Project[];
@@ -17,12 +18,12 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
   const [description, setDescription] = useState("");
   const [techStack, setTechStack] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
 
   async function createProject() {
     setError(null);
     if (!name.trim()) {
-      setError("项目名称不能为空");
+      setError(t("projects.nameRequired"));
       return;
     }
     setBusy(true);
@@ -43,7 +44,7 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
       await onRefresh();
       onSelect(created.id);
     } catch (err) {
-      setError(err instanceof ApiError ? `[${err.code}] ${err.message}` : errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -60,7 +61,7 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
       });
       await onRefresh();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -69,41 +70,41 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
   return (
     <div className="tab-grid">
       <Panel
-        title="新建项目"
-        description="每个项目是一个工程实践档案容器；归档后只读，可显式重新激活。"
+        title={t("projects.createTitle")}
+        description={t("projects.createDescription")}
         testId="projects-create-panel"
       >
         <ErrorBanner message={error} />
         <div className="form-grid">
-          <Field label="项目名称 (必填)">
+          <Field label={t("projects.nameLabel")}>
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="例如：求职竞争力工作台"
+              placeholder={t("projects.namePlaceholder")}
               maxLength={200}
               data-testid="project-name-input"
             />
           </Field>
-          <Field label="目标">
+          <Field label={t("projects.goalLabel")}>
             <input
               value={goal}
               onChange={(event) => setGoal(event.target.value)}
-              placeholder="一句话目标"
+              placeholder={t("projects.goalPlaceholder")}
             />
           </Field>
-          <Field label="描述">
+          <Field label={t("projects.descriptionLabel")}>
             <textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               rows={2}
-              placeholder="可选描述"
+              placeholder={t("projects.descriptionPlaceholder")}
             />
           </Field>
-          <Field label="技术栈" hint="逗号分隔，例如 TypeScript, FastAPI, PostgreSQL">
+          <Field label={t("projects.techStackLabel")} hint={t("projects.techStackHint")}>
             <input
               value={techStack}
               onChange={(event) => setTechStack(event.target.value)}
-              placeholder="TypeScript, FastAPI"
+              placeholder={t("projects.techStackPlaceholder")}
             />
           </Field>
         </div>
@@ -114,17 +115,17 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
           disabled={busy}
           data-testid="project-create-button"
         >
-          {busy ? "提交中…" : "创建项目"}
+          {busy ? t("projects.submitting") : t("projects.submit")}
         </button>
       </Panel>
 
       <Panel
-        title={`项目列表 (${projects.length})`}
-        description="选择项目后，在顶部导航进入仓库、快照、证据、审计、贡献声明与 Dossier。"
+        title={t("projects.listTitle", { count: projects.length })}
+        description={t("projects.listDescription")}
         testId="projects-list-panel"
       >
         {projects.length === 0 ? (
-          <EmptyState>还没有项目。请先在左侧创建第一个项目。</EmptyState>
+          <EmptyState>{t("projects.empty")}</EmptyState>
         ) : (
           <div className="list-stack">
             {projects.map((project) => (
@@ -137,17 +138,17 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
                   <div className="list-card-title">
                     <strong>{project.name}</strong>
                     <Badge tone={project.status === "active" ? "ok" : "neutral"}>
-                      {project.status === "active" ? "进行中" : "已归档"}
+                      {enumLabel("projectStatus", project.status)}
                     </Badge>
                   </div>
                   {project.goal ? <p className="muted">{project.goal}</p> : null}
                   {project.description ? <p>{project.description}</p> : null}
                   <div className="meta-row">
-                    <span>ID {shortSha(project.id)}</span>
-                    <span>创建 {formatTime(project.created_at)}</span>
-                    <span>更新 {formatTime(project.updated_at)}</span>
+                    <span>{t("projects.id", { id: shortSha(project.id) })}</span>
+                    <span>{t("projects.created", { time: formatInstant(project.created_at) })}</span>
+                    <span>{t("projects.updated", { time: formatInstant(project.updated_at) })}</span>
                     {project.tech_stack.length > 0 ? (
-                      <span>技术栈：{project.tech_stack.join(" / ")}</span>
+                      <span>{t("common.techStack", { list: project.tech_stack.join(" / ") })}</span>
                     ) : null}
                   </div>
                 </div>
@@ -158,7 +159,7 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
                     onClick={() => onSelect(project.id)}
                     data-testid={`project-select-${project.id}`}
                   >
-                    {project.id === selectedId ? "当前项目" : "选择"}
+                    {project.id === selectedId ? t("projects.selected") : t("projects.select")}
                   </button>
                   <button
                     type="button"
@@ -166,7 +167,7 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
                     onClick={() => void toggleArchive(project)}
                     disabled={busy}
                   >
-                    {project.status === "active" ? "归档" : "重新激活"}
+                    {project.status === "active" ? t("projects.archive") : t("projects.reactivate")}
                   </button>
                 </div>
               </article>
@@ -176,4 +177,8 @@ export default function ProjectsTab({ projects, selectedId, onSelect, onRefresh 
       </Panel>
     </div>
   );
+}
+
+function shortSha(value: string): string {
+  return value.length > 16 ? `${value.slice(0, 12)}…` : value;
 }

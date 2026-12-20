@@ -1,0 +1,42 @@
+--- docs/p3/governance_evidence/adr_preintegration_v1/ADR-P3-012_candidate_v1.1.md	2026-12-18 19:41:28.000000000 +0000
++++ docs/adr/ADR-P3-012-deterministic-m2-m3-no-llm-embeddings-numeric-confidence.md	2026-12-19 06:01:01.017714600 +0000
+@@ -1,12 +1,15 @@
+ # ADR-P3-012 — Deterministic M2/M3 Processing; No LLM, Embeddings or Numeric Confidence
+ 
+-- Status: **Proposed — PO ACCEPTED exact v1.1 text on 2026-12-18; formal Architecture Owner approval pending**
++- Status: **Accepted**
+ - Date: 2026-12-18
+ - Stage: P3.0 Architecture & Design
+ - Repository baseline: `7e0a9bc7c82695f4c42f250d9170b1864f54d96c`
+ - Database baseline: P2 Migration `0006`
+ - Source: D03 v1.0 §12.2 U-05; D02-R1.4 §0.1(7); D03-v1.0 §1/§6; D05-R1.4 I-05
+ - Scope: M2 JD Skill Mapping and M3 Gap Analysis core processing paths only
++- Approval references: PO ACCEPT exact v1.1 text on 2026-12-18 (`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.1.md`); Architecture Owner formal APPROVED archived 2026-12-19 (`docs/p3/P3_0_ADR_P3_012_ARCHITECTURE_APPROVAL.md`)
++- Original candidate v1.1 SHA-256: `847180654B72812F8C61B0C4C726DCDAF8E88DC2E0CAE330BFF7BCFF51A538D3`
++- Governance integration date: 2026-12-19
+ 
+ ## Context
+ 
+@@ -87,10 +90,10 @@
+ ## Acceptance and implementation status
+ 
+ - PO decision to create ADR-P3-012: **REQUIRED — approved 2026-12-18**.
+-- Architecture technical recommendation: **REQUIRED — prepared; designated Architecture Owner review pending**.
++- Architecture technical recommendation: **REQUIRED — prepared; Architecture Owner formal approval of exact v1.1 text APPROVED (archived 2026-12-19; see `docs/p3/P3_0_ADR_P3_012_ARCHITECTURE_APPROVAL.md`)**.
+ - PO acceptance of exact ADR text/version: **ACCEPTED — v1.1, 2026-12-18 (explicit PO instruction in current conversation)**.
+-- Formal Architecture Owner approval of exact v1.1 text: **PENDING**.
+-- Formal ADR status: **Proposed pending Architecture Owner approval**; do not mark Accepted before that review is recorded.
++- Formal Architecture Owner approval of exact v1.1 text: **APPROVED — archived 2026-12-19**.
++- Formal ADR status: **Accepted** — PO acceptance of exact v1.1 text (2026-12-18) and Architecture Owner formal approval (archived 2026-12-19); governance integration recorded 2026-12-19.
+ - Implementation authorization: **Not granted**.
+ - P3.1: **LOCKED until P3.0 Design Freeze is formally approved**.
+ 
+@@ -106,6 +109,7 @@
+ 
+ - 2026-12-18: Initial Proposed draft created following PO authorization (REQUIRED).
+ - v1.1: Clarified the M2 zero-external-network/provider-call boundary from D02-R1.4; no D02/D03/D05 schema, API, threshold, or rule contract changed.
++- 2026-12-19: Governance status integrated to Accepted based on PO exact-text acceptance and Architecture Owner formal approval; decision content unchanged; duplicate v1.1 line retained as accepted non-blocking erratum.
+ - PO decision: exact v1.1 text ACCEPTED on 2026-12-18.
+-- Pending: Architecture Owner formal approval of exact v1.1 text.
++- Architecture Owner formal approval of exact v1.1 text: APPROVED — archived 2026-12-19.
+ - v1.1: Clarified the M2 zero-external-network/provider-call boundary from D02-R1.4; no D02/D03/D05 schema, API, threshold, or rule contract changed.

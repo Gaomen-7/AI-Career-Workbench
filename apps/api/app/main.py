@@ -16,12 +16,16 @@ from sqlalchemy import Engine
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.audits import router as audits_router
+from app.api.career_profiles import router as career_profiles_router
 from app.api.contributions import router as contributions_router
 from app.api.dossier import router as dossier_router
 from app.api.evidence import router as evidence_router
+from app.api.gap_analyses import router as gap_analyses_router
 from app.api.health import router as health_router
 from app.api.projects import router as projects_router
 from app.api.repositories import router as repositories_router
+from app.api.skill_mappings import router as skill_mappings_router
+from app.api.skills import router as skills_router
 from app.api.snapshots import router as snapshots_router
 from app.core.config import Settings, get_settings
 from app.core.db import build_engine
@@ -31,12 +35,18 @@ from app.services.upload_storage import reconcile_uploads
 logger = logging.getLogger("acw.api")
 
 
-def _error_response(status_code: int, code: str, message: str, request: Request) -> JSONResponse:
+def _error_response(
+    status_code: int,
+    code: str,
+    message: str,
+    request: Request,
+    details: dict[str, object] | None = None,
+) -> JSONResponse:
     request_id = getattr(request.state, "request_id", "")
-    return JSONResponse(
-        status_code=status_code,
-        content={"code": code, "message": message, "request_id": request_id},
-    )
+    content: dict[str, object] = {"code": code, "message": message, "request_id": request_id}
+    if details is not None:
+        content["details"] = details
+    return JSONResponse(status_code=status_code, content=content)
 
 
 def create_app(settings: Settings | None = None, engine: Engine | None = None) -> FastAPI:
@@ -85,14 +95,12 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     @app.exception_handler(AppError)
     async def app_error_handler(request: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, AppError)
-        return _error_response(exc.status_code, exc.code, exc.message, request)
+        return _error_response(exc.status_code, exc.code, exc.message, request, exc.details)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error_handler(request: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, StarletteHTTPException)
-        return _error_response(
-            exc.status_code, f"http_{exc.status_code}", str(exc.detail), request
-        )
+        return _error_response(exc.status_code, f"http_{exc.status_code}", str(exc.detail), request)
 
     @app.exception_handler(RequestValidationError)
     async def validation_error_handler(request: Request, exc: Exception) -> JSONResponse:
@@ -110,6 +118,10 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     app.include_router(audits_router)
     app.include_router(contributions_router)
     app.include_router(dossier_router)
+    app.include_router(career_profiles_router)
+    app.include_router(skills_router)
+    app.include_router(skill_mappings_router)
+    app.include_router(gap_analyses_router)
     return app
 
 

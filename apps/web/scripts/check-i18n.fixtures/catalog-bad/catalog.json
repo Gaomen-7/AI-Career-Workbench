@@ -1,0 +1,43 @@
+{
+  "common": {
+    "loading": "加载中…",
+    "loading": "重复键",
+    "unknownValue": "未知状态",
+    "unknownValueWithCode": "未知状态（{code}）",
+    "dateRange": "{start} 至 {end}",
+    "dateRangeOpen": "{start} 至今",
+    "dateRangeEndUnknown": "{start} 至 结束日期未填写",
+    "dateRangeStartUnknown": "开始日期未填写 至 {end}",
+    "dateRangeStartUnknownOpen": "开始日期未填写 至今",
+    "dateRangeBothUnknown": "开始日期未填写 至 结束日期未填写",
+    "techDetailsLabel": "原始技术信息（未翻译）",
+    "requestIdLabel": "请求编号：{requestId}"
+  },
+  "app": { "title": "AI Career Workbench" },
+  "nav": { "projects": "项目" },
+  "projects": { "nameLabel": "名称" },
+  "repositories": { "name": "名称" },
+  "snapshots": { "title": "仓库快照" },
+  "evidence": { "title": "工程证据" },
+  "audits": { "title": "审计" },
+  "contributions": { "title": "贡献声明" },
+  "dossier": { "title": "工程档案" },
+  "profile": { "title": "职业画像" },
+  "gap": { "title": "差距分析" },
+  "units": { "byte": "B", "kib": "KiB", "mib": "MiB" },
+  "errors": {
+    "unknown": "操作失败，请稍后重试。",
+    "unknownWithCode": "缺少括号 {code",
+    "httpStatus": "请求失败（HTTP {status}），请稍后重试。",
+    "codes": {
+      "validation_error": "提交内容未通过校验，请检查输入后重试。",
+      "http_404": "不得写成具体 HTTP 键",
+      "bad_nested": { "x": "y" },
+      "bad_placeholder": "不得含 {message} 占位符"
+    }
+  },
+  "enums": {
+    "projectStatus": { "active": "进行中", "archived": "已归档" }
+  },
+  "randomNamespace": { "message": "未登记的消息分区" }
+}

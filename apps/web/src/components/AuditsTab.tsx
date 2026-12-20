@@ -3,13 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   api,
-  AUDIT_STATUS_LABELS,
-  EVIDENCE_TYPE_LABELS,
-  errorMessage,
-  formatTime,
-  ROLE_LABELS,
   shortSha,
-  SOURCE_TYPE_LABELS,
   type Audit,
   type AuditOutput,
   type AuditSection,
@@ -23,29 +17,36 @@ import {
   Panel,
   sourceTone,
 } from "@/components/ui";
+import { enumLabel, formatApiError, formatInstant, t, type ApiErrorDisplay } from "@/i18n";
 
 interface Props {
   projectId: string;
 }
 
-const CONTENT_SECTIONS: Array<{ key: string; label: string }> = [
-  { key: "project_overview", label: "项目概览" },
-  { key: "goals", label: "目标" },
-  { key: "architecture_summary", label: "架构摘要" },
-  { key: "implementation_summary", label: "实现摘要" },
-  { key: "engineering_decisions", label: "工程决策" },
-  { key: "testing_summary", label: "测试摘要" },
-  { key: "issues_and_resolutions", label: "问题与解决" },
-  { key: "contribution_summary", label: "贡献摘要" },
-  { key: "limitations", label: "局限" },
-  { key: "risks", label: "风险" },
-];
+const CONTENT_SECTIONS = [
+  { key: "project_overview", label: t("audits.sectionProjectOverview") },
+  { key: "goals", label: t("audits.sectionGoals") },
+  { key: "architecture_summary", label: t("audits.sectionArchitectureSummary") },
+  { key: "implementation_summary", label: t("audits.sectionImplementationSummary") },
+  { key: "engineering_decisions", label: t("audits.sectionEngineeringDecisions") },
+  { key: "testing_summary", label: t("audits.sectionTestingSummary") },
+  { key: "issues_and_resolutions", label: t("audits.sectionIssuesAndResolutions") },
+  { key: "contribution_summary", label: t("audits.sectionContributionSummary") },
+  { key: "limitations", label: t("audits.sectionLimitations") },
+  { key: "risks", label: t("audits.sectionRisks") },
+] as const satisfies ReadonlyArray<{ key: string; label: string }>;
 
 function statusTone(status: string): "ok" | "warn" | "danger" | "neutral" {
   if (status === "confirmed") return "ok";
   if (status === "review_required") return "warn";
   if (status === "failed") return "danger";
   return "neutral";
+}
+
+function markerTone(marker: string): "ok" | "user" | "warn" {
+  if (marker === "evidence_linked") return "ok";
+  if (marker === "user_declared") return "user";
+  return "warn";
 }
 
 function isAuditSection(value: unknown): value is AuditSection {
@@ -59,7 +60,11 @@ function isAuditSection(value: unknown): value is AuditSection {
 export function AuditOutputView({ audit }: { audit: Audit }) {
   const output: AuditOutput | null = audit.output_json;
   if (!output) {
-    return <EmptyState>该审计版本没有输出内容（status={audit.status}）。</EmptyState>;
+    return (
+      <EmptyState>
+        {t("audits.noOutput", { status: enumLabel("auditStatus", audit.status) })}
+      </EmptyState>
+    );
   }
   const links = output.evidence_links;
   const unverified = output.unverified_claims;
@@ -72,29 +77,25 @@ export function AuditOutputView({ audit }: { audit: Audit }) {
           <article key={section.key} className="claim-section">
             <h4>{section.label}</h4>
             {value.items.length === 0 ? (
-              <p className="muted">（无结论项）</p>
+              <p className="muted">{t("audits.noClaimItems")}</p>
             ) : (
               value.items.map((item) => (
                 <div key={item.claim_key} className="claim-item">
                   <div className="meta-row">
                     <span className="mono">{item.claim_key}</span>
-                    <Badge
-                      tone={
-                        item.verification_marker === "evidence_linked"
-                          ? "ok"
-                          : item.verification_marker === "user_declared"
-                            ? "user"
-                            : "warn"
-                      }
-                    >
-                      {item.verification_marker}
+                    <Badge tone={markerTone(item.verification_marker)}>
+                      {enumLabel("verificationMarker", item.verification_marker)}
                     </Badge>
                   </div>
                   <p>{item.claim}</p>
                   <div className="meta-row">
                     <span>
-                      关联证据：
-                      {item.evidence_ids.length > 0 ? item.evidence_ids.join(", ") : "无"}
+                      {t("audits.linkEvidenceLabel", {
+                        value:
+                          item.evidence_ids.length > 0
+                            ? item.evidence_ids.join(", ")
+                            : t("common.none"),
+                      })}
                     </span>
                   </div>
                 </div>
@@ -102,7 +103,11 @@ export function AuditOutputView({ audit }: { audit: Audit }) {
             )}
             {value.missing_information.length > 0 ? (
               <div className="meta-row">
-                <span>缺失信息：{value.missing_information.join("；")}</span>
+                <span>
+                  {t("audits.missingInfoLabel", {
+                    value: value.missing_information.join(t("common.listSeparator")),
+                  })}
+                </span>
               </div>
             ) : null}
           </article>
@@ -110,13 +115,13 @@ export function AuditOutputView({ audit }: { audit: Audit }) {
       })}
       {links && Array.isArray(links.items) ? (
         <details className="sub-panel">
-          <summary>evidence_links（{links.items.length} 条链接）</summary>
+          <summary>{t("audits.linksSummary", { count: links.items.length })}</summary>
           <table className="data-table">
             <thead>
               <tr>
-                <th>claim_key</th>
-                <th>evidence_id</th>
-                <th>link_role</th>
+                <th>{t("audits.colClaimKey")}</th>
+                <th>{t("audits.colEvidenceId")}</th>
+                <th>{t("audits.colLinkRole")}</th>
               </tr>
             </thead>
             <tbody>
@@ -134,7 +139,7 @@ export function AuditOutputView({ audit }: { audit: Audit }) {
                             : "neutral"
                       }
                     >
-                      {ROLE_LABELS[link.link_role] ?? link.link_role}
+                      {enumLabel("auditLinkRole", link.link_role)}
                     </Badge>
                   </td>
                 </tr>
@@ -145,14 +150,14 @@ export function AuditOutputView({ audit }: { audit: Audit }) {
       ) : null}
       {unverified && Array.isArray(unverified.items) ? (
         <div className="sub-panel">
-          <strong>未验证/待审阅结论（{unverified.items.length}）</strong>
+          <strong>{t("audits.unverifiedTitle", { count: unverified.items.length })}</strong>
           {unverified.items.length === 0 ? (
-            <p className="muted">无</p>
+            <p className="muted">{t("common.none")}</p>
           ) : (
             <ul>
               {unverified.items.map((item) => (
                 <li key={item.claim_key}>
-                  <span className="mono">{item.claim_key}</span>：{item.reason}
+                  {t("audits.claimReason", { key: item.claim_key, reason: item.reason })}
                 </li>
               ))}
             </ul>
@@ -170,7 +175,7 @@ export default function AuditsTab({ projectId }: Props) {
   const [parentId, setParentId] = useState("");
   const [selectedAuditId, setSelectedAuditId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -187,7 +192,7 @@ export default function AuditsTab({ projectId }: Props) {
         return auditResult.items[0]?.id ?? "";
       });
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     }
   }, [projectId]);
 
@@ -217,13 +222,13 @@ export default function AuditsTab({ projectId }: Props) {
       setParentId("");
       setNotice(
         audit.status === "failed"
-          ? "Fixture 生成异常：已持久化 failed 版本（可追溯），未产生输出"
-          : `已创建 v${audit.version_number}（待审阅；未确认前不是最终档案）`,
+          ? t("audits.generatedFailedNotice")
+          : t("audits.createdNotice", { version: audit.version_number }),
       );
       await load();
       setSelectedAuditId(audit.id);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -235,11 +240,11 @@ export default function AuditsTab({ projectId }: Props) {
     setNotice(null);
     try {
       const confirmed = await api.confirmAudit(audit.id);
-      setNotice(`已确认 v${confirmed.version_number}：output_json 未被修改；确认表示接受内容，不等于系统证明全部陈述为真`);
+      setNotice(t("audits.confirmedNoticeToast", { version: confirmed.version_number }));
       await load();
       setSelectedAuditId(confirmed.id);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -252,14 +257,16 @@ export default function AuditsTab({ projectId }: Props) {
       <ErrorBanner message={error} />
       {notice ? <Notice tone="ok">{notice}</Notice> : null}
       <Panel
-        title="生成 Fixture/Rule 审计版本"
-        description="确定性、离线、无真实 LLM；生成异常会持久化 failed 版本并返回 201。 Provider: Fixture/Rule。"
+        title={t("audits.createTitle")}
+        description={t("audits.createDescription")}
         testId="audit-create-panel"
       >
         <div className="field">
-          <span className="field-label">选择纳入输入清单的 Evidence（{selectedIds.length} 已选）</span>
+          <span className="field-label">
+            {t("audits.selectEvidenceLabel", { count: selectedIds.length })}
+          </span>
           {evidence.length === 0 ? (
-            <EmptyState>当前项目还没有证据；可先创建空证据清单的审计。</EmptyState>
+            <EmptyState>{t("audits.noEvidence")}</EmptyState>
           ) : (
             <div className="checkbox-grid">
               {evidence.map((item) => (
@@ -271,10 +278,13 @@ export default function AuditsTab({ projectId }: Props) {
                     data-testid={`audit-evidence-checkbox-${item.id}`}
                   />
                   <Badge tone={sourceTone(item.source_type)}>
-                    {SOURCE_TYPE_LABELS[item.source_type] ?? item.source_type}
+                    {enumLabel("evidenceSourceType", item.source_type)}
                   </Badge>
                   <span>
-                    [{EVIDENCE_TYPE_LABELS[item.evidence_type] ?? item.evidence_type}] {item.title}
+                    {t("audits.evidenceOption", {
+                      type: enumLabel("evidenceType", item.evidence_type),
+                      title: item.title,
+                    })}
                   </span>
                 </label>
               ))}
@@ -283,16 +293,19 @@ export default function AuditsTab({ projectId }: Props) {
         </div>
         <div className="inline-form wrap">
           <label className="field inline-field">
-            <span className="field-label">父审计版本（可选，用于新版本）</span>
+            <span className="field-label">{t("audits.parentLabel")}</span>
             <select
               value={parentId}
               onChange={(event) => setParentId(event.target.value)}
               data-testid="audit-parent-select"
             >
-              <option value="">无（新起点）</option>
+              <option value="">{t("audits.parentNone")}</option>
               {audits.map((audit) => (
                 <option key={audit.id} value={audit.id}>
-                  v{audit.version_number} · {AUDIT_STATUS_LABELS[audit.status] ?? audit.status}
+                  {t("audits.parentOption", {
+                    version: audit.version_number,
+                    status: enumLabel("auditStatus", audit.status),
+                  })}
                 </option>
               ))}
             </select>
@@ -304,29 +317,29 @@ export default function AuditsTab({ projectId }: Props) {
             disabled={busy}
             data-testid="audit-create-button"
           >
-            {busy ? "生成中…" : "生成审计版本"}
+            {busy ? t("audits.generating") : t("audits.createButton")}
           </button>
         </div>
       </Panel>
 
       <Panel
-        title={`审计版本历史 (${audits.length})`}
-        description="未确认（review_required）版本明确标记为未确认；只有 confirmed 版本才作为 Dossier 中最新确认档案。"
+        title={t("audits.historyTitle", { count: audits.length })}
+        description={t("audits.historyDescription")}
         testId="audit-list-panel"
       >
         {audits.length === 0 ? (
-          <EmptyState>还没有审计版本。</EmptyState>
+          <EmptyState>{t("audits.empty")}</EmptyState>
         ) : (
           <table className="data-table">
             <thead>
               <tr>
-                <th>版本</th>
-                <th>状态</th>
-                <th>Provider</th>
-                <th>指纹</th>
-                <th>创建时间</th>
-                <th>确认时间</th>
-                <th>操作</th>
+                <th>{t("audits.colVersion")}</th>
+                <th>{t("audits.colStatus")}</th>
+                <th>{t("audits.colProvider")}</th>
+                <th>{t("audits.colFingerprint")}</th>
+                <th>{t("audits.colCreatedAt")}</th>
+                <th>{t("audits.colConfirmedAt")}</th>
+                <th>{t("audits.colActions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -335,16 +348,16 @@ export default function AuditsTab({ projectId }: Props) {
                   key={audit.id}
                   className={audit.id === selectedAuditId ? "row-active" : ""}
                 >
-                  <td>v{audit.version_number}</td>
+                  <td>{t("common.versionTag", { n: audit.version_number })}</td>
                   <td>
                     <Badge tone={statusTone(audit.status)}>
-                      {AUDIT_STATUS_LABELS[audit.status] ?? audit.status}
+                      {enumLabel("auditStatus", audit.status)}
                     </Badge>
                   </td>
-                  <td>Fixture/Rule</td>
+                  <td>{t("audits.providerName")}</td>
                   <td className="mono">{shortSha(audit.input_fingerprint)}</td>
-                  <td>{formatTime(audit.created_at)}</td>
-                  <td>{formatTime(audit.confirmed_at)}</td>
+                  <td>{formatInstant(audit.created_at)}</td>
+                  <td>{formatInstant(audit.confirmed_at)}</td>
                   <td>
                     <div className="row-actions">
                       <button
@@ -353,7 +366,7 @@ export default function AuditsTab({ projectId }: Props) {
                         onClick={() => setSelectedAuditId(audit.id)}
                         data-testid={`audit-select-${audit.id}`}
                       >
-                        查看
+                        {t("common.view")}
                       </button>
                       {audit.status === "review_required" ? (
                         <button
@@ -363,7 +376,7 @@ export default function AuditsTab({ projectId }: Props) {
                           onClick={() => void confirmAudit(audit)}
                           data-testid={`audit-confirm-${audit.id}`}
                         >
-                          确认
+                          {t("common.confirm")}
                         </button>
                       ) : null}
                     </div>
@@ -377,27 +390,37 @@ export default function AuditsTab({ projectId }: Props) {
 
       {selectedAudit ? (
         <Panel
-          title={`审计详情 · v${selectedAudit.version_number}`}
-          description={`Provider：Fixture/Rule（${selectedAudit.provider_name} / ${selectedAudit.provider_version} / ${selectedAudit.template_version}）`}
+          title={t("audits.detailTitle", { version: selectedAudit.version_number })}
+          description={t("audits.detailDescription", {
+            name: selectedAudit.provider_name,
+            version: selectedAudit.provider_version,
+            template: selectedAudit.template_version,
+          })}
           testId="audit-detail-panel"
         >
           {selectedAudit.status !== "confirmed" ? (
             <Notice tone="warn">
-              未确认：当前状态为 {AUDIT_STATUS_LABELS[selectedAudit.status] ?? selectedAudit.status}
-              ，仅用于审阅，不是最终确认档案。
+              {t("audits.unconfirmedNotice", {
+                status: enumLabel("auditStatus", selectedAudit.status),
+              })}
             </Notice>
           ) : (
-            <Notice tone="ok">
-              用户已确认（confirmed）。确认语义 = 用户接受档案内容，≠ 系统独立证明全部陈述为真实。
-            </Notice>
+            <Notice tone="ok">{t("audits.confirmedNotice")}</Notice>
           )}
           <div className="meta-row">
-            <span>input_fingerprint：<span className="mono break-all">{selectedAudit.input_fingerprint}</span></span>
-            <span>generated_at：{formatTime(selectedAudit.generated_at)}</span>
-            <span>confirmed_at：{formatTime(selectedAudit.confirmed_at)}</span>
+            <span>
+              {t("audits.fingerprintLabel")}
+              <span className="mono break-all">{selectedAudit.input_fingerprint}</span>
+            </span>
+            <span>
+              {t("audits.generatedAtLabel", { time: formatInstant(selectedAudit.generated_at) })}
+            </span>
+            <span>
+              {t("audits.confirmedAtLabel", { time: formatInstant(selectedAudit.confirmed_at) })}
+            </span>
           </div>
           <details className="sub-panel">
-            <summary>input_manifest_json</summary>
+            <summary>{t("common.techDetailsLabel")}</summary>
             <pre className="code-block">
               {JSON.stringify(selectedAudit.input_manifest_json, null, 2)}
             </pre>

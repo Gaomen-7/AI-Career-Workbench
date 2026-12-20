@@ -1,0 +1,201 @@
+{
+  "taxonomy_version": "1.0",
+  "seed_version": "1.0",
+  "skills": [
+    {
+      "skill_key": "programming.python",
+      "name": "Python 编程",
+      "description": "使用 Python 编写可维护的应用程序与脚本",
+      "category": "programming",
+      "aliases": [
+        "Python"
+      ]
+    },
+    {
+      "skill_key": "programming.typescript",
+      "name": "TypeScript 开发",
+      "description": "使用 TypeScript 构建类型安全的 Web 与 Node.js 应用",
+      "category": "programming",
+      "aliases": [
+        "TypeScript"
+      ]
+    },
+    {
+      "skill_key": "backend.api_design",
+      "name": "REST API 设计",
+      "description": "设计清晰、稳定且可演进的 HTTP API",
+      "category": "backend",
+      "aliases": [
+        "API Design",
+        "API 设计"
+      ]
+    },
+    {
+      "skill_key": "backend.fastapi",
+      "name": "FastAPI 框架",
+      "description": "使用 FastAPI 构建 Python Web 服务",
+      "category": "backend",
+      "aliases": [
+        "FastAPI"
+      ]
+    },
+    {
+      "skill_key": "backend.postgresql",
+      "name": "PostgreSQL 数据库",
+      "description": "使用 PostgreSQL 进行关系数据建模与查询优化",
+      "category": "backend",
+      "aliases": [
+        "PostgreSQL",
+        "Postgres"
+      ]
+    },
+    {
+      "skill_key": "backend.redis",
+      "name": "Redis 缓存",
+      "description": "使用 Redis 实现缓存与轻量队列",
+      "category": "backend",
+      "aliases": [
+        "Redis"
+      ]
+    },
+    {
+      "skill_key": "llm_application.prompt_engineering",
+      "name": "提示词工程",
+      "description": "设计与迭代大模型提示词以获得稳定输出",
+      "category": "llm_application",
+      "aliases": [
+        "Prompt Engineering"
+      ]
+    },
+    {
+      "skill_key": "llm_application.rag",
+      "name": "RAG 检索增强生成",
+      "description": "结合检索与大模型生成构建知识问答系统",
+      "category": "llm_application",
+      "aliases": [
+        "RAG",
+        "检索增强生成"
+      ]
+    },
+    {
+      "skill_key": "agent_engineering.workflow_design",
+      "name": "Agent 工作流设计",
+      "description": "设计和构建具备明确状态与控制流的 Agent 工作流",
+      "category": "agent_engineering",
+      "aliases": [
+        "Agent Workflow Design",
+        "Agent 工作流"
+      ]
+    },
+    {
+      "skill_key": "agent_engineering.tool_use",
+      "name": "工具调用",
+      "description": "为模型设计工具接口与可靠的工具调用流程",
+      "category": "agent_engineering",
+      "aliases": [
+        "Tool Use",
+        "Function Calling"
+      ]
+    },
+    {
+      "skill_key": "retrieval.vector_search",
+      "name": "向量检索",
+      "description": "使用向量索引实现语义检索",
+      "category": "retrieval",
+      "aliases": [
+        "Vector Search"
+      ]
+    },
+    {
+      "skill_key": "data_engineering.sql",
+      "name": "SQL 查询",
+      "description": "编写与分析关系数据库查询",
+      "category": "data_engineering",
+      "aliases": [
+        "SQL"
+      ]
+    },
+    {
+      "skill_key": "data_engineering.etl",
+      "name": "数据管道与 ETL",
+      "description": "建设可维护的数据抽取、转换与加载流程",
+      "category": "data_engineering",
+      "aliases": [
+        "ETL"
+      ]
+    },
+    {
+      "skill_key": "infrastructure.docker",
+      "name": "Docker 容器化",
+      "description": "使用 Docker 构建与部署应用镜像",
+      "category": "infrastructure",
+      "aliases": [
+        "Docker"
+      ]
+    },
+    {
+      "skill_key": "infrastructure.kubernetes",
+      "name": "Kubernetes 编排",
+      "description": "在 Kubernetes 上部署和运维服务",
+      "category": "infrastructure",
+      "aliases": [
+        "Kubernetes",
+        "K8s"
+      ]
+    },
+    {
+      "skill_key": "quality_assurance.testing",
+      "name": "软件测试",
+      "description": "设计并实施单元、集成与端到端测试",
+      "category": "quality_assurance",
+      "aliases": [
+        "软件测试"
+      ]
+    },
+    {
+      "skill_key": "observability.monitoring",
+      "name": "可观测性与监控",
+      "description": "建设日志、指标与告警体系",
+      "category": "observability",
+      "aliases": [
+        "Monitoring"
+      ]
+    },
+    {
+      "skill_key": "system_design.microservices",
+      "name": "微服务架构",
+      "description": "设计服务拆分、通信与治理方案",
+      "category": "system_design",
+      "aliases": [
+        "Microservices"
+      ]
+    },
+    {
+      "skill_key": "system_design.distributed_systems",
+      "name": "分布式系统",
+      "description": "设计具备容错与一致性保障的分布式系统",
+      "category": "system_design",
+      "aliases": [
+        "Distributed Systems"
+      ]
+    },
+    {
+      "skill_key": "professional.communication",
+      "name": "沟通协作",
+      "description": "清晰表达技术方案并推动跨角色协作",
+      "category": "professional",
+      "aliases": [
+        "Communication"
+      ]
+    },
+    {
+      "skill_key": "other.git",
+      "name": "Git 版本控制",
+      "description": "使用 Git 管理代码版本与协作流程",
+      "category": "other",
+      "aliases": [
+        "Git"
+      ]
+    }
+  ]
+}

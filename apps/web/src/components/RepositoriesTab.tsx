@@ -1,14 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  api,
-  errorMessage,
-  shortSha,
-  type DiscoverItem,
-  type Repository,
-} from "@/lib/api";
+import { api, shortSha, type DiscoverItem, type Repository } from "@/lib/api";
 import { Badge, EmptyState, ErrorBanner, Field, Notice, Panel } from "@/components/ui";
+import { enumLabel, formatApiError, t, type ApiErrorDisplay } from "@/i18n";
 
 interface Props {
   projectId: string;
@@ -27,7 +22,7 @@ export default function RepositoriesTab({ projectId }: Props) {
   const [nameInput, setNameInput] = useState("");
   const [linkSelect, setLinkSelect] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -40,7 +35,7 @@ export default function RepositoriesTab({ projectId }: Props) {
       setAllRepos(repos.items);
       setLinked(projectRepos.items);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     }
   }, [projectId]);
 
@@ -64,7 +59,7 @@ export default function RepositoriesTab({ projectId }: Props) {
         scan_error_count: result.scan_error_count,
       });
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -81,10 +76,10 @@ export default function RepositoriesTab({ projectId }: Props) {
       });
       setPathInput("");
       setNameInput("");
-      setNotice(`已登记仓库：${repo.name}`);
+      setNotice(t("repositories.registered", { name: repo.name }));
       await refresh();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -92,7 +87,7 @@ export default function RepositoriesTab({ projectId }: Props) {
 
   async function linkRepo() {
     if (!linkSelect) {
-      setError("请选择要关联的已登记仓库");
+      setError(t("repositories.linkRequired"));
       return;
     }
     setBusy(true);
@@ -101,10 +96,10 @@ export default function RepositoriesTab({ projectId }: Props) {
     try {
       await api.linkRepository(projectId, linkSelect);
       setLinkSelect("");
-      setNotice("已关联仓库到当前项目");
+      setNotice(t("repositories.linked"));
       await refresh();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -116,10 +111,10 @@ export default function RepositoriesTab({ projectId }: Props) {
     setNotice(null);
     try {
       await api.unlinkRepository(projectId, repository.id);
-      setNotice("已解除关联（仓库与历史快照、证据不会被删除）");
+      setNotice(t("repositories.unlinked"));
       await refresh();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -133,8 +128,8 @@ export default function RepositoriesTab({ projectId }: Props) {
       <ErrorBanner message={error} />
       {notice ? <Notice tone="ok">{notice}</Notice> : null}
       <Panel
-        title="发现与登记本地仓库"
-        description="发现为只读扫描固定工作区根目录；登记是显式动作，绝不执行仓库代码。"
+        title={t("repositories.discoverTitle")}
+        description={t("repositories.discoverDescription")}
         actions={
           <button
             type="button"
@@ -143,26 +138,26 @@ export default function RepositoriesTab({ projectId }: Props) {
             disabled={busy}
             data-testid="discover-button"
           >
-            {busy ? "处理中…" : "扫描工作区"}
+            {busy ? t("repositories.processing") : t("repositories.scanWorkspace")}
           </button>
         }
         testId="repositories-discover-panel"
       >
         <div className="form-grid form-grid-2">
-          <Field label="仓库路径（固定工作区根目录内，绝对路径或相对路径）">
+          <Field label={t("repositories.pathLabel")}>
             <input
               value={pathInput}
               onChange={(event) => setPathInput(event.target.value)}
-              placeholder="demo"
+              placeholder={t("repositories.pathPlaceholder")}
               data-testid="repository-path-input"
             />
           </Field>
-          <Field label="显示名称（可选，缺省为目录名）">
+          <Field label={t("repositories.nameLabel")}>
             <input
               value={nameInput}
               onChange={(event) => setNameInput(event.target.value)}
               maxLength={200}
-              placeholder="可选"
+              placeholder={t("repositories.namePlaceholder")}
             />
           </Field>
         </div>
@@ -173,26 +168,36 @@ export default function RepositoriesTab({ projectId }: Props) {
           disabled={busy || !pathInput.trim()}
           data-testid="repository-register-button"
         >
-          登记仓库
+          {t("repositories.register")}
         </button>
         {discoverItems ? (
           <div className="sub-panel" data-testid="discover-results">
             <div className="meta-row">
-              <span>候选 {discoverItems.length} 个</span>
-              <span>截断：{discoverMeta?.truncated ? "是" : "否"}</span>
-              <span>扫描完整：{discoverMeta?.scan_complete ? "是" : "否"}</span>
-              <span>遍历错误：{discoverMeta?.scan_error_count ?? 0}</span>
+              <span>{t("repositories.candidates", { count: discoverItems.length })}</span>
+              <span>
+                {t("repositories.truncated", {
+                  value: discoverMeta?.truncated ? t("common.yes") : t("common.no"),
+                })}
+              </span>
+              <span>
+                {t("repositories.scanComplete", {
+                  value: discoverMeta?.scan_complete ? t("common.yes") : t("common.no"),
+                })}
+              </span>
+              <span>
+                {t("repositories.scanErrors", { count: discoverMeta?.scan_error_count ?? 0 })}
+              </span>
             </div>
             {discoverItems.length === 0 ? (
-              <EmptyState>工作区内未发现 Git 仓库候选。</EmptyState>
+              <EmptyState>{t("repositories.noCandidates")}</EmptyState>
             ) : (
               <table className="data-table">
                 <thead>
                   <tr>
-                    <th>相对路径</th>
-                    <th>名称</th>
-                    <th>布局状态</th>
-                    <th>操作</th>
+                    <th>{t("repositories.relativePath")}</th>
+                    <th>{t("repositories.name")}</th>
+                    <th>{t("repositories.layoutStatus")}</th>
+                    <th>{t("repositories.actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -202,7 +207,7 @@ export default function RepositoriesTab({ projectId }: Props) {
                       <td>{item.name}</td>
                       <td>
                         <Badge tone={item.layout_status === "ok" ? "ok" : "danger"}>
-                          {item.layout_status}
+                          {enumLabel("repositoryLayoutStatus", item.layout_status)}
                         </Badge>
                       </td>
                       <td>
@@ -212,7 +217,7 @@ export default function RepositoriesTab({ projectId }: Props) {
                           disabled={busy || item.layout_status !== "ok"}
                           onClick={() => void register(item.path_relative)}
                         >
-                          登记
+                          {t("repositories.registerAction")}
                         </button>
                       </td>
                     </tr>
@@ -225,21 +230,21 @@ export default function RepositoriesTab({ projectId }: Props) {
       </Panel>
 
       <Panel
-        title={`当前项目关联仓库 (${linked.length})`}
-        description="一个仓库可被多个项目共享；解除关联只删除关联行，不删除仓库、快照或证据历史。"
+        title={t("repositories.linkedTitle", { count: linked.length })}
+        description={t("repositories.linkedDescription")}
         testId="project-repositories-panel"
       >
         <div className="inline-form">
           <select
             value={linkSelect}
             onChange={(event) => setLinkSelect(event.target.value)}
-            aria-label="选择要关联的仓库"
+            aria-label={t("repositories.chooseRepo")}
             data-testid="link-repository-select"
           >
-            <option value="">选择已登记仓库…</option>
+            <option value="">{t("repositories.chooseRepoPlaceholder")}</option>
             {candidates.map((repo) => (
               <option key={repo.id} value={repo.id}>
-                {repo.name} · {shortSha(repo.id)}
+                {t("repositories.optionLabel", { name: repo.name, sha: shortSha(repo.id) })}
               </option>
             ))}
           </select>
@@ -250,11 +255,11 @@ export default function RepositoriesTab({ projectId }: Props) {
             disabled={busy || !linkSelect}
             data-testid="link-repository-button"
           >
-            关联到当前项目
+            {t("repositories.linkButton")}
           </button>
         </div>
         {linked.length === 0 ? (
-          <EmptyState>尚未关联任何仓库。请先从上方关联或登记。</EmptyState>
+          <EmptyState>{t("repositories.emptyLinked")}</EmptyState>
         ) : (
           <div className="list-stack">
             {linked.map((repo) => (
@@ -263,11 +268,13 @@ export default function RepositoriesTab({ projectId }: Props) {
                   <div className="list-card-title">
                     <strong>{repo.name}</strong>
                     <Badge tone={repo.availability_status === "available" ? "ok" : "danger"}>
-                      {repo.availability_status === "available" ? "本地可用" : "不可用"}
+                      {repo.availability_status === "available"
+                        ? t("repositories.available")
+                        : t("repositories.unavailable")}
                     </Badge>
                   </div>
                   <div className="meta-row">
-                    <span>ID {shortSha(repo.id)}</span>
+                    <span>{t("common.idLabel", { id: shortSha(repo.id) })}</span>
                     <span className="mono path-text">{repo.path_normalized}</span>
                   </div>
                 </div>
@@ -279,7 +286,7 @@ export default function RepositoriesTab({ projectId }: Props) {
                     onClick={() => void unlink(repo)}
                     data-testid={`unlink-repository-${repo.id}`}
                   >
-                    解除关联
+                    {t("repositories.unlink")}
                   </button>
                 </div>
               </article>
@@ -288,16 +295,19 @@ export default function RepositoriesTab({ projectId }: Props) {
         )}
       </Panel>
 
-      <Panel title={`全部已登记仓库 (${allRepos.length})`} testId="all-repositories-panel">
+      <Panel
+        title={t("repositories.allTitle", { count: allRepos.length })}
+        testId="all-repositories-panel"
+      >
         {allRepos.length === 0 ? (
-          <EmptyState>暂无已登记仓库。</EmptyState>
+          <EmptyState>{t("repositories.emptyAll")}</EmptyState>
         ) : (
           <table className="data-table">
             <thead>
               <tr>
-                <th>名称</th>
-                <th>规范化路径</th>
-                <th>可用状态</th>
+                <th>{t("repositories.name")}</th>
+                <th>{t("repositories.normalizedPath")}</th>
+                <th>{t("repositories.availability")}</th>
               </tr>
             </thead>
             <tbody>
@@ -305,7 +315,7 @@ export default function RepositoriesTab({ projectId }: Props) {
                 <tr key={repo.id}>
                   <td>{repo.name}</td>
                   <td className="mono path-text">{repo.path_normalized}</td>
-                  <td>{repo.availability_status}</td>
+                  <td>{enumLabel("repositoryAvailabilityStatus", repo.availability_status)}</td>
                 </tr>
               ))}
             </tbody>

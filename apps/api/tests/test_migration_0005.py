@@ -28,6 +28,7 @@ from tests.test_migration_0002 import (
     ensure_test_database,
     run_guarded_alembic,
     upgrade_head_guarded,
+    upgrade_to_guarded,
 )
 
 P2_T1_TABLES = {"projects", "git_repositories", "project_repositories"}
@@ -42,7 +43,7 @@ def test_db_url() -> str:
 
 @pytest.fixture()
 def engine(test_db_url: str) -> Iterator[Engine]:
-    upgrade_head_guarded(test_db_url)
+    upgrade_to_guarded(test_db_url, "0006")
     eng = create_engine(test_db_url, connect_args={"connect_timeout": 3})
     yield eng
     eng.dispose()
@@ -56,24 +57,24 @@ class TestMigration0005:
         assert _version_num(test_db_url) == "0004"
         assert P1_TABLES | P2_T1_TABLES | T3_TABLES <= _table_names(test_db_url)
         assert not (T4_TABLES & _table_names(test_db_url))
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert T4_TABLES <= _table_names(test_db_url)
 
     def test_upgrade_head_repeatable(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
 
     def test_downgrade_to_0004_and_upgrade_back(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         run_guarded_alembic(
             test_db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0004")
         )
         assert _version_num(test_db_url) == "0004"
         assert not (T4_TABLES & _table_names(test_db_url))
         assert P1_TABLES | P2_T1_TABLES | T3_TABLES <= _table_names(test_db_url)
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert T4_TABLES <= _table_names(test_db_url)
 
@@ -189,7 +190,7 @@ class TestSchema0005Introspection:
         with engine.connect() as conn:
             ctx = MigrationContext.configure(conn, opts={"compare_type": True})
             diffs = compare_metadata(ctx, Base.metadata)
-        t4_diffs = [d for d in diffs if "engineering_evidence" in str(d)]
+        t4_diffs = [d for d in diffs if _diff_touches_t4(d)]
         assert t4_diffs == [], f"ORM/DB drift on T4 table: {t4_diffs}"
 
 
@@ -204,6 +205,14 @@ INSERT INTO engineering_evidence (
   CAST(:verification_json AS jsonb), 'local_user', now(), now()
 )
 """
+
+
+def _diff_touches_t4(diff: object) -> bool:
+    if isinstance(diff, tuple) and len(diff) == 2 and diff[0] in ("add_table", "remove_table"):
+        return getattr(diff[1], "name", None) in T4_TABLES
+    if isinstance(diff, tuple) and len(diff) == 2 and diff[0] in ("add_index", "drop_index"):
+        return getattr(getattr(diff[1], "table", None), "name", None) in T4_TABLES
+    return any(name in str(diff) for name in T4_TABLES)
 
 
 def _seed_project(conn: Any) -> str:
@@ -236,21 +245,42 @@ class TestT4Constraints:
     @pytest.mark.parametrize(
         "overrides",
         [
-            {"source_type": "user_declared", "verification_status": "system_verified",
-             "verification_json": '{"a":"b"}'},
-            {"source_type": "agent_reported", "verification_status": "system_verified",
-             "verification_json": '{"a":"b"}'},
-            {"source_type": "agent_reported", "verification_status": "source_checked",
-             "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}'},
-            {"source_type": "user_declared", "verification_status": "source_checked",
-             "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}'},
-            {"source_type": "git_metadata", "verification_status": "source_checked",
-             "verification_json": None},
-            {"source_type": "system_verified", "verification_status": "system_verified",
-             "verification_json": None},
+            {
+                "source_type": "user_declared",
+                "verification_status": "system_verified",
+                "verification_json": '{"a":"b"}',
+            },
+            {
+                "source_type": "agent_reported",
+                "verification_status": "system_verified",
+                "verification_json": '{"a":"b"}',
+            },
+            {
+                "source_type": "agent_reported",
+                "verification_status": "source_checked",
+                "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}',
+            },
+            {
+                "source_type": "user_declared",
+                "verification_status": "source_checked",
+                "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}',
+            },
+            {
+                "source_type": "git_metadata",
+                "verification_status": "source_checked",
+                "verification_json": None,
+            },
+            {
+                "source_type": "system_verified",
+                "verification_status": "system_verified",
+                "verification_json": None,
+            },
             {"source_type": "other", "verification_status": "unverified"},
-            {"evidence_type": "bad", "source_type": "user_declared",
-             "verification_status": "unverified"},
+            {
+                "evidence_type": "bad",
+                "source_type": "user_declared",
+                "verification_status": "unverified",
+            },
             {"content_hash": "XYZ"},
             {"locator": "[]"},
             {"verification_json": "[]"},
@@ -268,11 +298,17 @@ class TestT4Constraints:
             {"source_type": "user_declared", "verification_status": "unverified"},
             {"source_type": "agent_reported", "verification_status": "unverified"},
             {"source_type": "user_uploaded", "verification_status": "unverified"},
-            {"source_type": "git_metadata", "verification_status": "source_checked",
-             "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}'},
-            {"source_type": "system_verified", "verification_status": "system_verified",
-             "verification_json": '{"action":"a","verified_at":"t","tool":"t",'
-                                  '"tool_version":"1","input":"i","result":"r"}'},
+            {
+                "source_type": "git_metadata",
+                "verification_status": "source_checked",
+                "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}',
+            },
+            {
+                "source_type": "system_verified",
+                "verification_status": "system_verified",
+                "verification_json": '{"action":"a","verified_at":"t","tool":"t",'
+                '"tool_version":"1","input":"i","result":"r"}',
+            },
         ],
     )
     def test_valid_rows_accepted(self, engine: Engine, overrides: dict[str, Any]) -> None:
@@ -283,13 +319,14 @@ class TestT4Constraints:
 
 @pytest.mark.integration
 def test_final_state_at_head(test_db_url: str) -> None:
-    upgrade_head_guarded(test_db_url)
+    upgrade_to_guarded(test_db_url, "0006")
     assert _version_num(test_db_url) == HEAD_VERSION
     assert P1_TABLES | P2_T1_TABLES | T3_TABLES | T4_TABLES <= _table_names(test_db_url)
 
 
 @pytest.mark.integration
 def test_standalone_alembic_check(test_db_url: str) -> None:
+    # P3.1: standalone check compares full ORM metadata at the real head.
     upgrade_head_guarded(test_db_url)
     env = {**os.environ, "DATABASE_URL": test_db_url}
     result = subprocess.run(

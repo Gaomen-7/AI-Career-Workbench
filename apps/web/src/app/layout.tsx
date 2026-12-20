@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { t } from "@/i18n";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AI Career Workbench",
-  description: "面向目标岗位的 AI 求职竞争力构建工作台（P0 基础骨架）",
+  title: t("app.title"),
+  description: t("app.description"),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

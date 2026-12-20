@@ -66,6 +66,26 @@ class Settings(BaseSettings):
     # P2-T5 Dossier response byte budget (PO fixed default, absolute 2 MiB).
     p2_dossier_max_bytes: int = 2 * 1024 * 1024
 
+    # P3 (D05-A01 / G01): server-side data ownership scope for M1/M3.
+    # Additive P3 field - P1/P2 settings above are unchanged. Validation is
+    # fail-closed: str, length 1..100, no leading/trailing whitespace,
+    # non-blank, no ASCII control characters (ord < 32 or DEL). Default is
+    # for local/test only; production must set P3_OWNER_ID explicitly.
+    p3_owner_id: str = "local-workspace"
+
+    @field_validator("p3_owner_id", mode="before")
+    @classmethod
+    def _owner_scope_validate(cls, value: object) -> str:
+        if not isinstance(value, str):
+            raise ValueError("p3_owner_id must be a string")
+        if not 1 <= len(value) <= 100:
+            raise ValueError("p3_owner_id length must be within 1..100")
+        if value.strip() != value or not value.strip():
+            raise ValueError("p3_owner_id must be non-blank without surrounding whitespace")
+        if any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+            raise ValueError("p3_owner_id must not contain ASCII control characters")
+        return value
+
     @field_validator("p2_git_timeout_seconds", "p2_discover_timeout_seconds")
     @classmethod
     def _seconds_absolute_cap(cls, value: float) -> float:

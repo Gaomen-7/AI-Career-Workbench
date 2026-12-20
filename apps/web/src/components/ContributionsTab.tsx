@@ -3,9 +3,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   api,
-  errorMessage,
-  formatTime,
-  SOURCE_TYPE_LABELS,
   type Contribution,
   type Evidence,
 } from "@/lib/api";
@@ -18,20 +15,11 @@ import {
   Panel,
   sourceTone,
 } from "@/components/ui";
+import { enumLabel, enumOptions, formatApiError, formatInstant, t, type ApiErrorDisplay } from "@/i18n";
 
 interface Props {
   projectId: string;
 }
-
-const AI_LEVELS = ["none", "limited", "substantial", "dominant"];
-const PROFICIENCY_LEVELS = [
-  "",
-  "novice",
-  "advanced_beginner",
-  "competent",
-  "proficient",
-  "expert",
-];
 
 function splitLines(value: string): string[] {
   return value
@@ -55,7 +43,7 @@ export default function ContributionsTab({ projectId }: Props) {
   const [relatedIds, setRelatedIds] = useState<string[]>([]);
   const [parentId, setParentId] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -68,7 +56,7 @@ export default function ContributionsTab({ projectId }: Props) {
       setContributions(contributionResult.items);
       setEvidence(evidenceResult.items);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     }
   }, [projectId]);
 
@@ -89,7 +77,7 @@ export default function ContributionsTab({ projectId }: Props) {
     setError(null);
     setNotice(null);
     if (!area.trim()) {
-      setError("责任领域不能为空");
+      setError(t("contributions.areaRequired"));
       return;
     }
     setBusy(true);
@@ -117,105 +105,109 @@ export default function ContributionsTab({ projectId }: Props) {
       setNotes("");
       setRelatedIds([]);
       setParentId("");
-      setNotice(
-        `已创建贡献声明 v${created.version_number}（user_declared 语义；不计算贡献百分比、不产生 system_verified 标记）`,
-      );
+      setNotice(t("contributions.createdNotice", { version: created.version_number }));
       await load();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
   }
 
+  const separator = t("common.listSeparator");
+
   return (
     <div className="tab-stack">
       <ErrorBanner message={error} />
       {notice ? <Notice tone="ok">{notice}</Notice> : null}
-      <Notice tone="info">
-        贡献声明一律为 user_declared 语义；不根据 Git Author、Commit 数量或行数自动计算贡献百分比。
-      </Notice>
+      <Notice tone="info">{t("contributions.note")}</Notice>
       <Panel
-        title="新建贡献声明版本"
-        description="每次提交创建新版本（Project 内版本号 max+1），保留历史；关联证据必须全部属于本项目。"
+        title={t("contributions.createTitle")}
+        description={t("contributions.createDescription")}
         testId="contribution-create-panel"
       >
         <div className="form-grid form-grid-2">
-          <Field label="责任领域 (1..200)">
+          <Field label={t("contributions.areaLabel")}>
             <input
               value={area}
               onChange={(event) => setArea(event.target.value)}
               maxLength={200}
-              placeholder="例如：后端 API 与数据模型"
+              placeholder={t("contributions.areaPlaceholder")}
               data-testid="contribution-area-input"
             />
           </Field>
-          <Field label="AI 辅助程度">
+          <Field label={t("contributions.aiLabel")}>
             <select value={aiLevel} onChange={(event) => setAiLevel(event.target.value)}>
-              {AI_LEVELS.map((level) => (
-                <option key={level} value={level}>
-                  {level}
+              {enumOptions("aiAssistanceLevel").map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="自评熟练度（可选）">
+          <Field label={t("contributions.proficiencyLabel")}>
             <select
               value={proficiency}
               onChange={(event) => setProficiency(event.target.value)}
             >
-              {PROFICIENCY_LEVELS.map((level) => (
-                <option key={level || "none"} value={level}>
-                  {level || "（未声明）"}
+              <option value="">{t("contributions.undeclaredOption")}</option>
+              {enumOptions("proficiencyLevel").map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="父声明版本（可选）">
+          <Field label={t("contributions.parentLabel")}>
             <select
               value={parentId}
               onChange={(event) => setParentId(event.target.value)}
               data-testid="contribution-parent-select"
             >
-              <option value="">无（v1 起点）</option>
+              <option value="">{t("contributions.parentNone")}</option>
               {contributions.map((item) => (
                 <option key={item.id} value={item.id}>
-                  v{item.version_number} · {item.responsibility_area}
+                  {t("common.versionWithLabel", {
+                    version: item.version_number,
+                    label: item.responsibility_area,
+                  })}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="声明任务（每行一条）">
+          <Field label={t("contributions.tasksLabel")}>
             <textarea rows={2} value={tasks} onChange={(event) => setTasks(event.target.value)} />
           </Field>
-          <Field label="设计决策（每行一条）">
+          <Field label={t("contributions.decisionsLabel")}>
             <textarea
               rows={2}
               value={decisions}
               onChange={(event) => setDecisions(event.target.value)}
             />
           </Field>
-          <Field label="实现工作（每行一条）">
+          <Field label={t("contributions.implementationLabel")}>
             <textarea
               rows={2}
               value={implementation}
               onChange={(event) => setImplementation(event.target.value)}
             />
           </Field>
-          <Field label="测试工作（每行一条）">
+          <Field label={t("contributions.testingLabel")}>
             <textarea rows={2} value={testing} onChange={(event) => setTesting(event.target.value)} />
           </Field>
-          <Field label="评审工作（每行一条）">
+          <Field label={t("contributions.reviewsLabel")}>
             <textarea rows={2} value={reviews} onChange={(event) => setReviews(event.target.value)} />
           </Field>
-          <Field label="备注（可选）">
+          <Field label={t("contributions.notesLabel")}>
             <textarea rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} />
           </Field>
         </div>
         <div className="field">
-          <span className="field-label">关联证据（≤200，禁止重复；{relatedIds.length} 已选）</span>
+          <span className="field-label">
+            {t("contributions.relatedLabel", { count: relatedIds.length })}
+          </span>
           {evidence.length === 0 ? (
-            <EmptyState>当前项目暂无证据可关联。</EmptyState>
+            <EmptyState>{t("contributions.noEvidence")}</EmptyState>
           ) : (
             <div className="checkbox-grid">
               {evidence.map((item) => (
@@ -227,7 +219,7 @@ export default function ContributionsTab({ projectId }: Props) {
                     data-testid={`contribution-evidence-${item.id}`}
                   />
                   <Badge tone={sourceTone(item.source_type)}>
-                    {SOURCE_TYPE_LABELS[item.source_type] ?? item.source_type}
+                    {enumLabel("evidenceSourceType", item.source_type)}
                   </Badge>
                   <span>{item.title}</span>
                 </label>
@@ -242,59 +234,81 @@ export default function ContributionsTab({ projectId }: Props) {
           disabled={busy}
           data-testid="contribution-create-button"
         >
-          {busy ? "提交中…" : "创建贡献声明"}
+          {busy ? t("common.submitting") : t("contributions.createButton")}
         </button>
       </Panel>
 
-      <Panel title={`贡献声明历史 (${contributions.length})`} testId="contribution-list-panel">
+      <Panel
+        title={t("contributions.historyTitle", { count: contributions.length })}
+        testId="contribution-list-panel"
+      >
         {contributions.length === 0 ? (
-          <EmptyState>还没有贡献声明。</EmptyState>
+          <EmptyState>{t("contributions.empty")}</EmptyState>
         ) : (
           <div className="list-stack">
             {contributions.map((item) => (
               <article key={item.id} className="list-card column" data-testid={`contribution-card-${item.id}`}>
                 <div className="list-card-title">
-                  <strong>v{item.version_number} · {item.responsibility_area}</strong>
-                  <Badge tone="user">用户声明</Badge>
-                  <Badge tone="neutral">AI 辅助：{item.ai_assistance_level}</Badge>
+                  <strong>
+                    {t("common.versionWithLabel", {
+                      version: item.version_number,
+                      label: item.responsibility_area,
+                    })}
+                  </strong>
+                  <Badge tone="user">{t("contributions.userDeclared")}</Badge>
+                  <Badge tone="neutral">
+                    {t("contributions.aiAssistanceBadge", {
+                      value: enumLabel("aiAssistanceLevel", item.ai_assistance_level),
+                    })}
+                  </Badge>
                   {item.self_assessed_proficiency ? (
-                    <Badge tone="neutral">熟练度：{item.self_assessed_proficiency}</Badge>
+                    <Badge tone="neutral">
+                      {t("contributions.proficiencyBadge", {
+                        value: enumLabel("proficiencyLevel", item.self_assessed_proficiency),
+                      })}
+                    </Badge>
                   ) : null}
                 </div>
                 <div className="meta-row">
-                  <span>声明 ID {item.id}</span>
-                  <span>父版本：{item.parent_contribution_id ? item.parent_contribution_id : "—"}</span>
-                  <span>创建：{formatTime(item.created_at)}</span>
+                  <span>{t("contributions.claimId", { id: item.id })}</span>
+                  <span>
+                    {t("contributions.parentVersionLabel", {
+                      value: item.parent_contribution_id ?? t("common.dash"),
+                    })}
+                  </span>
+                  <span>{t("contributions.created", { time: formatInstant(item.created_at) })}</span>
                 </div>
                 <div className="claim-columns">
                   <div>
-                    <span className="field-label">任务</span>
-                    <p>{item.claimed_tasks.join("；") || "—"}</p>
+                    <span className="field-label">{t("contributions.tasks")}</span>
+                    <p>{item.claimed_tasks.join(separator) || t("common.dash")}</p>
                   </div>
                   <div>
-                    <span className="field-label">设计决策</span>
-                    <p>{item.claimed_design_decisions.join("；") || "—"}</p>
+                    <span className="field-label">{t("contributions.designDecisions")}</span>
+                    <p>{item.claimed_design_decisions.join(separator) || t("common.dash")}</p>
                   </div>
                   <div>
-                    <span className="field-label">实现</span>
-                    <p>{item.claimed_implementation.join("；") || "—"}</p>
+                    <span className="field-label">{t("contributions.implementation")}</span>
+                    <p>{item.claimed_implementation.join(separator) || t("common.dash")}</p>
                   </div>
                   <div>
-                    <span className="field-label">测试</span>
-                    <p>{item.claimed_testing.join("；") || "—"}</p>
+                    <span className="field-label">{t("contributions.testing")}</span>
+                    <p>{item.claimed_testing.join(separator) || t("common.dash")}</p>
                   </div>
                   <div>
-                    <span className="field-label">评审</span>
-                    <p>{item.claimed_reviews.join("；") || "—"}</p>
+                    <span className="field-label">{t("contributions.reviews")}</span>
+                    <p>{item.claimed_reviews.join(separator) || t("common.dash")}</p>
                   </div>
                 </div>
                 {item.notes ? <p>{item.notes}</p> : null}
                 <div className="meta-row">
                   <span>
-                    关联证据：
-                    {item.related_evidence_ids.length > 0
-                      ? item.related_evidence_ids.join(", ")
-                      : "无"}
+                    {t("contributions.relatedEvidence", {
+                      value:
+                        item.related_evidence_ids.length > 0
+                          ? item.related_evidence_ids.join(", ")
+                          : t("common.none"),
+                    })}
                   </span>
                 </div>
               </article>

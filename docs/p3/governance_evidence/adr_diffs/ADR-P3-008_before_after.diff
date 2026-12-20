@@ -1,0 +1,26 @@
+--- docs/p3/governance_evidence/adr_preintegration_v1/ADR-P3-008-file-package-first-agent-handoff.md	2026-12-18 05:50:19.978254700 +0000
++++ docs/adr/ADR-P3-008-file-package-first-agent-handoff.md	2026-12-19 06:00:44.395607900 +0000
+@@ -1,6 +1,6 @@
+ # ADR-P3-008 — File-Package-First Handoff to External Agents
+ 
+-- 状态：Proposed（架构师 2026-12-18 R2 复审原则接受；正式 Accepted 待 PO 正式接受记录核验）
++- 状态：**Accepted**（PO 2026-12-18 正式 ACCEPT；架构师 R2 复审原则接受；证据：`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`；2026-12-19 治理集成）
+ - 日期：2026-12-18
+ - 阶段：P3.0 Architecture & Design
+ - 仓库基线：`7e0a9bc7c82695f4c42f250d9170b1864f54d96c`；数据库基线：P2 Migration `0006`
+@@ -29,4 +29,12 @@
+ 
+ - 每个 P3 任务包/Blueprint 交付物应具备版本标识、生成来源（commit/基线）、校验和与不可变历史（见 ADR-P3-011）。
+ - 交接文档里的用户可见语言按 ADR-P3-004 统一为简体中文；技术标识（commit SHA、路径、字段名、代码）保留原文。
+-- 导出流程中的敏感信息过滤与人工核验为发布前必做步骤；不得将数据库 dump 等按更高安全等级保管的内容作为公开附件。
+\ No newline at end of file
++- 导出流程中的敏感信息过滤与人工核验为发布前必做步骤；不得将数据库 dump 等按更高安全等级保管的内容作为公开附件。
++
++## PO 正式接受登记（2026-12-18）
++
++- PO 决策：**ACCEPT**。
++- 证据：`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`。
++- 接受范围：文件包优先、最小充分交接、敏感信息过滤、单向交接及证据回流；无附加条件。
++- 决策语义未改变；本次仅更新治理状态与接受依据。
++- 本登记取代上方 R2.1 历史状态说明中待 PO 正式接受核验的临时状态；原 R2.1 说明保留为历史记录，原始决策正文未改。
+\ No newline at end of file

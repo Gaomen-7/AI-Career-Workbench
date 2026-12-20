@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { t, type ApiErrorDisplay } from "@/i18n";
 
 export function Panel({
   title,
@@ -45,11 +46,21 @@ export function Badge({ tone = "neutral", children }: { tone?: BadgeTone; childr
   return <span className={`badge tone-${tone}`}>{children}</span>;
 }
 
-export function ErrorBanner({ message }: { message: string | null }) {
+export function ErrorBanner({ message }: { message: string | ApiErrorDisplay | null }) {
   if (!message) return null;
+  const display = typeof message === "string" ? { title: message } : message;
   return (
     <div className="banner banner-error" role="alert">
-      {message}
+      <div>{display.title}</div>
+      {display.detail || display.requestId ? (
+        <details className="error-tech">
+          <summary>{t("common.techDetailsLabel")}</summary>
+          {display.detail ? <div>{display.detail}</div> : null}
+          {display.requestId ? (
+            <div className="mono">{t("common.requestIdLabel", { requestId: display.requestId })}</div>
+          ) : null}
+        </details>
+      ) : null}
     </div>
   );
 }
@@ -78,13 +89,6 @@ export function Field({
       {hint ? <span className="field-hint">{hint}</span> : null}
     </label>
   );
-}
-
-export function formatBytes(bytes: number | null): string {
-  if (bytes === null) return "—";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KiB`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} MiB`;
 }
 
 export function sourceTone(sourceType: string): BadgeTone {

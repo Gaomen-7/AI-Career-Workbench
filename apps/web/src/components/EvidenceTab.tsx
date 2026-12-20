@@ -4,11 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
   api,
-  EVIDENCE_TYPE_LABELS,
-  errorMessage,
-  formatTime,
-  SOURCE_TYPE_LABELS,
-  VERIFICATION_LABELS,
   type Evidence,
   type Repository,
 } from "@/lib/api";
@@ -19,22 +14,14 @@ import {
   Field,
   Notice,
   Panel,
-  formatBytes,
   sourceTone,
   verificationTone,
 } from "@/components/ui";
+import { enumLabel, enumOptions, formatApiError, formatBytes, formatInstant, t, type ApiErrorDisplay } from "@/i18n";
 
 interface Props {
   projectId: string;
 }
-
-const SOURCE_OPTIONS = [
-  "git_metadata",
-  "user_uploaded",
-  "user_declared",
-  "agent_reported",
-  "system_verified",
-];
 
 function parseLocator(raw: string, allowEmpty: boolean): Record<string, unknown> | null {
   if (!raw.trim()) {
@@ -42,7 +29,7 @@ function parseLocator(raw: string, allowEmpty: boolean): Record<string, unknown>
   }
   const parsed: unknown = JSON.parse(raw);
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-    throw new Error("locator_json 必须是 JSON 对象");
+    throw new Error("invalid locator");
   }
   return parsed as Record<string, unknown>;
 }
@@ -50,27 +37,35 @@ function parseLocator(raw: string, allowEmpty: boolean): Record<string, unknown>
 function LocatorSummary({ evidence }: { evidence: Evidence }) {
   const locator = evidence.locator_json;
   const keys = Object.keys(locator);
-  if (keys.length === 0) return <span className="muted">（空）</span>;
+  if (keys.length === 0) return <span className="muted">{t("evidence.noLocator")}</span>;
   return (
     <div className="locator-box">
-      {typeof locator.display_filename === "string" ? (
-        <div>
-          文件：<span className="mono">{locator.display_filename}</span>
-          {typeof locator.size_bytes === "number" ? ` · ${formatBytes(locator.size_bytes)}` : ""}
-        </div>
-      ) : null}
-      {typeof locator.storage_id === "string" ? (
-        <div>
-          存储标识：<span className="mono">{locator.storage_id}</span>
-        </div>
-      ) : null}
       {evidence.content_hash ? (
         <div>
-          内容 SHA-256：<span className="mono break-all">{evidence.content_hash}</span>
+          {t("evidence.locatorContentSha")}
+          <span className="mono break-all">{evidence.content_hash}</span>
         </div>
       ) : null}
       <details>
-        <summary>locator_json（{keys.length} 键，仅元数据）</summary>
+        <summary>{t("evidence.locatorSummary", { count: keys.length })}</summary>
+        <div className="meta-row">
+          <span>{t("common.techDetailsLabel")}</span>
+        </div>
+        {typeof locator.display_filename === "string" ? (
+          <div>
+            {t("evidence.locatorFile")}
+            <span className="mono">{locator.display_filename}</span>
+            {typeof locator.size_bytes === "number"
+              ? t("evidence.locatorFileSize", { size: formatBytes(locator.size_bytes) })
+              : null}
+          </div>
+        ) : null}
+        {typeof locator.storage_id === "string" ? (
+          <div>
+            {t("evidence.locatorStorageId")}
+            <span className="mono">{locator.storage_id}</span>
+          </div>
+        ) : null}
         <pre className="code-block">{JSON.stringify(locator, null, 2)}</pre>
       </details>
     </div>
@@ -82,7 +77,7 @@ export default function EvidenceTab({ projectId }: Props) {
   const [repos, setRepos] = useState<Repository[]>([]);
   const [sourceFilter, setSourceFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -112,7 +107,7 @@ export default function EvidenceTab({ projectId }: Props) {
       setEvidence(evidenceResult.items);
       setRepos(repoResult.items);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     }
   }, [projectId, sourceFilter, typeFilter]);
 
@@ -127,14 +122,14 @@ export default function EvidenceTab({ projectId }: Props) {
     setError(null);
     setNotice(null);
     if (!declTitle.trim() || !declSourceRef.trim()) {
-      setError("标题与 source_reference 不能为空");
+      setError(t("evidence.errorTitleAndRefRequired"));
       return;
     }
     let locator: Record<string, unknown>;
     try {
       locator = parseLocator(declLocator, false) ?? {};
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(t("evidence.errorLocatorObject"));
       return;
     }
     setBusy(true);
@@ -147,16 +142,15 @@ export default function EvidenceTab({ projectId }: Props) {
       };
       if (declDescription.trim()) body.description = declDescription.trim();
       if (declRepoId) body.repository_id = declRepoId;
-      const created = await api.declareEvidence(projectId, body);
+      await api.declareEvidence(projectId, body);
       setDeclTitle("");
       setDeclDescription("");
       setDeclSourceRef("");
       setDeclLocator("{}");
-      setNotice(`已创建用户声明证据（source_type=user_declared, verification_status=unverified）`);
-      void created;
+      setNotice(t("evidence.declaredNotice"));
       await load();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -166,18 +160,18 @@ export default function EvidenceTab({ projectId }: Props) {
     setError(null);
     setNotice(null);
     if (!uploadFile) {
-      setError("请选择要上传的文件");
+      setError(t("evidence.errorFileRequired"));
       return;
     }
     if (!uploadTitle.trim()) {
-      setError("上传证据标题不能为空");
+      setError(t("evidence.errorUploadTitleRequired"));
       return;
     }
     let locator: Record<string, unknown> | null = null;
     try {
       locator = parseLocator(uploadLocator, true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+    } catch {
+      setError(t("evidence.errorLocatorObject"));
       return;
     }
     setBusy(true);
@@ -188,19 +182,15 @@ export default function EvidenceTab({ projectId }: Props) {
       form.append("title", uploadTitle.trim());
       if (uploadDescription.trim()) form.append("description", uploadDescription.trim());
       if (locator !== null) form.append("locator_json", JSON.stringify(locator));
-      const created = await api.uploadEvidence(projectId, form);
+      await api.uploadEvidence(projectId, form);
       setUploadFile(null);
       setUploadTitle("");
       setUploadDescription("");
       setUploadLocator("");
-      const filename =
-        typeof created.locator_json.display_filename === "string"
-          ? created.locator_json.display_filename
-          : "文件";
-      setNotice(`已上传并入库：${filename}（服务端存储，source_type=user_uploaded, unverified）`);
+      setNotice(t("evidence.uploadedNotice"));
       await load();
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -210,32 +200,32 @@ export default function EvidenceTab({ projectId }: Props) {
     setUploadFile(event.target.files?.[0] ?? null);
   }
 
+  const evidenceTypeOptions = enumOptions("evidenceType");
+  const sourceOptions = enumOptions("evidenceSourceType");
+
   return (
     <div className="tab-stack">
       <ErrorBanner message={error} />
       {notice ? <Notice tone="ok">{notice}</Notice> : null}
-      <Notice tone="info">
-        来源可信度分区不合并：Git 元数据 / 系统验证 / Agent 报告 / 用户声明 / 用户上传分别展示，各自保留
-        verification_status；公开入口只创建 user_declared 与 user_uploaded。
-      </Notice>
+      <Notice tone="info">{t("evidence.note")}</Notice>
 
       <div className="tab-grid">
         <Panel
-          title="登记用户声明证据"
-          description="POST /projects/{id}/evidence：服务端固定 source_type=user_declared、verification_status=unverified。"
+          title={t("evidence.declareTitle")}
+          description={t("evidence.declareDescription")}
           testId="evidence-declare-panel"
         >
           <div className="form-grid">
-            <Field label="证据类型">
+            <Field label={t("evidence.evidenceTypeLabel")}>
               <select value={declType} onChange={(event) => setDeclType(event.target.value)}>
-                {Object.entries(EVIDENCE_TYPE_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label} ({value})
+                {evidenceTypeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t("evidence.optionWithCode", { label: option.label, value: option.value })}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="标题 (1..300)">
+            <Field label={t("evidence.titleLabel")}>
               <input
                 value={declTitle}
                 onChange={(event) => setDeclTitle(event.target.value)}
@@ -243,27 +233,27 @@ export default function EvidenceTab({ projectId }: Props) {
                 data-testid="evidence-title-input"
               />
             </Field>
-            <Field label="描述（可选）">
+            <Field label={t("evidence.descriptionLabel")}>
               <textarea
                 value={declDescription}
                 onChange={(event) => setDeclDescription(event.target.value)}
                 rows={2}
               />
             </Field>
-            <Field label="定位引用 source_reference">
+            <Field label={t("evidence.sourceRefLabel")}>
               <input
                 value={declSourceRef}
                 onChange={(event) => setDeclSourceRef(event.target.value)}
-                placeholder="docs/design.md 或 issue #123"
+                placeholder={t("evidence.sourceRefPlaceholder")}
                 data-testid="evidence-source-ref-input"
               />
             </Field>
-            <Field label="关联仓库（可选，必须已关联本项目）">
+            <Field label={t("evidence.repoLabel")}>
               <select
                 value={declRepoId}
                 onChange={(event) => setDeclRepoId(event.target.value)}
               >
-                <option value="">不关联仓库</option>
+                <option value="">{t("evidence.repoNone")}</option>
                 {repos.map((repo) => (
                   <option key={repo.id} value={repo.id}>
                     {repo.name}
@@ -271,10 +261,7 @@ export default function EvidenceTab({ projectId }: Props) {
                 ))}
               </select>
             </Field>
-            <Field
-              label="locator_json（JSON 对象，可选）"
-              hint="服务端保留键（storage_id/display_filename/size_bytes/content_hash/agent_* 等）不可出现"
-            >
+            <Field label={t("evidence.locatorLabel")} hint={t("evidence.locatorHint")}>
               <textarea
                 className="mono"
                 value={declLocator}
@@ -290,33 +277,33 @@ export default function EvidenceTab({ projectId }: Props) {
             disabled={busy}
             data-testid="evidence-declare-button"
           >
-            {busy ? "提交中…" : "登记声明证据"}
+            {busy ? t("common.submitting") : t("evidence.declareButton")}
           </button>
         </Panel>
 
         <Panel
-          title="上传真实材料"
-          description="multipart 上传：≤10 MiB；服务端计算 SHA-256 并存入受控上传目录，仅返回元数据，不展示文件内容。"
+          title={t("evidence.uploadTitle")}
+          description={t("evidence.uploadDescription")}
           testId="evidence-upload-panel"
         >
           <div className="form-grid">
-            <Field label="文件（必填，单文件 ≤10 MiB）">
+            <Field label={t("evidence.fileLabel")}>
               <input
                 type="file"
                 onChange={onFileChange}
                 data-testid="evidence-upload-file"
               />
             </Field>
-            <Field label="证据类型">
+            <Field label={t("evidence.evidenceTypeLabel")}>
               <select value={uploadType} onChange={(event) => setUploadType(event.target.value)}>
-                {Object.entries(EVIDENCE_TYPE_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label} ({value})
+                {evidenceTypeOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {t("evidence.optionWithCode", { label: option.label, value: option.value })}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="标题 (1..300)">
+            <Field label={t("evidence.uploadTitleLabel")}>
               <input
                 value={uploadTitle}
                 onChange={(event) => setUploadTitle(event.target.value)}
@@ -324,19 +311,18 @@ export default function EvidenceTab({ projectId }: Props) {
                 data-testid="evidence-upload-title"
               />
             </Field>
-            <Field label="描述（可选）">
+            <Field label={t("evidence.uploadDescriptionLabel")}>
               <textarea
                 value={uploadDescription}
                 onChange={(event) => setUploadDescription(event.target.value)}
                 rows={2}
               />
             </Field>
-            <Field label="locator_json（可选 JSON 对象字符串）">
+            <Field label={t("evidence.uploadLocatorLabel")}>
               <input
                 className="mono"
                 value={uploadLocator}
                 onChange={(event) => setUploadLocator(event.target.value)}
-                placeholder='{"note": "metadata"}'
               />
             </Field>
           </div>
@@ -347,51 +333,51 @@ export default function EvidenceTab({ projectId }: Props) {
             disabled={busy}
             data-testid="evidence-upload-button"
           >
-            {busy ? "上传中…" : "上传并登记证据"}
+            {busy ? t("evidence.uploading") : t("evidence.uploadButton")}
           </button>
         </Panel>
       </div>
 
       <Panel
-        title={`证据列表 (${evidence.length})`}
-        description="只读展示；Evidence 禁止物理删除，历史保留。"
+        title={t("evidence.listTitle", { count: evidence.length })}
+        description={t("evidence.listDescription")}
         actions={
           <div className="inline-form">
             <select
               value={sourceFilter}
               onChange={(event) => setSourceFilter(event.target.value)}
-              aria-label="按来源过滤"
+              aria-label={t("evidence.filterSourceAria")}
               data-testid="evidence-source-filter"
             >
-              <option value="">全部来源</option>
-              {SOURCE_OPTIONS.map((value) => (
-                <option key={value} value={value}>
-                  {SOURCE_TYPE_LABELS[value] ?? value}
+              <option value="">{t("evidence.allSources")}</option>
+              {sourceOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
             <select
               value={typeFilter}
               onChange={(event) => setTypeFilter(event.target.value)}
-              aria-label="按类型过滤"
+              aria-label={t("evidence.filterTypeAria")}
               data-testid="evidence-type-filter"
             >
-              <option value="">全部类型</option>
-              {Object.entries(EVIDENCE_TYPE_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
+              <option value="">{t("evidence.allTypes")}</option>
+              {evidenceTypeOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </select>
             <button type="button" className="btn btn-small" onClick={() => void load()}>
-              刷新
+              {t("common.refresh")}
             </button>
           </div>
         }
         testId="evidence-list-panel"
       >
         {evidence.length === 0 ? (
-          <EmptyState>暂无符合条件的证据。</EmptyState>
+          <EmptyState>{t("evidence.empty")}</EmptyState>
         ) : (
           <div className="list-stack">
             {evidence.map((item) => (
@@ -399,25 +385,27 @@ export default function EvidenceTab({ projectId }: Props) {
                 <div className="list-card-title">
                   <strong>{item.title}</strong>
                   <Badge tone={sourceTone(item.source_type)}>
-                    {SOURCE_TYPE_LABELS[item.source_type] ?? item.source_type}
+                    {enumLabel("evidenceSourceType", item.source_type)}
                   </Badge>
                   <Badge tone={verificationTone(item.verification_status)}>
-                    {VERIFICATION_LABELS[item.verification_status] ?? item.verification_status}
+                    {enumLabel("verificationStatus", item.verification_status)}
                   </Badge>
                   <Badge tone="neutral">
-                    {EVIDENCE_TYPE_LABELS[item.evidence_type] ?? item.evidence_type}
+                    {enumLabel("evidenceType", item.evidence_type)}
                   </Badge>
                 </div>
                 {item.description ? <p>{item.description}</p> : null}
                 <div className="meta-row">
-                  <span>来源引用：{item.source_reference}</span>
-                  <span>created_by：{item.created_by ?? "—"}</span>
-                  <span>创建：{formatTime(item.created_at)}</span>
+                  <span>{t("evidence.sourceRefValue", { value: item.source_reference })}</span>
+                  <span>
+                    {t("evidence.createdBy", { value: item.created_by ?? t("common.dash") })}
+                  </span>
+                  <span>{t("evidence.created", { time: formatInstant(item.created_at) })}</span>
                 </div>
                 <LocatorSummary evidence={item} />
                 {item.verification_json ? (
                   <details>
-                    <summary>verification_json</summary>
+                    <summary>{t("common.techDetailsLabel")}</summary>
                     <pre className="code-block">{JSON.stringify(item.verification_json, null, 2)}</pre>
                   </details>
                 ) : null}

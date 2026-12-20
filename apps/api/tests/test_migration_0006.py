@@ -30,6 +30,7 @@ from tests.test_migration_0002 import (
     ensure_test_database,
     run_guarded_alembic,
     upgrade_head_guarded,
+    upgrade_to_guarded,
 )
 
 P2_T1_TABLES = {"projects", "git_repositories", "project_repositories"}
@@ -45,7 +46,7 @@ def test_db_url() -> str:
 
 @pytest.fixture()
 def engine(test_db_url: str) -> Iterator[Engine]:
-    upgrade_head_guarded(test_db_url)
+    upgrade_to_guarded(test_db_url, "0006")
     eng = create_engine(test_db_url, connect_args={"connect_timeout": 3})
     yield eng
     eng.dispose()
@@ -59,35 +60,35 @@ class TestMigration0006:
         assert _version_num(test_db_url) == "0005"
         assert P1_TABLES | P2_T1_TABLES | T3_TABLES | T4_TABLES <= _table_names(test_db_url)
         assert not (T5_TABLES & _table_names(test_db_url))
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert T5_TABLES <= _table_names(test_db_url)
 
     def test_upgrade_head_repeatable(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
 
     def test_downgrade_to_0005_and_upgrade_back(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         run_guarded_alembic(
             test_db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0005")
         )
         assert _version_num(test_db_url) == "0005"
         assert not (T5_TABLES & _table_names(test_db_url))
         assert P1_TABLES | P2_T1_TABLES | T3_TABLES | T4_TABLES <= _table_names(test_db_url)
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert T5_TABLES <= _table_names(test_db_url)
 
     def test_final_table_set_is_sixteen_business_tables(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         business = _table_names(test_db_url) - {"alembic_version"}
         assert len(business) == 16
         assert business == P1_TABLES | P2_T1_TABLES | T3_TABLES | T4_TABLES | T5_TABLES
 
     def test_downgrade_full_to_0002_keeps_p1_only(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         run_guarded_alembic(
             test_db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0002")
         )
@@ -95,7 +96,7 @@ class TestMigration0006:
         assert _version_num(test_db_url) == "0002"
         assert P1_TABLES <= names
         assert not (P2_T1_TABLES | T3_TABLES | T4_TABLES | T5_TABLES) & names
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
 
 
 EXPECTED_AUDIT_COLUMNS: dict[str, tuple[str, int | None, bool]] = {
@@ -324,10 +325,16 @@ class TestSchema0006Introspection:
         with engine.connect() as conn:
             ctx = MigrationContext.configure(conn, opts={"compare_type": True})
             diffs = compare_metadata(ctx, Base.metadata)
-        t5_diffs = [
-            d for d in diffs if any(name in str(d) for name in T5_TABLES)
-        ]
+        t5_diffs = [d for d in diffs if _diff_touches_t5(d)]
         assert t5_diffs == [], f"ORM/DB drift on T5 tables: {t5_diffs}"
+
+
+def _diff_touches_t5(diff: object) -> bool:
+    if isinstance(diff, tuple) and len(diff) == 2 and diff[0] in ("add_table", "remove_table"):
+        return getattr(diff[1], "name", None) in T5_TABLES
+    if isinstance(diff, tuple) and len(diff) == 2 and diff[0] in ("add_index", "drop_index"):
+        return getattr(getattr(diff[1], "table", None), "name", None) in T5_TABLES
+    return any(name in str(diff) for name in T5_TABLES)
 
 
 _SHA = "a" * 40
@@ -421,9 +428,7 @@ class TestT5Constraints:
             {"version_number": 0},
         ],
     )
-    def test_invalid_audit_rows_rejected(
-        self, engine: Engine, overrides: dict[str, Any]
-    ) -> None:
+    def test_invalid_audit_rows_rejected(self, engine: Engine, overrides: dict[str, Any]) -> None:
         with pytest.raises(IntegrityError):
             with engine.begin() as conn:
                 pid = _seed_project(conn)
@@ -555,12 +560,13 @@ class TestT5Constraints:
 
 @pytest.mark.integration
 def test_final_state_at_head(test_db_url: str) -> None:
-    upgrade_head_guarded(test_db_url)
+    upgrade_to_guarded(test_db_url, "0006")
     assert _version_num(test_db_url) == HEAD_VERSION == "0006"
 
 
 @pytest.mark.integration
 def test_standalone_alembic_check_16_tables(test_db_url: str) -> None:
+    # P3.1: standalone check compares full ORM metadata at the real head.
     upgrade_head_guarded(test_db_url)
     env = {**os.environ, "DATABASE_URL": test_db_url}
     result = subprocess.run(

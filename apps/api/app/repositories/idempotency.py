@@ -83,6 +83,49 @@ P2_SCOPED_OPERATIONS: Final[frozenset[str]] = frozenset(
 )
 
 
+# --- P3 append-only whitelist extension (D05 §6.3; P1/P2 unchanged) ---
+OP_CAREER_PROFILES_CREATE: Final = "career_profiles:create"
+OP_CAREER_PROFILES_UPDATE: Final = "career_profiles.update"
+OP_CAREER_PROFILES_REVISIONS_CREATE: Final = "career_profiles.revisions.create"
+OP_CAREER_PROFILES_REVISIONS_CONFIRM: Final = "career_profiles.revisions.confirm"
+OP_SKILLS_CREATE: Final = "skills:create"
+OP_SKILLS_UPDATE: Final = "skills.update"
+OP_SKILLS_DEPRECATE: Final = "skills.deprecate"
+OP_SKILLS_RESTORE: Final = "skills.restore"
+OP_SKILL_MAPPINGS_GENERATE: Final = "skill_mappings.generate"
+OP_SKILL_MAPPINGS_REVIEW: Final = "skill_mappings.review"
+OP_SKILL_MAPPINGS_CONFIRM: Final = "skill_mappings.confirm"
+OP_GAP_ANALYSES_CREATE: Final = "gap_analyses:create"
+OP_GAP_ANALYSES_CONFIRM: Final = "gap_analyses.confirm"
+
+P3_COLLECTION_OPERATIONS: Final[frozenset[str]] = frozenset(
+    {
+        OP_CAREER_PROFILES_CREATE,
+        OP_SKILLS_CREATE,
+        OP_SKILL_MAPPINGS_GENERATE,
+        OP_GAP_ANALYSES_CREATE,
+    }
+)
+
+P3_SCOPED_OPERATIONS: Final[frozenset[str]] = frozenset(
+    {
+        OP_CAREER_PROFILES_UPDATE,
+        OP_CAREER_PROFILES_REVISIONS_CREATE,
+        OP_CAREER_PROFILES_REVISIONS_CONFIRM,
+        OP_SKILLS_UPDATE,
+        OP_SKILLS_DEPRECATE,
+        OP_SKILLS_RESTORE,
+        OP_SKILL_MAPPINGS_CONFIRM,
+        OP_GAP_ANALYSES_CONFIRM,
+    }
+)
+
+
+def format_review_operation(set_id: UUID, row_id: UUID) -> str:
+    """P3 only dual-ID scoped storage key: skill_mappings.review:{set_id}:{row_id}."""
+    return f"{OP_SKILL_MAPPINGS_REVIEW}:{set_id}:{row_id}"
+
+
 def normalize_operation(operation: str, resource_id: UUID | None = None) -> str:
     """Deterministic operation naming. Unknown operations, a scoped
     operation without resource_id, or a collection-level operation with a
@@ -96,20 +139,26 @@ def normalize_operation(operation: str, resource_id: UUID | None = None) -> str:
     never pre-concatenate; the P1 normalization/scoping/hash rules and all
     P1 tests are preserved verbatim).
     """
-    if operation == OP_JOBS_CREATE or operation in P2_COLLECTION_OPERATIONS:
+    if (
+        operation == OP_JOBS_CREATE
+        or operation in P2_COLLECTION_OPERATIONS
+        or operation in P3_COLLECTION_OPERATIONS
+    ):
         if resource_id is not None:
             raise ValueError(f"{operation} is collection-level and takes no resource_id")
         return operation
-    if operation not in SCOPED_OPERATIONS and operation not in P2_SCOPED_OPERATIONS:
+    if (
+        operation not in SCOPED_OPERATIONS
+        and operation not in P2_SCOPED_OPERATIONS
+        and operation not in P3_SCOPED_OPERATIONS
+    ):
         raise ValueError(f"unknown operation: {operation!r}")
     if resource_id is None:
         raise ValueError(f"operation {operation!r} requires a resource_id scope")
     return f"{operation}:{resource_id}"
 
 
-def get_record(
-    session: Session, operation: str, idempotency_key: str
-) -> IdempotencyRecord | None:
+def get_record(session: Session, operation: str, idempotency_key: str) -> IdempotencyRecord | None:
     stmt = select(IdempotencyRecord).where(
         IdempotencyRecord.operation == operation,
         IdempotencyRecord.idempotency_key == idempotency_key,

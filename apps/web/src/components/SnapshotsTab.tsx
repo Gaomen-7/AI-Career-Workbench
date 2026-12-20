@@ -3,16 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   api,
-  errorMessage,
-  formatTime,
-  INTEGRITY_LABELS,
   shortSha,
-  SNAPSHOT_STATUS_LABELS,
   type Repository,
   type Snapshot,
   type SnapshotFile,
 } from "@/lib/api";
-import { Badge, EmptyState, ErrorBanner, Field, Notice, Panel, formatBytes } from "@/components/ui";
+import { Badge, EmptyState, ErrorBanner, Field, Notice, Panel } from "@/components/ui";
+import { enumLabel, formatApiError, formatBytes, formatInstant, t, type ApiErrorDisplay } from "@/i18n";
 
 interface Props {
   projectId: string;
@@ -26,7 +23,7 @@ export default function SnapshotsTab({ projectId }: Props) {
   const [files, setFiles] = useState<SnapshotFile[]>([]);
   const [commitSha, setCommitSha] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const loadSnapshots = useCallback(async (targetRepoId: string) => {
@@ -38,7 +35,7 @@ export default function SnapshotsTab({ projectId }: Props) {
       const result = await api.listSnapshots(targetRepoId);
       setSnapshots(result.items);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     }
   }, []);
 
@@ -64,7 +61,7 @@ export default function SnapshotsTab({ projectId }: Props) {
           setSnapshots([]);
         }
       } catch (err) {
-        if (!cancelled) setError(errorMessage(err));
+        if (!cancelled) setError(formatApiError(err));
       }
     }
     void load();
@@ -86,7 +83,7 @@ export default function SnapshotsTab({ projectId }: Props) {
           return result.items[0]?.id ?? "";
         });
       } catch (err) {
-        if (!cancelled) setError(errorMessage(err));
+        if (!cancelled) setError(formatApiError(err));
       }
     }
     void load();
@@ -103,7 +100,7 @@ export default function SnapshotsTab({ projectId }: Props) {
         const result = await api.listSnapshotFiles(snapshotId, 200);
         if (!cancelled) setFiles(result.items);
       } catch (err) {
-        if (!cancelled) setError(errorMessage(err));
+        if (!cancelled) setError(formatApiError(err));
       }
     }
     void load();
@@ -114,12 +111,12 @@ export default function SnapshotsTab({ projectId }: Props) {
 
   async function importSnapshot() {
     if (!repoId) {
-      setError("请先选择已关联的仓库");
+      setError(t("snapshots.repoRequired"));
       return;
     }
     const value = commitSha.trim();
     if (!value) {
-      setError("请输入完整 Commit SHA（40 或 64 位小写十六进制）");
+      setError(t("snapshots.commitShaRequired"));
       return;
     }
     setBusy(true);
@@ -128,11 +125,16 @@ export default function SnapshotsTab({ projectId }: Props) {
     try {
       const snapshot = await api.importSnapshot(repoId, value);
       setCommitSha("");
-      setNotice(`已导入 Commit ${shortSha(snapshot.commit_sha)}（状态：${SNAPSHOT_STATUS_LABELS[snapshot.snapshot_status] ?? snapshot.snapshot_status}）`);
+      setNotice(
+        t("snapshots.imported", {
+          sha: shortSha(snapshot.commit_sha),
+          status: enumLabel("snapshotStatus", snapshot.snapshot_status),
+        }),
+      );
       await loadSnapshots(repoId);
       setSnapshotId(snapshot.id);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setBusy(false);
     }
@@ -145,8 +147,8 @@ export default function SnapshotsTab({ projectId }: Props) {
       <ErrorBanner message={error} />
       {notice ? <Notice tone="ok">{notice}</Notice> : null}
       <Panel
-        title="导入 Commit 元数据快照"
-        description="只读读取 Commit/Tree/File 元数据并落库；不读取或持久化 Blob 内容，绝不执行仓库代码。"
+        title={t("snapshots.importPanelTitle")}
+        description={t("snapshots.importPanelDescription")}
         testId="snapshot-import-panel"
       >
         <div className="inline-form wrap">
@@ -158,21 +160,21 @@ export default function SnapshotsTab({ projectId }: Props) {
               setSnapshotId("");
               setFiles([]);
             }}
-            aria-label="选择仓库"
+            aria-label={t("snapshots.selectRepoAria")}
             data-testid="snapshot-repo-select"
           >
-            <option value="">选择已关联仓库…</option>
+            <option value="">{t("snapshots.selectRepoPlaceholder")}</option>
             {repos.map((repo) => (
               <option key={repo.id} value={repo.id}>
                 {repo.name}
               </option>
             ))}
           </select>
-          <Field label="完整 Commit SHA">
+          <Field label={t("snapshots.commitShaLabel")}>
             <input
               value={commitSha}
               onChange={(event) => setCommitSha(event.target.value)}
-              placeholder="40 或 64 位小写十六进制"
+              placeholder={t("snapshots.commitShaPlaceholder")}
               className="mono"
               data-testid="snapshot-commit-input"
             />
@@ -184,33 +186,31 @@ export default function SnapshotsTab({ projectId }: Props) {
             disabled={busy || !repoId}
             data-testid="snapshot-import-button"
           >
-            {busy ? "导入中…" : "导入快照"}
+            {busy ? t("snapshots.importing") : t("snapshots.importButton")}
           </button>
         </div>
-        {repos.length === 0 ? (
-          <EmptyState>当前项目尚未关联仓库。请先在“仓库”页登记并关联仓库。</EmptyState>
-        ) : null}
+        {repos.length === 0 ? <EmptyState>{t("snapshots.emptyRepos")}</EmptyState> : null}
       </Panel>
 
       <Panel
-        title={`快照历史 (${snapshots.length})`}
-        description="同一 (仓库, Commit SHA) 重复导入复用既有记录，只更新验证事实，不覆盖原始元数据。"
+        title={t("snapshots.historyTitle", { count: snapshots.length })}
+        description={t("snapshots.historyDescription")}
         testId="snapshot-list-panel"
       >
         {snapshots.length === 0 ? (
-          <EmptyState>还没有快照。请先导入一个完整 Commit SHA。</EmptyState>
+          <EmptyState>{t("snapshots.empty")}</EmptyState>
         ) : (
           <table className="data-table">
             <thead>
               <tr>
-                <th>Commit SHA</th>
-                <th>状态</th>
-                <th>完整性</th>
-                <th>条目数</th>
-                <th>元数据大小</th>
-                <th>导入时间</th>
-                <th>创建时间</th>
-                <th>操作</th>
+                <th>{t("snapshots.colCommitSha")}</th>
+                <th>{t("snapshots.colStatus")}</th>
+                <th>{t("snapshots.colIntegrity")}</th>
+                <th>{t("snapshots.colFileCount")}</th>
+                <th>{t("snapshots.colMetadataSize")}</th>
+                <th>{t("snapshots.colImportedAt")}</th>
+                <th>{t("snapshots.colCreatedAt")}</th>
+                <th>{t("snapshots.colActions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -230,7 +230,7 @@ export default function SnapshotsTab({ projectId }: Props) {
                             : "danger"
                       }
                     >
-                      {SNAPSHOT_STATUS_LABELS[snapshot.snapshot_status] ?? snapshot.snapshot_status}
+                      {enumLabel("snapshotStatus", snapshot.snapshot_status)}
                     </Badge>
                   </td>
                   <td>
@@ -243,13 +243,13 @@ export default function SnapshotsTab({ projectId }: Props) {
                             : "danger"
                       }
                     >
-                      {INTEGRITY_LABELS[snapshot.integrity_status] ?? snapshot.integrity_status}
+                      {enumLabel("integrityStatus", snapshot.integrity_status)}
                     </Badge>
                   </td>
                   <td>{snapshot.file_count}</td>
                   <td>{formatBytes(snapshot.metadata_bytes)}</td>
-                  <td>{formatTime(snapshot.imported_at)}</td>
-                  <td>{formatTime(snapshot.created_at)}</td>
+                  <td>{formatInstant(snapshot.imported_at)}</td>
+                  <td>{formatInstant(snapshot.created_at)}</td>
                   <td>
                     <button
                       type="button"
@@ -257,7 +257,7 @@ export default function SnapshotsTab({ projectId }: Props) {
                       onClick={() => setSnapshotId(snapshot.id)}
                       data-testid={`snapshot-select-${snapshot.id}`}
                     >
-                      查看
+                      {t("common.view")}
                     </button>
                   </td>
                 </tr>
@@ -269,73 +269,81 @@ export default function SnapshotsTab({ projectId }: Props) {
 
       {selectedSnapshot ? (
         <Panel
-          title={`快照详情 · ${shortSha(selectedSnapshot.commit_sha)}`}
-          description="元数据快照：记录 Commit 身份、Tree 条目与大小/哈希；不持久化 Blob 内容。"
+          title={t("snapshots.detailTitle", { sha: shortSha(selectedSnapshot.commit_sha) })}
+          description={t("snapshots.detailDescription")}
           testId="snapshot-detail-panel"
         >
           <dl className="kv-grid">
             <div>
-              <dt>Commit SHA</dt>
+              <dt>{t("snapshots.colCommitSha")}</dt>
               <dd className="mono break-all">{selectedSnapshot.commit_sha}</dd>
             </div>
             <div>
-              <dt>Tree SHA</dt>
+              <dt>{t("snapshots.treeSha")}</dt>
               <dd className="mono break-all">{selectedSnapshot.tree_sha}</dd>
             </div>
             <div>
-              <dt>父 Commit</dt>
+              <dt>{t("snapshots.parentCommits")}</dt>
               <dd className="mono break-all">
                 {selectedSnapshot.parent_commit_shas.length > 0
                   ? selectedSnapshot.parent_commit_shas.join(", ")
-                  : "（根提交）"}
+                  : t("snapshots.rootCommit")}
               </dd>
             </div>
             <div>
-              <dt>作者</dt>
+              <dt>{t("snapshots.authorLabel")}</dt>
               <dd>
-                {selectedSnapshot.author_name} &lt;{selectedSnapshot.author_email}&gt; ·{" "}
-                {selectedSnapshot.author_timestamp} ({selectedSnapshot.author_tz})
+                {t("snapshots.personLine", {
+                  name: selectedSnapshot.author_name,
+                  email: selectedSnapshot.author_email,
+                  timestamp: selectedSnapshot.author_timestamp,
+                  tz: selectedSnapshot.author_tz,
+                })}
               </dd>
             </div>
             <div>
-              <dt>提交者</dt>
+              <dt>{t("snapshots.committerLabel")}</dt>
               <dd>
-                {selectedSnapshot.committer_name} &lt;{selectedSnapshot.committer_email}&gt; ·{" "}
-                {selectedSnapshot.committer_timestamp} ({selectedSnapshot.committer_tz})
+                {t("snapshots.personLine", {
+                  name: selectedSnapshot.committer_name,
+                  email: selectedSnapshot.committer_email,
+                  timestamp: selectedSnapshot.committer_timestamp,
+                  tz: selectedSnapshot.committer_tz,
+                })}
               </dd>
             </div>
             <div>
-              <dt>导入器版本</dt>
+              <dt>{t("snapshots.importerVersion")}</dt>
               <dd>{selectedSnapshot.importer_version}</dd>
             </div>
             <div>
-              <dt>最后验证时间</dt>
-              <dd>{formatTime(selectedSnapshot.last_verified_at)}</dd>
+              <dt>{t("snapshots.lastVerifiedAt")}</dt>
+              <dd>{formatInstant(selectedSnapshot.last_verified_at)}</dd>
             </div>
             <div>
-              <dt>编码</dt>
-              <dd>{selectedSnapshot.commit_encoding ?? "—"}</dd>
+              <dt>{t("snapshots.encoding")}</dt>
+              <dd>{selectedSnapshot.commit_encoding ?? t("common.dash")}</dd>
             </div>
           </dl>
           <div className="sub-panel">
-            <span className="field-label">Commit Message</span>
+            <span className="field-label">{t("snapshots.commitMessageLabel")}</span>
             <pre className="code-block">{selectedSnapshot.commit_message}</pre>
           </div>
           <div className="sub-panel">
             <div className="meta-row">
-              <strong>文件元数据（{files.length} 条，按原始路径字节序）</strong>
-              <span className="muted">仅元数据；不展示 Blob 内容，大文件内容不读取</span>
+              <strong>{t("snapshots.filesTitle", { count: files.length })}</strong>
+              <span className="muted">{t("snapshots.filesHint")}</span>
             </div>
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>路径</th>
-                  <th>模式</th>
-                  <th>对象类型</th>
-                  <th>对象 SHA</th>
-                  <th>大小</th>
-                  <th>标志</th>
-                  <th>内容检查状态</th>
+                  <th>{t("snapshots.colPath")}</th>
+                  <th>{t("snapshots.colMode")}</th>
+                  <th>{t("snapshots.colObjectType")}</th>
+                  <th>{t("snapshots.colObjectSha")}</th>
+                  <th>{t("snapshots.colSize")}</th>
+                  <th>{t("snapshots.colFlags")}</th>
+                  <th>{t("snapshots.colInspectionStatus")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -347,11 +355,15 @@ export default function SnapshotsTab({ projectId }: Props) {
                     <td className="mono">{shortSha(file.object_sha)}</td>
                     <td>{formatBytes(file.size_bytes)}</td>
                     <td>
-                      {file.is_symlink ? <Badge tone="warn">symlink</Badge> : null}{" "}
-                      {file.is_submodule ? <Badge tone="warn">submodule</Badge> : null}
-                      {!file.is_symlink && !file.is_submodule ? "—" : null}
+                      {file.is_symlink ? (
+                        <Badge tone="warn">{t("snapshots.flagSymlink")}</Badge>
+                      ) : null}{" "}
+                      {file.is_submodule ? (
+                        <Badge tone="warn">{t("snapshots.flagSubmodule")}</Badge>
+                      ) : null}
+                      {!file.is_symlink && !file.is_submodule ? t("common.dash") : null}
                     </td>
-                    <td>{file.content_inspection_status}</td>
+                    <td>{enumLabel("contentInspectionStatus", file.content_inspection_status)}</td>
                   </tr>
                 ))}
               </tbody>

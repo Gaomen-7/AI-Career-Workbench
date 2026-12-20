@@ -35,6 +35,7 @@ from tests.test_migration_0002 import (
     ensure_test_database,
     run_guarded_alembic,
     upgrade_head_guarded,
+    upgrade_to_guarded,
 )
 
 P2_T1_TABLES = {"projects", "git_repositories", "project_repositories"}
@@ -48,7 +49,7 @@ def test_db_url() -> str:
 
 @pytest.fixture()
 def engine(test_db_url: str) -> Iterator[Engine]:
-    upgrade_head_guarded(test_db_url)
+    upgrade_to_guarded(test_db_url, "0006")
     eng = create_engine(test_db_url, connect_args={"connect_timeout": 3})
     yield eng
     eng.dispose()
@@ -62,24 +63,24 @@ class TestMigration0004:
         assert _version_num(test_db_url) == "0003"
         assert P1_TABLES | P2_T1_TABLES <= _table_names(test_db_url)
         assert not (T3_TABLES & _table_names(test_db_url))
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert T3_TABLES <= _table_names(test_db_url)
 
     def test_upgrade_head_repeatable(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
 
     def test_downgrade_to_0003_and_upgrade_back(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         run_guarded_alembic(
             test_db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0003")
         )
         assert _version_num(test_db_url) == "0003"
         assert not (T3_TABLES & _table_names(test_db_url))
         assert P1_TABLES | P2_T1_TABLES <= _table_names(test_db_url)
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert T3_TABLES <= _table_names(test_db_url)
 
@@ -215,13 +216,9 @@ class TestSchema0004Introspection:
 
     def test_unique_constraints(self, engine: Engine) -> None:
         insp = inspect(engine)
-        snapshot_uniques = {
-            c["name"] for c in insp.get_unique_constraints("git_snapshots")
-        }
+        snapshot_uniques = {c["name"] for c in insp.get_unique_constraints("git_snapshots")}
         assert "uq_git_snapshots_repository_commit" in snapshot_uniques
-        file_uniques = {
-            c["name"] for c in insp.get_unique_constraints("git_snapshot_files")
-        }
+        file_uniques = {c["name"] for c in insp.get_unique_constraints("git_snapshot_files")}
         assert "uq_git_snapshot_files_snapshot_path" in file_uniques
 
     def test_foreign_keys_restrict(self, engine: Engine) -> None:
@@ -311,8 +308,7 @@ class TestT3Constraints:
                 seed = _seed_repo_and_snapshot(conn)
                 conn.execute(
                     text(
-                        "UPDATE git_snapshots SET snapshot_status='integrity_failed' "
-                        "WHERE id=:id"
+                        "UPDATE git_snapshots SET snapshot_status='integrity_failed' WHERE id=:id"
                     ),
                     {"id": seed["snap_id"]},
                 )
@@ -407,13 +403,14 @@ class TestT3Constraints:
 
 @pytest.mark.integration
 def test_final_state_at_head(test_db_url: str) -> None:
-    upgrade_head_guarded(test_db_url)
+    upgrade_to_guarded(test_db_url, "0006")
     assert _version_num(test_db_url) == HEAD_VERSION
     assert P1_TABLES | P2_T1_TABLES | T3_TABLES <= _table_names(test_db_url)
 
 
 @pytest.mark.integration
 def test_standalone_alembic_check_matches_metadata(test_db_url: str) -> None:
+    # P3.1: standalone check compares full ORM metadata, so run at real head.
     upgrade_head_guarded(test_db_url)
     env = {**os.environ, "DATABASE_URL": test_db_url}
     result = subprocess.run(

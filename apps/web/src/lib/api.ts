@@ -15,8 +15,9 @@ export class ApiError extends Error {
   code: string;
   requestId: string;
 
-  constructor(status: number, body: Partial<ApiErrorBody>, fallback: string) {
-    super(body.message ?? fallback);
+  constructor(status: number, body: Partial<ApiErrorBody>) {
+    super("ApiError");
+    this.name = "ApiError";
     this.status = status;
     this.code = body.code ?? `http_${status}`;
     this.requestId = body.request_id ?? "";
@@ -68,11 +69,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
     parsed = null;
   }
   if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      (parsed ?? {}) as Partial<ApiErrorBody>,
-      `HTTP ${response.status}`,
-    );
+    throw new ApiError(response.status, (parsed ?? {}) as Partial<ApiErrorBody>);
   }
   return parsed as T;
 }
@@ -422,76 +419,229 @@ export const api = {
     apiRequest<Dossier>(`/api/v1/projects/${projectId}/dossier`),
 };
 
-export const SOURCE_TYPE_LABELS: Record<string, string> = {
-  git_metadata: "Git 元数据",
-  user_uploaded: "用户上传",
-  user_declared: "用户声明",
-  agent_reported: "Agent 报告",
-  system_verified: "系统验证",
-};
-
-export const VERIFICATION_LABELS: Record<string, string> = {
-  unverified: "未验证",
-  source_checked: "来源已核对",
-  system_verified: "系统验证",
-  rejected: "已拒绝",
-  stale: "已过期",
-};
-
-export const EVIDENCE_TYPE_LABELS: Record<string, string> = {
-  design: "设计",
-  implementation: "实现",
-  test: "测试",
-  issue: "问题",
-  decision: "决策",
-  review: "评审",
-  contribution: "贡献",
-  release: "发布",
-  other: "其他",
-};
-
-export const AUDIT_STATUS_LABELS: Record<string, string> = {
-  draft: "草稿",
-  generating: "生成中",
-  review_required: "待审阅（未确认）",
-  confirmed: "已确认",
-  failed: "生成失败",
-  superseded: "已被替代",
-};
-
-export const SNAPSHOT_STATUS_LABELS: Record<string, string> = {
-  available: "可用",
-  unavailable: "不可用",
-  integrity_failed: "完整性失败",
-};
-
-export const INTEGRITY_LABELS: Record<string, string> = {
-  pending: "待验证",
-  verified: "已验证",
-  failed: "验证失败",
-};
-
-export const ROLE_LABELS: Record<string, string> = {
-  supports: "支持",
-  contradicts: "反证",
-  context: "背景",
-};
-
-export function formatTime(value: string | null | undefined): string {
-  if (!value) return "—";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleString("zh-CN", { hour12: false });
-}
-
 export function shortSha(value: string | null | undefined): string {
   if (!value) return "—";
   return value.length > 16 ? `${value.slice(0, 12)}…` : value;
 }
 
-export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    return `[${error.code}] ${error.message}（HTTP ${error.status}）`;
-  }
-  return error instanceof Error ? error.message : String(error);
+// ---------------------------------------------------------------------------
+// P3 (M1 profile / M2 skills & mapping / M3 gap analysis) API
+// ---------------------------------------------------------------------------
+
+export interface P3List<T> {
+  items: T[];
+  limit: number;
+  offset: number;
 }
+
+export interface CareerProfileSummary {
+  id: string;
+  title: string;
+  status: "active" | "archived";
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProfileRevisionSummary {
+  id: string;
+  profile_id: string;
+  version: number;
+  parent_revision_id: string | null;
+  status: "draft" | "confirmed" | "superseded";
+  headline: string | null;
+  created_at: string;
+  updated_at: string;
+  confirmed_at: string | null;
+  counts?: Record<string, number>;
+}
+
+export interface ProfileRevisionDetail extends ProfileRevisionSummary {
+  summary: string | null;
+  change_summary: string | null;
+  content_fingerprint: string;
+  education_records: Array<Record<string, unknown>>;
+  work_experience_records: Array<Record<string, unknown>>;
+  career_goals: Array<Record<string, unknown>>;
+  profile_skills: Array<Record<string, unknown>>;
+}
+
+export interface SkillSummary {
+  id: string;
+  skill_key: string;
+  name: string;
+  description: string | null;
+  category: string;
+  aliases: string[];
+  origin: "seed" | "user_created";
+  status: "active" | "deprecated";
+  taxonomy_version?: string;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface MappingRow {
+  id: string;
+  requirement_id: string;
+  requirement_name: string;
+  skill_id: string | null;
+  skill_key: string | null;
+  mapping_status: string;
+  match_method: string;
+  confidence: string;
+  review_status: string;
+  candidates?: Array<Record<string, unknown>>;
+  match_basis?: Record<string, unknown>;
+  review_note?: string | null;
+  reviewed_at?: string | null;
+}
+
+export interface MappingSet {
+  id: string;
+  analysis_id: string;
+  version: number;
+  status: "draft" | "active" | "superseded";
+  summary?: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  confirmed_at: string | null;
+  rows?: MappingRow[];
+}
+
+export interface GapAnalysisSummary {
+  id: string;
+  career_profile_revision_id: string;
+  jd_analysis_id: string;
+  mapping_set_id: string;
+  version: number;
+  status: "draft" | "confirmed" | "superseded";
+  rule_version: string;
+  requirement_count: number;
+  summary: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+  confirmed_at: string | null;
+}
+
+export interface GapAnalysisDetail extends GapAnalysisSummary {
+  items?: Array<Record<string, unknown>>;
+  recommendations?: Array<Record<string, unknown>>;
+  freshness?: Record<string, unknown>;
+}
+
+export interface GapItemsResponse {
+  items: Array<Record<string, unknown>>;
+  limit: number;
+  offset: number;
+  total?: number;
+}
+
+export interface GapRecommendationsResponse {
+  items: Array<Record<string, unknown>>;
+  limit: number;
+  offset: number;
+  total?: number;
+}
+
+export const p3Api = {
+  listProfiles: () =>
+    apiRequest<P3List<CareerProfileSummary>>("/api/v1/career-profiles?limit=200"),
+  createProfile: (body: { title: string }) =>
+    apiRequest<CareerProfileSummary>("/api/v1/career-profiles", { method: "POST", body }),
+  getProfile: (profileId: string) =>
+    apiRequest<Record<string, unknown>>(`/api/v1/career-profiles/${profileId}`),
+  updateProfile: (profileId: string, body: Record<string, unknown>) =>
+    apiRequest<CareerProfileSummary>(`/api/v1/career-profiles/${profileId}`, {
+      method: "PATCH",
+      body,
+    }),
+  listRevisions: (profileId: string) =>
+    apiRequest<P3List<ProfileRevisionSummary>>(
+      `/api/v1/career-profiles/${profileId}/revisions?limit=200`,
+    ),
+  createRevision: (profileId: string, body: Record<string, unknown>) =>
+    apiRequest<ProfileRevisionDetail>(`/api/v1/career-profiles/${profileId}/revisions`, {
+      method: "POST",
+      body,
+    }),
+  getRevision: (revisionId: string) =>
+    apiRequest<ProfileRevisionDetail>(`/api/v1/career-profile-revisions/${revisionId}`),
+  confirmRevision: (revisionId: string) =>
+    apiRequest<ProfileRevisionDetail>(`/api/v1/career-profile-revisions/${revisionId}/confirm`, {
+      method: "POST",
+      body: {},
+    }),
+
+  listSkills: (filters: { query?: string; status?: string; category?: string } = {}) => {
+    const params = new URLSearchParams({ limit: "200" });
+    if (filters.query) params.set("q", filters.query);
+    if (filters.status) params.set("status", filters.status);
+    if (filters.category) params.set("category", filters.category);
+    return apiRequest<P3List<SkillSummary>>(`/api/v1/skills?${params.toString()}`);
+  },
+  createSkill: (body: Record<string, unknown>) =>
+    apiRequest<SkillSummary>("/api/v1/skills", { method: "POST", body }),
+  updateSkill: (skillId: string, body: Record<string, unknown>) =>
+    apiRequest<SkillSummary>(`/api/v1/skills/${skillId}`, { method: "PATCH", body }),
+  deprecateSkill: (skillId: string) =>
+    apiRequest<SkillSummary>(`/api/v1/skills/${skillId}/deprecate`, {
+      method: "POST",
+      body: {},
+    }),
+  restoreSkill: (skillId: string) =>
+    apiRequest<SkillSummary>(`/api/v1/skills/${skillId}/restore`, { method: "POST", body: {} }),
+
+  listMappingSets: (analysisId: string) =>
+    apiRequest<P3List<MappingSet>>(`/api/v1/jd-analyses/${analysisId}/skill-mappings?limit=200`),
+  generateMapping: (analysisId: string, body: Record<string, unknown> = {}) =>
+    apiRequest<MappingSet>(`/api/v1/jd-analyses/${analysisId}/skill-mappings`, {
+      method: "POST",
+      body,
+    }),
+  getMappingSet: (setId: string) =>
+    apiRequest<MappingSet>(`/api/v1/skill-mapping-sets/${setId}`),
+  reviewMappingRow: (setId: string, rowId: string, body: Record<string, unknown>) =>
+    apiRequest<Record<string, unknown>>(
+      `/api/v1/skill-mapping-sets/${setId}/rows/${rowId}/review`,
+      { method: "POST", body },
+    ),
+  confirmMappingSet: (setId: string) =>
+    apiRequest<MappingSet>(`/api/v1/skill-mapping-sets/${setId}/confirm`, {
+      method: "POST",
+      body: {},
+    }),
+
+  listGapAnalyses: (filters: { revisionId?: string; jdAnalysisId?: string; status?: string } = {}) => {
+    const params = new URLSearchParams({ limit: "200" });
+    if (filters.revisionId) params.set("career_profile_revision_id", filters.revisionId);
+    if (filters.jdAnalysisId) params.set("jd_analysis_id", filters.jdAnalysisId);
+    if (filters.status) params.set("status", filters.status);
+    return apiRequest<P3List<GapAnalysisSummary>>(`/api/v1/gap-analyses?${params.toString()}`);
+  },
+  generateGapAnalysis: (body: { career_profile_revision_id: string; jd_analysis_id: string }) =>
+    apiRequest<GapAnalysisSummary>("/api/v1/gap-analyses", { method: "POST", body }),
+  getGapAnalysis: (gapId: string, includeFreshness = true) =>
+    apiRequest<GapAnalysisDetail>(
+      `/api/v1/gap-analyses/${gapId}?include_freshness=${includeFreshness ? "true" : "false"}`,
+    ),
+  confirmGapAnalysis: (gapId: string) =>
+    apiRequest<GapAnalysisSummary>(`/api/v1/gap-analyses/${gapId}/confirm`, {
+      method: "POST",
+      body: {},
+    }),
+  listGapItems: (gapId: string, filters: { itemKind?: string; includeRejectedHistory?: boolean } = {}) => {
+    const params = new URLSearchParams({ limit: "200" });
+    if (filters.itemKind) params.set("item_kind", filters.itemKind);
+    if (filters.includeRejectedHistory) params.set("include_rejected_history", "true");
+    return apiRequest<GapItemsResponse>(`/api/v1/gap-analyses/${gapId}/items?${params.toString()}`);
+  },
+  listGapRecommendations: (gapId: string, filters: { kind?: string; priority?: string } = {}) => {
+    const params = new URLSearchParams({ limit: "200" });
+    if (filters.kind) params.set("recommendation_kind", filters.kind);
+    if (filters.priority) params.set("priority", filters.priority);
+    return apiRequest<GapRecommendationsResponse>(
+      `/api/v1/gap-analyses/${gapId}/recommendations?${params.toString()}`,
+    );
+  },
+  getGapSnapshot: (gapId: string) =>
+    apiRequest<Record<string, unknown>>(`/api/v1/gap-analyses/${gapId}/snapshot`),
+};

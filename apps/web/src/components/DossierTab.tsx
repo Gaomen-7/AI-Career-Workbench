@@ -3,14 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   api,
-  AUDIT_STATUS_LABELS,
-  EVIDENCE_TYPE_LABELS,
-  errorMessage,
-  formatTime,
-  INTEGRITY_LABELS,
   shortSha,
-  SNAPSHOT_STATUS_LABELS,
-  SOURCE_TYPE_LABELS,
   type Audit,
   type Dossier,
 } from "@/lib/api";
@@ -20,11 +13,11 @@ import {
   ErrorBanner,
   Notice,
   Panel,
-  formatBytes,
   sourceTone,
   verificationTone,
 } from "@/components/ui";
 import { AuditOutputView } from "@/components/AuditsTab";
+import { enumLabel, formatApiError, formatBytes, formatInstant, t, type ApiErrorDisplay } from "@/i18n";
 
 interface Props {
   projectId: string;
@@ -32,7 +25,7 @@ interface Props {
 
 export default function DossierTab({ projectId }: Props) {
   const [dossier, setDossier] = useState<Dossier | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -42,7 +35,7 @@ export default function DossierTab({ projectId }: Props) {
       const result = await api.getDossier(projectId);
       setDossier(result);
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
     } finally {
       setLoading(false);
     }
@@ -56,14 +49,14 @@ export default function DossierTab({ projectId }: Props) {
   }, [load]);
 
   if (loading && !dossier) {
-    return <EmptyState>正在加载 Dossier…</EmptyState>;
+    return <EmptyState>{t("dossier.loading")}</EmptyState>;
   }
   if (!dossier) {
     return (
       <div className="tab-stack">
         <ErrorBanner message={error} />
         <button type="button" className="btn" onClick={() => void load()}>
-          重试
+          {t("common.retry")}
         </button>
       </div>
     );
@@ -76,99 +69,115 @@ export default function DossierTab({ projectId }: Props) {
     truncation.audit ||
     truncation.contributions ||
     truncation.repositories;
-  const truncatedPartitions = [
-    truncation.snapshots ? "snapshots" : null,
-    truncation.contributions ? "contributions" : null,
-    truncation.audit ? "audit" : null,
-    truncation.evidence ? "evidence" : null,
-    truncation.repositories ? "repositories" : null,
-  ].filter((item): item is string => item !== null);
+  const truncatedPartitions: string[] = [];
+  if (truncation.snapshots) truncatedPartitions.push(t("dossier.partitions.snapshots"));
+  if (truncation.contributions) truncatedPartitions.push(t("dossier.partitions.contributions"));
+  if (truncation.audit) truncatedPartitions.push(t("dossier.partitions.audit"));
+  if (truncation.evidence) truncatedPartitions.push(t("dossier.partitions.evidence"));
+  if (truncation.repositories) truncatedPartitions.push(t("dossier.partitions.repositories"));
   const repoById = new Map(dossier.repositories.map((repo) => [repo.id, repo]));
   const latestConfirmed: Audit | null = dossier.audit.latest_confirmed;
+  const separator = t("common.listSeparator");
 
   return (
     <div className="tab-stack" data-testid="dossier-panel">
       <ErrorBanner message={error} />
-      <Notice tone="info">
-        可信度分区展示且不合并：Git 元数据 / 系统验证 / Agent 报告 / 用户声明 / 用户上传；Fixture 输出
-        (fixture_output) 与用户确认 (user_confirmation) 分开展示。未确认审计不会显示为最终确认档案。
-      </Notice>
+      <Notice tone="info">{t("dossier.note")}</Notice>
       {anyTruncated ? (
         <div data-testid="dossier-truncation-summary">
           <Notice tone="warn">
-            响应已按确定性策略 {truncation.policy} 截断（{truncatedPartitions.join(" / ")}）。
-            截断分区不代表数据为空；各分区截断状态在下方分别标示，total_count 与来源计数仍为真实全量值。
+            {t("dossier.truncationSummary", {
+              policy: truncation.policy,
+              parts: truncatedPartitions.join(t("common.pathSeparator")),
+            })}
           </Notice>
         </div>
       ) : null}
 
       <Panel
-        title="Engineering Practice Dossier"
-        description={`项目：${dossier.project.name} · 状态：${dossier.project.status}`}
+        title={t("dossier.projectPanelTitle")}
+        description={t("dossier.projectPanelDescription", {
+          name: dossier.project.name,
+          status: enumLabel("projectStatus", dossier.project.status),
+        })}
         actions={
-          <button type="button" className="btn" onClick={() => void load()} data-testid="dossier-refresh-button">
-            刷新
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void load()}
+            data-testid="dossier-refresh-button"
+          >
+            {t("common.refresh")}
           </button>
         }
         testId="dossier-project-panel"
       >
         <dl className="kv-grid">
           <div>
-            <dt>项目 ID</dt>
+            <dt>{t("dossier.projectId")}</dt>
             <dd className="mono">{dossier.project.id}</dd>
           </div>
           <div>
-            <dt>目标</dt>
-            <dd>{dossier.project.goal ?? "—"}</dd>
+            <dt>{t("dossier.goal")}</dt>
+            <dd>{dossier.project.goal ?? t("common.dash")}</dd>
           </div>
           <div>
-            <dt>描述</dt>
-            <dd>{dossier.project.description ?? "—"}</dd>
+            <dt>{t("dossier.description")}</dt>
+            <dd>{dossier.project.description ?? t("common.dash")}</dd>
           </div>
           <div>
-            <dt>技术栈</dt>
-            <dd>{dossier.project.tech_stack.join(" / ") || "—"}</dd>
+            <dt>{t("dossier.techStack")}</dt>
+            <dd>
+              {dossier.project.tech_stack.join(t("common.pathSeparator")) || t("common.dash")}
+            </dd>
           </div>
           <div>
-            <dt>创建时间</dt>
-            <dd>{formatTime(dossier.project.created_at)}</dd>
+            <dt>{t("dossier.createdAt")}</dt>
+            <dd>{formatInstant(dossier.project.created_at)}</dd>
           </div>
           <div>
-            <dt>更新时间</dt>
-            <dd>{formatTime(dossier.project.updated_at)}</dd>
+            <dt>{t("dossier.updatedAt")}</dt>
+            <dd>{formatInstant(dossier.project.updated_at)}</dd>
           </div>
         </dl>
       </Panel>
 
       <Panel
-        title={`关联仓库 (${dossier.repositories.length}${truncation.repositories ? "，已截断" : ""})`}
+        title={
+          truncation.repositories
+            ? t("dossier.repositoriesTitleTruncated", { count: dossier.repositories.length })
+            : t("dossier.repositoriesTitle", { count: dossier.repositories.length })
+        }
         description={
           truncation.repositories
-            ? "关联仓库列表已按确定性排序截断显示（聚合硬上限或体积预算）；解除关联不破坏共享历史。"
-            : "链接信息与仓库元数据；解除关联不破坏共享历史。"
+            ? t("dossier.repositoriesDescriptionTruncated")
+            : t("dossier.repositoriesDescription")
         }
         testId="dossier-repositories-panel"
       >
         {truncation.repositories ? (
           <div data-testid="dossier-repositories-truncated-notice">
             <Notice tone="warn">
-              关联仓库列表已截断：仅展示排序后的前 {dossier.repositories.length} 条，
-              不代表未关联其他仓库（truncation.repositories=true）。
+              {t("dossier.repositoriesTruncatedNotice", {
+                count: dossier.repositories.length,
+              })}
             </Notice>
           </div>
         ) : null}
         {dossier.repositories.length === 0 ? (
           <EmptyState>
-            {truncation.repositories ? "关联仓库列表已被截断移除（truncation.repositories=true）。" : "尚未关联仓库。"}
+            {truncation.repositories
+              ? t("dossier.repositoriesEmptyTruncated")
+              : t("dossier.repositoriesEmpty")}
           </EmptyState>
         ) : (
           <table className="data-table">
             <thead>
               <tr>
-                <th>仓库</th>
-                <th>规范化路径</th>
-                <th>可用状态</th>
-                <th>关联时间</th>
+                <th>{t("dossier.colRepo")}</th>
+                <th>{t("dossier.colNormalizedPath")}</th>
+                <th>{t("dossier.colAvailability")}</th>
+                <th>{t("dossier.colLinkedAt")}</th>
               </tr>
             </thead>
             <tbody>
@@ -176,8 +185,8 @@ export default function DossierTab({ projectId }: Props) {
                 <tr key={repo.id}>
                   <td>{repo.name}</td>
                   <td className="mono path-text">{repo.path_normalized}</td>
-                  <td>{repo.availability_status}</td>
-                  <td>{formatTime(repo.link.created_at)}</td>
+                  <td>{enumLabel("availabilityStatus", repo.availability_status)}</td>
+                  <td>{formatInstant(repo.link.created_at)}</td>
                 </tr>
               ))}
             </tbody>
@@ -186,45 +195,43 @@ export default function DossierTab({ projectId }: Props) {
       </Panel>
 
       <Panel
-        title="快照摘要（每仓库最新 20 条）"
-        description="显示 Commit SHA 与 Snapshot 时间；仅元数据，不读取 Blob 内容。"
+        title={t("dossier.snapshotsTitle")}
+        description={t("dossier.snapshotsDescription")}
         testId="dossier-snapshots-panel"
       >
         {truncation.snapshots ? (
           <div data-testid="dossier-snapshots-truncated-notice">
-            <Notice tone="warn">
-              快照摘要已按 P1 规则截断（truncation.snapshots=true）；各仓库 total_count 仍为真实全量值。
-            </Notice>
+            <Notice tone="warn">{t("dossier.snapshotsTruncatedNotice")}</Notice>
           </div>
         ) : null}
         {dossier.snapshots.every((group) => group.items.length === 0) ? (
-          <EmptyState>暂无快照。</EmptyState>
+          <EmptyState>{t("dossier.snapshotsEmpty")}</EmptyState>
         ) : (
           <div className="list-stack">
             {dossier.snapshots.map((group) => (
               <div key={group.repository_id} className="sub-panel">
                 <div className="meta-row">
                   <strong>{repoById.get(group.repository_id)?.name ?? group.repository_id}</strong>
-                  <span>total_count：{group.total_count}</span>
-                  <span>本页显示：{group.items.length}</span>
+                  <span>{t("dossier.totalCount", { count: group.total_count })}</span>
+                  <span>{t("dossier.pageShown", { count: group.items.length })}</span>
                 </div>
                 {group.items.length === 0 ? (
                   <p className="muted">
                     {truncation.snapshots
-                      ? "（该仓库快照摘要已被截断；total_count 为真实值）"
-                      : "（该仓库暂无快照）"}
+                      ? t("dossier.groupSnapshotsTruncated")
+                      : t("dossier.groupNoSnapshots")}
                   </p>
                 ) : (
                   <table className="data-table">
                     <thead>
                       <tr>
-                        <th>Commit SHA</th>
-                        <th>状态</th>
-                        <th>完整性</th>
-                        <th>条目</th>
-                        <th>元数据大小</th>
-                        <th>导入时间</th>
-                        <th>Snapshot 创建时间</th>
+                        <th>{t("dossier.colCommitSha")}</th>
+                        <th>{t("dossier.colStatus")}</th>
+                        <th>{t("dossier.colIntegrity")}</th>
+                        <th>{t("dossier.colEntries")}</th>
+                        <th>{t("dossier.colMetadataSize")}</th>
+                        <th>{t("dossier.colImportedAt")}</th>
+                        <th>{t("dossier.colSnapshotCreatedAt")}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -235,15 +242,17 @@ export default function DossierTab({ projectId }: Props) {
                         const integrityStatus = String(item.integrity_status ?? "");
                         return (
                           <tr key={id}>
-                            <td className="mono">{shortSha(String(item.commit_sha ?? ""))}</td>
+                            <td className="mono">
+                              {shortSha(typeof item.commit_sha === "string" ? item.commit_sha : "")}
+                            </td>
                             <td>
                               <Badge tone={snapshotStatus === "available" ? "ok" : "warn"}>
-                                {SNAPSHOT_STATUS_LABELS[snapshotStatus] ?? snapshotStatus}
+                                {enumLabel("snapshotStatus", snapshotStatus)}
                               </Badge>
                             </td>
                             <td>
                               <Badge tone={integrityStatus === "verified" ? "ok" : "warn"}>
-                                {INTEGRITY_LABELS[integrityStatus] ?? integrityStatus}
+                                {enumLabel("integrityStatus", integrityStatus)}
                               </Badge>
                             </td>
                             <td>{String(item.file_count ?? "")}</td>
@@ -254,8 +263,16 @@ export default function DossierTab({ projectId }: Props) {
                                   : null,
                               )}
                             </td>
-                            <td>{formatTime(String(item.imported_at ?? ""))}</td>
-                            <td>{formatTime(String(item.created_at ?? ""))}</td>
+                            <td>
+                              {formatInstant(
+                                typeof item.imported_at === "string" ? item.imported_at : null,
+                              )}
+                            </td>
+                            <td>
+                              {formatInstant(
+                                typeof item.created_at === "string" ? item.created_at : null,
+                              )}
+                            </td>
                           </tr>
                         );
                       })}
@@ -269,33 +286,42 @@ export default function DossierTab({ projectId }: Props) {
       </Panel>
 
       <Panel
-        title={`证据分区（total_count ${dossier.evidence.total_count}）`}
-        description="最新 200 条 + 按来源计数 + 分页引用；不同来源/验证状态不合并。"
+        title={t("dossier.evidenceTitle", { count: dossier.evidence.total_count })}
+        description={t("dossier.evidenceDescription")}
         testId="dossier-evidence-panel"
       >
         {truncation.evidence ? (
           <div data-testid="dossier-evidence-truncated-notice">
-            <Notice tone="warn">
-              证据列表已按 P4 规则截断（truncation.evidence=true）；total_count 与来源计数仍为真实全量值。
-            </Notice>
+            <Notice tone="warn">{t("dossier.evidenceTruncatedNotice")}</Notice>
           </div>
         ) : null}
         <div className="chip-row">
           {Object.entries(dossier.evidence.source_type_counts).map(([source, count]) => (
             <Badge key={source} tone={sourceTone(source)}>
-              {SOURCE_TYPE_LABELS[source] ?? source}：{count}
+              {t("dossier.sourceCount", {
+                source: enumLabel("evidenceSourceType", source),
+                count,
+              })}
             </Badge>
           ))}
         </div>
         <div className="meta-row">
           <span>
-            分页引用：{dossier.evidence.pagination.endpoint} · limit=
-            {dossier.evidence.pagination.limit} · offset={dossier.evidence.pagination.offset}
+            {t("dossier.paginationRef", {
+              endpoint: dossier.evidence.pagination.endpoint,
+              limit: dossier.evidence.pagination.limit,
+              offset: dossier.evidence.pagination.offset,
+            })}
           </span>
-          <span>本页显示：{dossier.evidence.items.length} / {dossier.evidence.total_count}</span>
+          <span>
+            {t("dossier.pageShownOfTotal", {
+              shown: dossier.evidence.items.length,
+              total: dossier.evidence.total_count,
+            })}
+          </span>
         </div>
         {dossier.evidence.items.length === 0 ? (
-          <EmptyState>暂无证据。</EmptyState>
+          <EmptyState>{t("dossier.evidenceEmpty")}</EmptyState>
         ) : (
           <div className="list-stack">
             {dossier.evidence.items.map((item) => (
@@ -303,23 +329,28 @@ export default function DossierTab({ projectId }: Props) {
                 <div className="list-card-title">
                   <strong>{item.title}</strong>
                   <Badge tone={sourceTone(item.source_type)}>
-                    {SOURCE_TYPE_LABELS[item.source_type] ?? item.source_type}
+                    {enumLabel("evidenceSourceType", item.source_type)}
                   </Badge>
                   <Badge tone={verificationTone(item.verification_status)}>
-                    {item.verification_status}
+                    {enumLabel("verificationStatus", item.verification_status)}
                   </Badge>
                   <Badge tone="neutral">
-                    {EVIDENCE_TYPE_LABELS[item.evidence_type] ?? item.evidence_type}
+                    {enumLabel("evidenceType", item.evidence_type)}
                   </Badge>
                 </div>
                 <div className="meta-row">
-                  <span>来源引用：{item.source_reference}</span>
-                  <span>创建：{formatTime(item.created_at)}</span>
-                  <span>created_by：{item.created_by ?? "—"}</span>
+                  <span>{t("dossier.sourceRef", { value: item.source_reference })}</span>
+                  <span>{t("dossier.created", { time: formatInstant(item.created_at) })}</span>
+                  <span>
+                    {t("dossier.createdBy", { value: item.created_by ?? t("common.dash") })}
+                  </span>
                 </div>
                 {item.content_hash ? (
                   <div className="meta-row">
-                    <span>content_hash：<span className="mono break-all">{item.content_hash}</span></span>
+                    <span>
+                      {t("dossier.contentHash")}
+                      <span className="mono break-all">{item.content_hash}</span>
+                    </span>
                   </div>
                 ) : null}
               </article>
@@ -329,73 +360,80 @@ export default function DossierTab({ projectId }: Props) {
       </Panel>
 
       <Panel
-        title="审计分区（最新 confirmed + 历史摘要）"
-        description="fixture_output（Fixture/Rule 确定性输出）与 user_confirmation（用户确认状态）分开呈现。"
+        title={t("dossier.auditTitle")}
+        description={t("dossier.auditDescription")}
         testId="dossier-audit-panel"
       >
         {latestConfirmed ? (
           <div className="sub-panel">
             <div className="meta-row">
-              <strong>最新确认档案 v{latestConfirmed.version_number}</strong>
-              <Badge tone="ok">已确认</Badge>
-              <Badge tone="fixture">Fixture/Rule · {latestConfirmed.provider_name}</Badge>
-              <span>确认时间：{formatTime(latestConfirmed.confirmed_at)}</span>
+              <strong>
+                {t("dossier.latestConfirmedTitle", { version: latestConfirmed.version_number })}
+              </strong>
+              <Badge tone="ok">{t("dossier.confirmed")}</Badge>
+              <Badge tone="fixture">
+                {t("dossier.fixtureBadge", { name: latestConfirmed.provider_name })}
+              </Badge>
+              <span>
+                {t("dossier.confirmedAt", {
+                  time: formatInstant(latestConfirmed.confirmed_at),
+                })}
+              </span>
             </div>
             <p className="muted">
-              Provider {latestConfirmed.provider_name} / {latestConfirmed.provider_version} /
-              模板 {latestConfirmed.template_version} · 指纹{" "}
-              <span className="mono">{shortSha(latestConfirmed.input_fingerprint)}</span>
+              {t("dossier.providerLine", {
+                name: latestConfirmed.provider_name,
+                version: latestConfirmed.provider_version,
+                template: latestConfirmed.template_version,
+                fingerprint: shortSha(latestConfirmed.input_fingerprint),
+              })}
             </p>
-            <Notice tone="info">
-              用户确认仅表示接受档案内容，不等于系统独立证明全部陈述为真实；Fixture 输出非真实 LLM 生成。
-            </Notice>
+            <Notice tone="info">{t("dossier.userConfirmNote")}</Notice>
             <AuditOutputView audit={latestConfirmed} />
           </div>
         ) : truncation.audit ? (
           <div data-testid="dossier-audit-truncated-notice">
-            <Notice tone="warn">
-              最新确认档案因响应体积预算截断而未包含（truncation.audit=true），
-              不代表没有已确认审计；完整档案可通过 GET /audits/{'{id}'} 获取。
-            </Notice>
+            <Notice tone="warn">{t("dossier.auditTruncatedNotice")}</Notice>
           </div>
         ) : (
-          <EmptyState>
-            尚无已确认审计档案。未确认的 review_required / failed / superseded 版本不会显示为最终确认档案。
-          </EmptyState>
+          <EmptyState>{t("dossier.noConfirmedAudit")}</EmptyState>
         )}
         <div className="sub-panel">
           <strong>
-            审计历史摘要（{dossier.audit.history.length}）
-            {truncation.audit ? " · 已截断" : ""}
+            {truncation.audit
+              ? t("dossier.auditHistoryTitleTruncated", {
+                  count: dossier.audit.history.length,
+                })
+              : t("dossier.auditHistoryTitle", { count: dossier.audit.history.length })}
           </strong>
           {truncation.audit ? (
             <p className="muted" data-testid="dossier-audit-history-truncated-note">
-              审计历史摘要已按 P2/P3 规则截断或清空（truncation.audit=true），不代表没有历史版本。
+              {t("dossier.auditHistoryTruncatedNote")}
             </p>
           ) : null}
           {dossier.audit.history.length === 0 ? (
             <p className="muted">
-              {truncation.audit ? "历史摘要已全部被截断移除" : "无历史版本"}
+              {truncation.audit ? t("dossier.historyAllTruncated") : t("dossier.historyEmpty")}
             </p>
           ) : (
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>版本</th>
-                  <th>状态</th>
-                  <th>创建时间</th>
+                  <th>{t("dossier.colVersion")}</th>
+                  <th>{t("dossier.colStatus")}</th>
+                  <th>{t("dossier.colCreatedAt")}</th>
                 </tr>
               </thead>
               <tbody>
                 {dossier.audit.history.map((item) => (
                   <tr key={item.id}>
-                    <td>v{item.version_number}</td>
+                    <td>{t("common.versionTag", { n: item.version_number })}</td>
                     <td>
                       <Badge tone={item.status === "confirmed" ? "ok" : "warn"}>
-                        {AUDIT_STATUS_LABELS[item.status] ?? item.status}
+                        {enumLabel("auditStatus", item.status)}
                       </Badge>
                     </td>
-                    <td>{formatTime(item.created_at)}</td>
+                    <td>{formatInstant(item.created_at)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -405,26 +443,44 @@ export default function DossierTab({ projectId }: Props) {
       </Panel>
 
       <Panel
-        title="贡献声明分区（最新完整声明 + 历史摘要）"
-        description="用户声明的贡献归属；不计算贡献百分比，不合并到系统验证证据。"
+        title={t("dossier.contributionsTitle")}
+        description={t("dossier.contributionsDescription")}
         testId="dossier-contributions-panel"
       >
         {dossier.contributions.latest ? (
           <div className="sub-panel">
             <div className="list-card-title">
               <strong>
-                v{dossier.contributions.latest.version_number} ·{" "}
-                {dossier.contributions.latest.responsibility_area}
+                {t("common.versionWithLabel", {
+                  version: dossier.contributions.latest.version_number,
+                  label: dossier.contributions.latest.responsibility_area,
+                })}
               </strong>
-              <Badge tone="user">用户声明</Badge>
+              <Badge tone="user">{t("dossier.userDeclared")}</Badge>
               <Badge tone="neutral">
-                AI 辅助：{dossier.contributions.latest.ai_assistance_level}
+                {t("dossier.aiAssistanceBadge", {
+                  value: enumLabel(
+                    "aiAssistanceLevel",
+                    dossier.contributions.latest.ai_assistance_level,
+                  ),
+                })}
               </Badge>
             </div>
             <div className="meta-row">
-              <span>创建：{formatTime(dossier.contributions.latest.created_at)}</span>
+              <span>
+                {t("dossier.created", {
+                  time: formatInstant(dossier.contributions.latest.created_at),
+                })}
+              </span>
               {dossier.contributions.latest.self_assessed_proficiency ? (
-                <span>自评熟练度：{dossier.contributions.latest.self_assessed_proficiency}</span>
+                <span>
+                  {t("dossier.proficiencyBadge", {
+                    value: enumLabel(
+                      "proficiencyLevel",
+                      dossier.contributions.latest.self_assessed_proficiency,
+                    ),
+                  })}
+                </span>
               ) : null}
             </div>
             {dossier.contributions.latest.notes ? (
@@ -432,61 +488,80 @@ export default function DossierTab({ projectId }: Props) {
             ) : null}
             <div className="claim-columns">
               <div>
-                <span className="field-label">任务</span>
-                <p>{dossier.contributions.latest.claimed_tasks.join("；") || "—"}</p>
+                <span className="field-label">{t("dossier.tasks")}</span>
+                <p>
+                  {dossier.contributions.latest.claimed_tasks.join(separator) ||
+                    t("common.dash")}
+                </p>
               </div>
               <div>
-                <span className="field-label">设计决策</span>
-                <p>{dossier.contributions.latest.claimed_design_decisions.join("；") || "—"}</p>
+                <span className="field-label">{t("dossier.designDecisions")}</span>
+                <p>
+                  {dossier.contributions.latest.claimed_design_decisions.join(separator) ||
+                    t("common.dash")}
+                </p>
               </div>
               <div>
-                <span className="field-label">实现</span>
-                <p>{dossier.contributions.latest.claimed_implementation.join("；") || "—"}</p>
+                <span className="field-label">{t("dossier.implementation")}</span>
+                <p>
+                  {dossier.contributions.latest.claimed_implementation.join(separator) ||
+                    t("common.dash")}
+                </p>
               </div>
               <div>
-                <span className="field-label">测试</span>
-                <p>{dossier.contributions.latest.claimed_testing.join("；") || "—"}</p>
+                <span className="field-label">{t("dossier.testing")}</span>
+                <p>
+                  {dossier.contributions.latest.claimed_testing.join(separator) ||
+                    t("common.dash")}
+                </p>
               </div>
               <div>
-                <span className="field-label">评审</span>
-                <p>{dossier.contributions.latest.claimed_reviews.join("；") || "—"}</p>
+                <span className="field-label">{t("dossier.reviews")}</span>
+                <p>
+                  {dossier.contributions.latest.claimed_reviews.join(separator) ||
+                    t("common.dash")}
+                </p>
               </div>
             </div>
           </div>
         ) : truncation.contributions ? (
           <div data-testid="dossier-contributions-truncated-notice">
-            <Notice tone="warn">
-              最新贡献声明因响应体积预算截断而未包含（truncation.contributions=true），
-              不代表没有贡献声明；历史摘要仍按真实记录展示。
-            </Notice>
+            <Notice tone="warn">{t("dossier.contributionsTruncatedNotice")}</Notice>
           </div>
         ) : (
-          <EmptyState>尚无贡献声明。</EmptyState>
+          <EmptyState>{t("dossier.contributionsEmpty")}</EmptyState>
         )}
         <div className="sub-panel">
           <strong>
-            贡献历史摘要（{dossier.contributions.history.length}）
-            {truncation.contributions ? " · 已截断" : ""}
+            {truncation.contributions
+              ? t("dossier.contributionsHistoryTitleTruncated", {
+                  count: dossier.contributions.history.length,
+                })
+              : t("dossier.contributionsHistoryTitle", {
+                  count: dossier.contributions.history.length,
+                })}
           </strong>
           {dossier.contributions.history.length === 0 ? (
             <p className="muted">
-              {truncation.contributions ? "历史摘要已全部被截断移除" : "无历史版本"}
+              {truncation.contributions
+                ? t("dossier.historyAllTruncated")
+                : t("dossier.historyEmpty")}
             </p>
           ) : (
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>版本</th>
-                  <th>责任领域</th>
-                  <th>创建时间</th>
+                  <th>{t("dossier.colVersion")}</th>
+                  <th>{t("dossier.colResponsibilityArea")}</th>
+                  <th>{t("dossier.colCreatedAt")}</th>
                 </tr>
               </thead>
               <tbody>
                 {dossier.contributions.history.map((item) => (
                   <tr key={item.id}>
-                    <td>v{item.version_number}</td>
+                    <td>{t("common.versionTag", { n: item.version_number })}</td>
                     <td>{item.responsibility_area}</td>
-                    <td>{formatTime(item.created_at)}</td>
+                    <td>{formatInstant(item.created_at)}</td>
                   </tr>
                 ))}
               </tbody>

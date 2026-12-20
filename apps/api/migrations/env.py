@@ -41,9 +41,12 @@ from sqlalchemy import Connection, engine_from_config, pool, text
 
 from app.core.config import get_settings
 from app.domain.base import Base
+from app.domain.gap import entities as gap_entities  # noqa: F401  (registers M3 tables)
 from app.domain.jd import entities  # noqa: F401  (registers tables on Base.metadata)
 from app.domain.p2 import entities as p2_entities  # noqa: F401  (registers T3-T5 P2 tables)
+from app.domain.profile import entities as profile_entities  # noqa: F401  (registers M1 tables)
 from app.domain.project import entities as project_entities  # noqa: F401  (registers P2 tables)
+from app.domain.skills import entities as skills_entities  # noqa: F401  (registers M2 tables)
 
 config = context.config
 

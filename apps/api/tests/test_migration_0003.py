@@ -36,6 +36,7 @@ from tests.test_migration_0002 import (
     ensure_test_database,
     run_guarded_alembic,
     upgrade_head_guarded,
+    upgrade_to_guarded,
 )
 
 P2_TABLES = {"projects", "git_repositories", "project_repositories"}
@@ -43,6 +44,24 @@ P2_T3_TABLES = {"git_snapshots", "git_snapshot_files"}
 P2_T4_TABLES = {"engineering_evidence"}
 P2_T5_TABLES = {"project_audits", "audit_evidence_links", "project_contributions"}
 ALL_P2_TABLES = P2_TABLES | P2_T3_TABLES | P2_T4_TABLES | P2_T5_TABLES
+# P3 (P3.1 WP0): env.py registers M1/M2/M3 entities alongside P1/P2, so the
+# shared Base.metadata now holds all 30 business tables.
+P3_TABLES = {
+    "career_profiles",
+    "career_profile_revisions",
+    "education_records",
+    "work_experience_records",
+    "career_goals",
+    "skill_catalog",
+    "profile_skills",
+    "skill_assessments",
+    "career_skill_evidence",
+    "jd_skill_mapping_sets",
+    "jd_requirement_skill_mappings",
+    "gap_analyses",
+    "gap_analysis_items",
+    "gap_recommendations",
+}
 
 
 @pytest.fixture(scope="module")
@@ -52,7 +71,7 @@ def test_db_url() -> str:
 
 @pytest.fixture()
 def engine(test_db_url: str) -> Iterator[Engine]:
-    upgrade_head_guarded(test_db_url)
+    upgrade_to_guarded(test_db_url, "0006")
     eng = create_engine(test_db_url, connect_args={"connect_timeout": 3})
     yield eng
     eng.dispose()
@@ -66,35 +85,35 @@ class TestMigration0003:
         assert _version_num(test_db_url) == "0002"
         assert P1_TABLES <= _table_names(test_db_url)
         assert not (P2_TABLES & _table_names(test_db_url))
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert P1_TABLES | P2_TABLES <= _table_names(test_db_url)
 
     def test_upgrade_head_repeatable(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
-        upgrade_head_guarded(test_db_url)  # second run must be a no-op
+        upgrade_to_guarded(test_db_url, "0006")
+        upgrade_to_guarded(test_db_url, "0006")  # second run must be a no-op
         assert _version_num(test_db_url) == HEAD_VERSION
 
     def test_downgrade_to_0002_and_upgrade_back(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         run_guarded_alembic(
             test_db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0002")
         )
         assert _version_num(test_db_url) == "0002"
         assert not (P2_TABLES & _table_names(test_db_url))
         assert P1_TABLES <= _table_names(test_db_url)  # P1 untouched by 0003 downgrade
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert P2_TABLES <= _table_names(test_db_url)
 
     def test_full_roundtrip_to_0001_and_back(self, test_db_url: str) -> None:
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         run_guarded_alembic(
             test_db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0001")
         )
         assert _version_num(test_db_url) == "0001"
         assert _table_names(test_db_url) == {"alembic_version"}
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         assert _version_num(test_db_url) == HEAD_VERSION
         assert P1_TABLES | P2_TABLES <= _table_names(test_db_url)
 
@@ -102,7 +121,7 @@ class TestMigration0003:
         # No connection injection: env.py default path must stay workbench_test.
         from tests.test_migration_0002 import alembic_config
 
-        upgrade_head_guarded(test_db_url)
+        upgrade_to_guarded(test_db_url, "0006")
         cfg = alembic_config(test_db_url)
         command.upgrade(cfg, "head")
         assert _version_num(test_db_url) == HEAD_VERSION
@@ -278,7 +297,7 @@ def _diff_touches_p2(diff: object) -> bool:
 @pytest.mark.integration
 def test_final_state_at_head(test_db_url: str) -> None:
     # Leave the test database at head for the downstream test modules.
-    upgrade_head_guarded(test_db_url)
+    upgrade_to_guarded(test_db_url, "0006")
     assert _version_num(test_db_url) == HEAD_VERSION
     assert P1_TABLES | P2_TABLES <= _table_names(test_db_url)
 
@@ -292,11 +311,12 @@ def test_standalone_alembic_metadata_registration(test_db_url: str) -> None:
     surfaces as removed-table drift and a non-zero exit. The frozen
     database target guard still asserts workbench_test on that connection
     (DATABASE_URL is overridden to the TEST url only; never the dev DB)."""
+    # At head=0009 (P3.1): standalone alembic check must match the full
+    # metadata, so this registration test runs at the real head; the earlier
+    # P2-specific structural assertions in this module stay pinned at 0006.
     upgrade_head_guarded(test_db_url)
-    # All business tables exist in the database and are explicitly
-    # registered on the shared ORM metadata (P1 seven + P2 tables at head).
     assert P1_TABLES | ALL_P2_TABLES <= _table_names(test_db_url)
-    assert set(Base.metadata.tables) == P1_TABLES | ALL_P2_TABLES
+    assert set(Base.metadata.tables) == P1_TABLES | ALL_P2_TABLES | P3_TABLES
     env = {**os.environ, "DATABASE_URL": test_db_url}
     result = subprocess.run(
         [sys.executable, "-m", "alembic", "check"],

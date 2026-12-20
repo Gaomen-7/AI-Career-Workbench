@@ -1,0 +1,26 @@
+--- docs/p3/governance_evidence/adr_preintegration_v1/ADR-P3-007-design-execution-separation-no-coding-runtime.md	2026-12-18 05:50:31.111383600 +0000
++++ docs/adr/ADR-P3-007-design-execution-separation-no-coding-runtime.md	2026-12-19 06:00:44.346909100 +0000
+@@ -1,6 +1,6 @@
+ # ADR-P3-007 — Separation of Design and Execution; No Coding Runtime
+ 
+-- 状态：Proposed（架构师 2026-12-18 R2 复审原则接受；正式 Accepted 待 PO 正式接受记录核验）
++- 状态：**Accepted**（PO 2026-12-18 正式 ACCEPT；架构师 R2 复审原则接受；证据：`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`；2026-12-19 治理集成）
+ - 日期：2026-12-18
+ - 阶段：P3.0 Architecture & Design
+ - 仓库基线：`7e0a9bc7c82695f4c42f250d9170b1864f54d96c`；数据库基线：P2 Migration `0006`
+@@ -29,4 +29,12 @@
+ - P3/P3.0 任务拆解中不出现「内置 Agent 运行时」「代码执行沙箱」「自动提交/自动部署」类需求。
+ - M3 只产生差距分析与改进建议，不直接创建 M4 Blueprint（见 ADR-P3-003）；Blueprint/任务包以文件形态交接（见 ADR-P3-008）。
+ - LLM 仅作为可替换的分析与生成能力提供方（见 ADR-P3-010），不得获得执行工具或写库权限。
+-- 任何未来引入执行能力的需求，必须单独提出 ADR 并获得 PO 明确授权，不视为本 ADR 的自动延伸。
+\ No newline at end of file
++- 任何未来引入执行能力的需求，必须单独提出 ADR 并获得 PO 明确授权，不视为本 ADR 的自动延伸。
++
++## PO 正式接受登记（2026-12-18）
++
++- PO 决策：**ACCEPT**。
++- 证据：`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`。
++- 接受范围：设计/执行职责分离、不建设 Coding Runtime、文件/契约交接及 P2 Never Execute 边界；无附加条件。
++- 决策语义未改变；本次仅更新治理状态与接受依据。
++- 本登记取代上方 R2.1 历史状态说明中待 PO 正式接受核验的临时状态；原 R2.1 说明保留为历史记录，原始决策正文未改。
+\ No newline at end of file

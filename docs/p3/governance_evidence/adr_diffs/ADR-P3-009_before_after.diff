@@ -1,0 +1,26 @@
+--- docs/p3/governance_evidence/adr_preintegration_v1/ADR-P3-009-blueprint-project-lifecycle-separation.md	2026-12-18 05:50:21.063223800 +0000
++++ docs/adr/ADR-P3-009-blueprint-project-lifecycle-separation.md	2026-12-19 06:00:44.418883700 +0000
+@@ -1,6 +1,6 @@
+ # ADR-P3-009 — Blueprint 与 P2 Project 生命周期分离
+ 
+-- 状态：Proposed（架构师 2026-12-18 R2 复审原则接受；正式 Accepted 待 PO 正式接受记录核验）
++- 状态：**Accepted**（PO 2026-12-18 正式 ACCEPT；架构师 R2 复审原则接受；证据：`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`；2026-12-19 治理集成）
+ - 日期：2026-12-18
+ - 阶段：P3.0 Architecture & Design
+ - 仓库基线：`7e0a9bc7c82695f4c42f250d9170b1864f54d96c`；数据库基线：P2 Migration `0006`
+@@ -29,4 +29,12 @@
+ 
+ - M3 `gap_analyses` 与未来 M4 Blueprint 之间只保留追溯引用，不产生级联生命周期联动。
+ - P2 已验收的 Project/Dossier/Archived 门控不受 P3/P4 规划实体影响。
+-- 若未来需要"从 Blueprint 一键创建 Project"，属于新增显式动作，需定义幂等、关联与归档门控，并经架构师审查，不改变本 ADR 的分离原则。
+\ No newline at end of file
++- 若未来需要"从 Blueprint 一键创建 Project"，属于新增显式动作，需定义幂等、关联与归档门控，并经架构师审查，不改变本 ADR 的分离原则。
++
++## PO 正式接受登记（2026-12-18）
++
++- PO 决策：**ACCEPT**。
++- 证据：`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`。
++- 接受范围：Blueprint 与 P2 Project 的实体、生命周期、证据及显式关联边界；无附加条件。
++- 决策语义未改变；本次仅更新治理状态与接受依据。
++- 本登记取代上方 R2.1 历史状态说明中待 PO 正式接受核验的临时状态；原 R2.1 说明保留为历史记录，原始决策正文未改。
+\ No newline at end of file

@@ -6,7 +6,13 @@ import nextTypescript from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextCoreWebVitals,
   ...nextTypescript,
-  globalIgnores([".next/**", "node_modules/**", "out/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "node_modules/**",
+    "out/**",
+    "next-env.d.ts",
+    "scripts/check-i18n.fixtures/**",
+  ]),
 ]);
 
 export default eslintConfig;

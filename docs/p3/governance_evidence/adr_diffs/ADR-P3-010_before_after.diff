@@ -1,0 +1,26 @@
+--- docs/p3/governance_evidence/adr_preintegration_v1/ADR-P3-010-replaceable-llm-provider.md	2026-12-18 05:50:21.829906600 +0000
++++ docs/adr/ADR-P3-010-replaceable-llm-provider.md	2026-12-19 06:00:44.444055600 +0000
+@@ -1,6 +1,6 @@
+ # ADR-P3-010 — Replaceable LLM Provider
+ 
+-- 状态：Proposed（架构师 2026-12-18 R2 复审原则接受；正式 Accepted 待 PO 正式接受记录核验）
++- 状态：**Accepted**（PO 2026-12-18 正式 ACCEPT；架构师 R2 复审原则接受；证据：`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`；2026-12-19 治理集成）
+ - 日期：2026-12-18
+ - 阶段：P3.0 Architecture & Design
+ - 仓库基线：`7e0a9bc7c82695f4c42f250d9170b1864f54d96c`；数据库基线：P2 Migration `0006`
+@@ -29,4 +29,12 @@
+ 
+ - 更换供应商只需新增/配置 Provider 实现，不改数据模型与业务语义；测试继续以确定性 Provider/Fixture 为基线。
+ - 任何依赖具体厂商专有能力的优化必须作为可选增强并提供回退，不得成为核心路径前置条件。
+-- 未来真实 LLM 的引入仍受 P2 已冻结约束（`project_audits.provider_name='fixture'`）限制，需另行 ADR 修订，不在本 ADR 中授权。
+\ No newline at end of file
++- 未来真实 LLM 的引入仍受 P2 已冻结约束（`project_audits.provider_name='fixture'`）限制，需另行 ADR 修订，不在本 ADR 中授权。
++
++## PO 正式接受登记（2026-12-18）
++
++- PO 决策：**ACCEPT**。
++- 证据：`docs/p3/governance_evidence/external_package_v1.14/extracted/docs/p3/P3_0_ADR_PO_DECISION_RECORD_v1.0.md`。
++- 接受范围：Provider 抽象、可替换/可关闭、确定性 Mock/Fixture 基线、密钥安全及确定性优先；不授权 P3.0 接入真实 LLM，不放宽 M2/M3 确定性约束，不解除 P2 `project_audits.provider_name='fixture'` 约束；无附加条件。
++- 决策语义未改变；本次仅更新治理状态与接受依据。
++- 本登记取代上方 R2.1 历史状态说明中待 PO 正式接受核验的临时状态；原 R2.1 说明保留为历史记录，原始决策正文未改。
+\ No newline at end of file

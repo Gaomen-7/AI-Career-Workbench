@@ -1,15 +1,20 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api, API_BASE, errorMessage, type Project } from "@/lib/api";
+import { api, API_BASE, type Project } from "@/lib/api";
 import { Badge, ErrorBanner } from "@/components/ui";
 import AuditsTab from "@/components/AuditsTab";
 import ContributionsTab from "@/components/ContributionsTab";
 import DossierTab from "@/components/DossierTab";
 import EvidenceTab from "@/components/EvidenceTab";
+import GapTab from "@/components/GapTab";
+import MappingTab from "@/components/MappingTab";
+import ProfileTab from "@/components/ProfileTab";
 import ProjectsTab from "@/components/ProjectsTab";
 import RepositoriesTab from "@/components/RepositoriesTab";
+import SkillsTab from "@/components/SkillsTab";
 import SnapshotsTab from "@/components/SnapshotsTab";
+import { formatApiError, t, type ApiErrorDisplay } from "@/i18n";
 
 type TabId =
   | "projects"
@@ -18,24 +23,52 @@ type TabId =
   | "evidence"
   | "audits"
   | "contributions"
-  | "dossier";
+  | "dossier"
+  | "profile"
+  | "skills"
+  | "mapping"
+  | "gap";
 
-const TABS: Array<{ id: TabId; label: string }> = [
-  { id: "projects", label: "项目" },
-  { id: "repositories", label: "仓库" },
-  { id: "snapshots", label: "快照" },
-  { id: "evidence", label: "证据" },
-  { id: "audits", label: "审计" },
-  { id: "contributions", label: "贡献声明" },
-  { id: "dossier", label: "Dossier" },
+const TABS: TabId[] = [
+  "projects",
+  "repositories",
+  "snapshots",
+  "evidence",
+  "audits",
+  "contributions",
+  "dossier",
+  "profile",
+  "skills",
+  "mapping",
+  "gap",
 ];
+
+const TAB_ITEMS: ReadonlyArray<{ id: TabId; label: string }> = [
+  { id: "projects", label: t("nav.projects") },
+  { id: "repositories", label: t("nav.repositories") },
+  { id: "snapshots", label: t("nav.snapshots") },
+  { id: "evidence", label: t("nav.evidence") },
+  { id: "audits", label: t("nav.audits") },
+  { id: "contributions", label: t("nav.contributions") },
+  { id: "dossier", label: t("nav.dossier") },
+  { id: "profile", label: t("nav.profile") },
+  { id: "skills", label: t("nav.skills") },
+  { id: "mapping", label: t("nav.mapping") },
+  { id: "gap", label: t("nav.gap") },
+];
+
+const P3_TABS: TabId[] = ["profile", "skills", "mapping", "gap"];
 
 type HealthState = "loading" | "ok" | "error";
 
 function HealthPill({ label, state }: { label: string; state: HealthState }) {
-  if (state === "loading") return <Badge tone="neutral">{label}：检查中…</Badge>;
-  if (state === "ok") return <Badge tone="ok">{label}：正常</Badge>;
-  return <Badge tone="danger">{label}：异常</Badge>;
+  if (state === "loading") {
+    return <Badge tone="neutral">{t("app.healthLine", { label, status: t("app.healthChecking") })}</Badge>;
+  }
+  if (state === "ok") {
+    return <Badge tone="ok">{t("app.healthLine", { label, status: t("app.healthOk") })}</Badge>;
+  }
+  return <Badge tone="danger">{t("app.healthLine", { label, status: t("app.healthError") })}</Badge>;
 }
 
 export default function Workspace() {
@@ -44,7 +77,7 @@ export default function Workspace() {
   const [activeTab, setActiveTab] = useState<TabId>("projects");
   const [apiHealth, setApiHealth] = useState<HealthState>("loading");
   const [dbHealth, setDbHealth] = useState<HealthState>("loading");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const loadProjects = useCallback(async () => {
@@ -58,7 +91,7 @@ export default function Workspace() {
       });
       return result.items;
     } catch (err) {
-      setError(errorMessage(err));
+      setError(formatApiError(err));
       return [] as Project[];
     } finally {
       setLoading(false);
@@ -77,7 +110,7 @@ export default function Workspace() {
         if (projectParam && items.some((item) => item.id === projectParam)) {
           setSelectedId(projectParam);
         }
-        if (tabParam && TABS.some((tab) => tab.id === tabParam)) {
+        if (tabParam && TABS.includes(tabParam as TabId)) {
           setActiveTab(tabParam as TabId);
         }
       }
@@ -137,31 +170,31 @@ export default function Workspace() {
     <main className="app-shell">
       <header className="app-header">
         <div>
-          <h1>AI Career Workbench</h1>
+          <h1>{t("app.title")}</h1>
           <p className="brand-sub">
-            P2 · Engineering Practice Dossier · Workspace UI
-            <span className="api-base">API：{API_BASE}</span>
+            {t("app.brandSub")}
+            <span className="api-base">{t("common.apiBase", { base: API_BASE })}</span>
           </p>
         </div>
         <div className="health-row">
-          <HealthPill label="API" state={apiHealth} />
-          <HealthPill label="数据库" state={dbHealth} />
+          <HealthPill label={t("app.apiLabel")} state={apiHealth} />
+          <HealthPill label={t("app.dbLabel")} state={dbHealth} />
         </div>
       </header>
 
       <div className="toolbar">
         <label className="project-select">
-          <span>当前项目</span>
+          <span>{t("app.chooseProject")}</span>
           <select
             value={selectedId}
             onChange={(event) => selectProject(event.target.value)}
             data-testid="project-select"
           >
-            <option value="">（未选择项目）</option>
+            <option value="">{t("app.chooseProjectPlaceholder")}</option>
             {projects.map((project) => (
               <option key={project.id} value={project.id}>
                 {project.name}
-                {project.status === "archived" ? "（已归档）" : ""}
+                {project.status === "archived" ? t("app.archivedSuffix") : ""}
               </option>
             ))}
           </select>
@@ -169,9 +202,9 @@ export default function Workspace() {
         {selectedProject ? (
           <div className="meta-row">
             <Badge tone={selectedProject.status === "active" ? "ok" : "neutral"}>
-              {selectedProject.status === "active" ? "进行中" : "已归档（只读）"}
+              {selectedProject.status === "active" ? t("app.active") : t("app.archivedReadonly")}
             </Badge>
-            <span className="mono">ID {selectedProject.id}</span>
+            <span className="mono">{t("common.idLabel", { id: selectedProject.id })}</span>
           </div>
         ) : null}
         <button
@@ -181,20 +214,20 @@ export default function Workspace() {
           disabled={loading}
           data-testid="refresh-projects-button"
         >
-          {loading ? "刷新中…" : "刷新项目"}
+          {loading ? t("app.refreshing") : t("app.refresh")}
         </button>
       </div>
 
-      <nav className="tab-nav" aria-label="P2 工作区导航">
-        {TABS.map((tab) => (
+      <nav className="tab-nav" aria-label={t("app.navAria")}>
+        {TAB_ITEMS.map((item) => (
           <button
-            key={tab.id}
+            key={item.id}
             type="button"
-            className={`tab-button${activeTab === tab.id ? " active" : ""}`}
-            onClick={() => selectTab(tab.id)}
-            data-testid={`tab-${tab.id}`}
+            className={`tab-button${activeTab === item.id ? " active" : ""}`}
+            onClick={() => selectTab(item.id)}
+            data-testid={`tab-${item.id}`}
           >
-            {tab.label}
+            {item.label}
           </button>
         ))}
       </nav>
@@ -211,9 +244,19 @@ export default function Workspace() {
               await loadProjects();
             }}
           />
+        ) : P3_TABS.includes(activeTab) ? (
+          activeTab === "profile" ? (
+            <ProfileTab />
+          ) : activeTab === "skills" ? (
+            <SkillsTab />
+          ) : activeTab === "mapping" ? (
+            <MappingTab />
+          ) : (
+            <GapTab />
+          )
         ) : !selectedId ? (
           <div className="banner banner-info">
-            请先在“项目”页创建或选择一个项目，再使用{tabLabel(activeTab)}功能。
+            {t("app.selectProjectFirst", { tab: tabLabel(activeTab) })}
           </div>
         ) : activeTab === "repositories" ? (
           <RepositoriesTab key={selectedId} projectId={selectedId} />
@@ -234,5 +277,28 @@ export default function Workspace() {
 }
 
 function tabLabel(tab: TabId): string {
-  return TABS.find((item) => item.id === tab)?.label ?? tab;
+  switch (tab) {
+    case "projects":
+      return t("nav.projects");
+    case "repositories":
+      return t("nav.repositories");
+    case "snapshots":
+      return t("nav.snapshots");
+    case "evidence":
+      return t("nav.evidence");
+    case "audits":
+      return t("nav.audits");
+    case "contributions":
+      return t("nav.contributions");
+    case "dossier":
+      return t("nav.dossier");
+    case "profile":
+      return t("nav.profile");
+    case "skills":
+      return t("nav.skills");
+    case "mapping":
+      return t("nav.mapping");
+    case "gap":
+      return t("nav.gap");
+  }
 }
