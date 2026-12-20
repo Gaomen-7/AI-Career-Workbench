@@ -1,10 +1,10 @@
 # P3.1 阶段四（G07-B03）执行报告
 
-- 执行时间：2026-12-21
+- 执行时间：2026-12-21（首次执行）；2026-12-20T22:39+08:00（本会话复测，同节点 PASS，id_logs/g07.jsonl 追加一条记录）
 - 环境：PostgreSQL 17.12，current_database()=workbench_test；Python 3.13.16；pytest 8.4.2
 - 节点：apps/api/tests/test_d05_g07_b03.py::test_d05_g07_b03_data_lifecycle_matrix（ID T-D05-G07-B03）
 - 命令：cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp="D:/Project/AI Career Workbench/.scratch/bt_d05" tests/test_d05_g07_b03.py
-- 结果：1 passed, 1 warning，退出码 0（phase4_pytest.txt；结构化日志 id_logs/g07.jsonl#T-D05-G07-B03）
+- 结果：1 passed, 1 warning，退出码 0（phase4_pytest.txt；结构化日志 id_logs/g07.jsonl#T-D05-G07-B03）；本会话复测：1 passed, 1 warning in 6.74s，exit 0，current_database=workbench_test
 - 约束：未改实现代码、前端、迁移或冻结文档；清除演练全部在单事务内执行并回滚；未新增公开端点/删除原语。
 
 ## 覆盖断言
@@ -17,5 +17,5 @@
 ## 说明
 
 - 运行期观察窗口为 3 秒合成观察（无后台调度/定时清理能力，代码静态扫描与启动对账前后指纹同时验证），不构成生产长时间观察。
-- 未执行阶段三（B01/B02 缺独立运维批准）与阶段五（I01 缺独立授权）；B01/B02 保持 BLOCKED，I01 保持 NOT RUN。
-- 阶段四变更尚未提交 Git（阶段一/二已提交 4227afd）。
+- 阶段三（2026-12-20 本会话）：用户批准明确排除 P3.1，B01/B02 保持 BLOCKED 并登记 phase3_approval.md；阶段五（I01 缺独立授权）保持 NOT RUN。
+- 阶段四变更已提交 Git 6e6b0b6（阶段一/二提交 4227afd）；阶段三批准记录与本轮复测文档更新待授权提交。
