@@ -15,7 +15,5 @@ def get_dossier(request: Request, project_id: UUID) -> Response:
     raw: bytes
     with Session(request.app.state.engine) as session:
         with session.begin():
-            raw = service.build_dossier(
-                session, request.app.state.settings, project_id
-            )
+            raw = service.build_dossier(session, request.app.state.settings, project_id)
     return Response(content=raw, media_type="application/json")

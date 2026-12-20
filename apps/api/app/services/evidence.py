@@ -195,9 +195,7 @@ def create_git_metadata_evidence(
     with an actual source-check record (Schema R2.2 §3.1)."""
     if evidence_type not in _EVIDENCE_TYPE_VALUES or not (1 <= len(title) <= 300):
         raise validation_error()
-    _require_record_fields(
-        verification_json, ("check_action", "checked_at", "tool", "result")
-    )
+    _require_record_fields(verification_json, ("check_action", "checked_at", "tool", "result"))
     if snapshot_id is None:
         raise validation_error()
     project = projects_repo.lock_project_for_update(session, project_id)

@@ -258,12 +258,16 @@ class TestT4Constraints:
             {
                 "source_type": "agent_reported",
                 "verification_status": "source_checked",
-                "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}',
+                "verification_json": (
+                    '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}'
+                ),
             },
             {
                 "source_type": "user_declared",
                 "verification_status": "source_checked",
-                "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}',
+                "verification_json": (
+                    '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}'
+                ),
             },
             {
                 "source_type": "git_metadata",
@@ -301,7 +305,9 @@ class TestT4Constraints:
             {
                 "source_type": "git_metadata",
                 "verification_status": "source_checked",
-                "verification_json": '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}',
+                "verification_json": (
+                    '{"check_action":"x","checked_at":"t","tool":"t","result":"r"}'
+                ),
             },
             {
                 "source_type": "system_verified",

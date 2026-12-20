@@ -103,9 +103,5 @@ def get_latest_revision(session: Session, job_id: UUID) -> JobRevision | None:
 
 
 def list_revisions(session: Session, job_id: UUID) -> list[JobRevision]:
-    stmt = (
-        select(JobRevision)
-        .where(JobRevision.job_id == job_id)
-        .order_by(JobRevision.version)
-    )
+    stmt = select(JobRevision).where(JobRevision.job_id == job_id).order_by(JobRevision.version)
     return list(session.scalars(stmt))

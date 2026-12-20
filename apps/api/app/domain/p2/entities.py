@@ -77,9 +77,7 @@ class GitSnapshot(Base):
         ),
         CheckConstraint("file_count >= 0", name="ck_git_snapshots_file_count"),
         CheckConstraint("metadata_bytes >= 0", name="ck_git_snapshots_metadata_bytes"),
-        UniqueConstraint(
-            "repository_id", "commit_sha", name="uq_git_snapshots_repository_commit"
-        ),
+        UniqueConstraint("repository_id", "commit_sha", name="uq_git_snapshots_repository_commit"),
         Index(
             "ix_git_snapshots_repository_created",
             "repository_id",
@@ -168,9 +166,7 @@ class GitSnapshotFile(Base):
             "is_symlink = (mode = '120000') AND is_submodule = (mode = '160000')",
             name="ck_git_snapshot_files_mode_flags",
         ),
-        UniqueConstraint(
-            "snapshot_id", "path_raw_b64", name="uq_git_snapshot_files_snapshot_path"
-        ),
+        UniqueConstraint("snapshot_id", "path_raw_b64", name="uq_git_snapshot_files_snapshot_path"),
     )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -209,9 +205,7 @@ class EngineeringEvidence(Base):
 
     __tablename__ = "engineering_evidence"
     __table_args__ = (
-        _enum_check(
-            "source_type", EvidenceSourceType, "ck_engineering_evidence_source_type"
-        ),
+        _enum_check("source_type", EvidenceSourceType, "ck_engineering_evidence_source_type"),
         _enum_check("evidence_type", EvidenceType, "ck_engineering_evidence_evidence_type"),
         CheckConstraint(
             "commit_sha IS NULL OR commit_sha ~ '^[0-9a-f]{40}$|^[0-9a-f]{64}$'",
@@ -314,17 +308,14 @@ class ProjectAudit(Base):
             name="ck_project_audits_output_object",
         ),
         CheckConstraint(
-            "status NOT IN ('review_required','confirmed','superseded') "
-            "OR output_json IS NOT NULL",
+            "status NOT IN ('review_required','confirmed','superseded') OR output_json IS NOT NULL",
             name="ck_project_audits_status_output_required",
         ),
         CheckConstraint(
             "status <> 'confirmed' OR confirmed_at IS NOT NULL",
             name="ck_project_audits_confirmed_at_required",
         ),
-        UniqueConstraint(
-            "project_id", "version_number", name="uq_project_audits_project_version"
-        ),
+        UniqueConstraint("project_id", "version_number", name="uq_project_audits_project_version"),
         Index(
             "ix_project_audits_project_created",
             "project_id",
@@ -344,9 +335,7 @@ class ProjectAudit(Base):
         ForeignKey("project_audits.id", ondelete="RESTRICT"),
         nullable=True,
     )
-    status: Mapped[str] = mapped_column(
-        String(20), nullable=False, default=AuditStatus.DRAFT.value
-    )
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default=AuditStatus.DRAFT.value)
     provider_name: Mapped[str] = mapped_column(String(50), nullable=False)
     provider_version: Mapped[str] = mapped_column(String(50), nullable=False)
     template_version: Mapped[str] = mapped_column(String(50), nullable=False)
@@ -355,12 +344,8 @@ class ProjectAudit(Base):
     output_json: Mapped[dict[str, object] | None] = mapped_column(
         JSONB(none_as_null=True), nullable=True
     )
-    generated_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
-    confirmed_at: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    generated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow
     )
@@ -376,8 +361,7 @@ class AuditEvidenceLink(Base):
     __table_args__ = (
         _enum_check("link_role", AuditLinkRole, "ck_audit_evidence_links_link_role"),
         CheckConstraint(
-            "claim_key ~ '^[A-Za-z_][A-Za-z0-9_]*\\[[0-9]+\\]$' "
-            "AND length(claim_key) <= 200",
+            "claim_key ~ '^[A-Za-z_][A-Za-z0-9_]*\\[[0-9]+\\]$' AND length(claim_key) <= 200",
             name="ck_audit_evidence_links_claim_key_format",
         ),
         UniqueConstraint(
@@ -412,9 +396,7 @@ class ProjectContribution(Base):
 
     __tablename__ = "project_contributions"
     __table_args__ = (
-        CheckConstraint(
-            "version_number > 0", name="ck_project_contributions_version_number"
-        ),
+        CheckConstraint("version_number > 0", name="ck_project_contributions_version_number"),
         _enum_check(
             "ai_assistance_level",
             AIAssistanceLevel,
@@ -475,20 +457,14 @@ class ProjectContribution(Base):
     )
     responsibility_area: Mapped[str] = mapped_column(String(200), nullable=False)
     claimed_tasks: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
-    claimed_design_decisions: Mapped[list[str]] = mapped_column(
-        JSONB, nullable=False, default=list
-    )
-    claimed_implementation: Mapped[list[str]] = mapped_column(
-        JSONB, nullable=False, default=list
-    )
+    claimed_design_decisions: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    claimed_implementation: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     claimed_testing: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     claimed_reviews: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     ai_assistance_level: Mapped[str] = mapped_column(String(20), nullable=False)
     self_assessed_proficiency: Mapped[str | None] = mapped_column(String(20), nullable=True)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    related_evidence_ids: Mapped[list[str]] = mapped_column(
-        JSONB, nullable=False, default=list
-    )
+    related_evidence_ids: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow
     )

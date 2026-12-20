@@ -111,9 +111,7 @@ def generate_fixture_output(evidences: list[EngineeringEvidence]) -> dict[str, A
                     "link_role": "supports",
                 }
             )
-    rejected_ids = sorted(
-        {str(ev.id) for ev in ordered if ev.verification_status == "rejected"}
-    )
+    rejected_ids = sorted({str(ev.id) for ev in ordered if ev.verification_status == "rejected"})
     for evidence_id in rejected_ids:
         links.append(
             {
@@ -196,10 +194,7 @@ def validate_audit_links(output_json: dict[str, Any], input_evidence_ids: set[st
             referenced.add(evidence_id)
             if (claim_key, evidence_id) not in supports:
                 raise ValueError(f"missing supports link for {claim_key}/{evidence_id}")
-            if any(
-                (claim_key, evidence_id) in collection
-                for collection in (contradicts, context)
-            ):
+            if any((claim_key, evidence_id) in collection for collection in (contradicts, context)):
                 raise ValueError(
                     f"contradicts/context must not enter evidence_ids: {claim_key}/{evidence_id}"
                 )

@@ -11,16 +11,16 @@ import threading
 import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
-from app.domain.profile.entities import CareerProfileRevision, SkillCatalog
+from app.domain.profile.entities import SkillCatalog
 from app.main import create_app
 from tests.test_migration_0002 import ensure_test_database, upgrade_head_guarded
 
@@ -131,7 +131,11 @@ def _revision_body(*, skill_ids: list[str] | None = None, **overrides: Any) -> d
                     "summary": "reviewed",
                 },
                 "evidence": [
-                    {"evidence_kind": "self_declaration", "support_role": "primary", "note": "I use it"},
+                    {
+                        "evidence_kind": "self_declaration",
+                        "support_role": "primary",
+                        "note": "I use it",
+                    },
                     {
                         "evidence_kind": "education_record",
                         "support_role": "supporting",
@@ -254,7 +258,11 @@ def test_m1_02_list_owner_scope_and_pagination(engine: Engine) -> None:
         assert listing["limit"] == 50 and listing["offset"] == 0
         ids = [item["id"] for item in listing["items"]]
         assert set(ids) == {p1["id"], p2["id"]}
-        assert ids == sorted(ids, key=lambda i: next(x["created_at"] for x in listing["items"] if x["id"] == i), reverse=True)
+        assert ids == sorted(
+            ids,
+            key=lambda i: next(x["created_at"] for x in listing["items"] if x["id"] == i),
+            reverse=True,
+        )
         active = a.get("/api/v1/career-profiles?status=active").json()
         assert [i["id"] for i in active["items"]] == [p1["id"]]
         archived = a.get("/api/v1/career-profiles?status=archived").json()
@@ -271,7 +279,10 @@ def test_m1_02_list_owner_scope_and_pagination(engine: Engine) -> None:
     with _client(engine, owner_b) as b:
         assert b.get("/api/v1/career-profiles").json()["items"] == []
         assert b.get(f"/api/v1/career-profiles/{p1['id']}").status_code == 404
-        assert b.get(f"/api/v1/career-profiles/{p1['id']}").json()["code"] == "career_profile_not_found"
+        assert (
+            b.get(f"/api/v1/career-profiles/{p1['id']}").json()["code"]
+            == "career_profile_not_found"
+        )
         assert b.get(f"/api/v1/career-profiles/{p1['id']}/revisions").status_code == 404
     # switching back to owner A makes data visible again
     with _client(engine, owner_a) as a2:
@@ -285,8 +296,13 @@ def test_m1_03_detail_and_invalid_uuid(engine: Engine) -> None:
         assert detail.status_code == 200
         data = detail.json()
         assert set(data) == {
-            "id", "title", "status", "created_at", "updated_at",
-            "current_confirmed_revision_id", "draft_revision_id",
+            "id",
+            "title",
+            "status",
+            "created_at",
+            "updated_at",
+            "current_confirmed_revision_id",
+            "draft_revision_id",
         }
         assert data["current_confirmed_revision_id"] is None
         assert data["draft_revision_id"] is None
@@ -309,7 +325,9 @@ def test_m1_04_patch_title_archive_reactivate_and_versioning(engine: Engine) -> 
         assert r1.status_code == 200, r1.text
         p1 = r1.json()
         assert p1["title"] == profile["title"]
-        assert datetime.fromisoformat(p1["updated_at"]) > datetime.fromisoformat(profile["updated_at"])
+        assert datetime.fromisoformat(p1["updated_at"]) > datetime.fromisoformat(
+            profile["updated_at"]
+        )
         replay = client.patch(
             f"/api/v1/career-profiles/{pid}",
             json={"expected_updated_at": profile["updated_at"]},
@@ -342,7 +360,14 @@ def test_m1_04_patch_title_archive_reactivate_and_versioning(engine: Engine) -> 
             )
             assert resp.status_code == 422, (body, resp.text)
             assert resp.json()["code"] == "validation_error"
-        assert client.patch(f"/api/v1/career-profiles/{uuid.uuid4()}", json={"expected_updated_at": p1["updated_at"]}, headers={"Idempotency-Key": _key()}).status_code == 404
+        assert (
+            client.patch(
+                f"/api/v1/career-profiles/{uuid.uuid4()}",
+                json={"expected_updated_at": p1["updated_at"]},
+                headers={"Idempotency-Key": _key()},
+            ).status_code
+            == 404
+        )
         # archive
         r2 = client.patch(
             f"/api/v1/career-profiles/{pid}",
@@ -455,12 +480,21 @@ def test_m1_05_create_revision_full_detail_assessments_and_evidence(engine: Engi
         listing = client.get(f"/api/v1/career-profiles/{pid}/revisions").json()
         assert [r["id"] for r in listing["items"]] == [summary["id"]]
         assert client.get(f"/api/v1/career-profiles/{pid}/revisions?status=draft").json()["items"]
-        assert client.get(f"/api/v1/career-profiles/{pid}/revisions?status=confirmed").json()["items"] == []
+        assert (
+            client.get(f"/api/v1/career-profiles/{pid}/revisions?status=confirmed").json()["items"]
+            == []
+        )
         # other owner cannot see profile/revision
         with _client(engine) as other:
             assert other.get(f"/api/v1/career-profile-revisions/{summary['id']}").status_code == 404
-            assert other.get(f"/api/v1/career-profile-revisions/{summary['id']}").json()["code"] == "profile_revision_not_found"
-            assert _create_revision(other, pid, _revision_body(skill_ids=[skill_id])).status_code == 404
+            assert (
+                other.get(f"/api/v1/career-profile-revisions/{summary['id']}").json()["code"]
+                == "profile_revision_not_found"
+            )
+            assert (
+                _create_revision(other, pid, _revision_body(skill_ids=[skill_id])).status_code
+                == 404
+            )
 
 
 def test_m1_05_revision_validation_matrix(engine: Engine) -> None:
@@ -471,9 +505,7 @@ def test_m1_05_revision_validation_matrix(engine: Engine) -> None:
         pid = profile["id"]
         unknown_skill = str(uuid.uuid4())
         dup_body = _revision_body(skill_ids=[active_skill])
-        dup_body["profile_skills"].append(
-            {"skill_id": active_skill, "evidence": []}
-        )
+        dup_body["profile_skills"].append({"skill_id": active_skill, "evidence": []})
         for body, code in (
             # duplicate skill declaration
             (dup_body, "duplicate_skill_declaration"),
@@ -507,7 +539,11 @@ def test_m1_05_revision_validation_matrix(engine: Engine) -> None:
                         {
                             "skill_id": active_skill,
                             "evidence": [
-                                {"evidence_kind": "self_declaration", "support_role": "primary", "note": "   "}
+                                {
+                                    "evidence_kind": "self_declaration",
+                                    "support_role": "primary",
+                                    "note": "   ",
+                                }
                             ],
                         }
                     ],
@@ -540,7 +576,11 @@ def test_m1_05_revision_validation_matrix(engine: Engine) -> None:
                         {
                             "skill_id": active_skill,
                             "evidence": [
-                                {"evidence_kind": "external_material", "support_role": "primary", "source_reference": "  "}
+                                {
+                                    "evidence_kind": "external_material",
+                                    "support_role": "primary",
+                                    "source_reference": "  ",
+                                }
                             ],
                         }
                     ],
@@ -633,16 +673,28 @@ def test_m1_05_revision_validation_matrix(engine: Engine) -> None:
             {"change_summary": 5},
             {"education_records": [{"client_ref": "a", "institution": "U", "start_date": True}]},
             {"profile_skills": [{"skill_id": active_skill, "assessment_origin": "rule_based"}]},
-            {"profile_skills": [{"skill_id": active_skill, "manual_review": {"summary": "x", "rule_version": "m1-assessments-1.0"}}]},
+            {
+                "profile_skills": [
+                    {
+                        "skill_id": active_skill,
+                        "manual_review": {"summary": "x", "rule_version": "m1-assessments-1.0"},
+                    }
+                ]
+            },
             {"profile_skills": [{"skill_id": active_skill, "self_assessed_theory_level": True}]},
             {"profile_skills": [{"skill_id": "not-uuid"}]},
             {"profile_skills": [{"skill_id": active_skill, "self_assessed_theory_level": 5}]},
         ):
-            resp = _create_revision(client, pid, {**_revision_body(skill_ids=[active_skill]), **extra})
+            resp = _create_revision(
+                client, pid, {**_revision_body(skill_ids=[active_skill]), **extra}
+            )
             assert resp.status_code == 422, (extra, resp.text)
             assert resp.json()["code"] == "validation_error"
         # missing key
-        resp = client.post(f"/api/v1/career-profiles/{pid}/revisions", json=_revision_body(skill_ids=[active_skill]))
+        resp = client.post(
+            f"/api/v1/career-profiles/{pid}/revisions",
+            json=_revision_body(skill_ids=[active_skill]),
+        )
         assert resp.status_code == 422 and resp.json()["code"] == "validation_error"
         # nothing was persisted
         assert client.get(f"/api/v1/career-profiles/{pid}").json()["draft_revision_id"] is None
@@ -704,7 +756,10 @@ def test_m1_05_parent_selection_and_supersede(engine: Engine) -> None:
             headers={"Idempotency-Key": _key()},
         )
         assert confirm4.status_code == 200
-        assert client.get(f"/api/v1/career-profile-revisions/{second['id']}").json()["status"] == "superseded"
+        assert (
+            client.get(f"/api/v1/career-profile-revisions/{second['id']}").json()["status"]
+            == "superseded"
+        )
         detail = client.get(f"/api/v1/career-profiles/{pid}").json()
         assert detail["current_confirmed_revision_id"] == fourth["id"]
         assert detail["draft_revision_id"] is None
@@ -718,11 +773,17 @@ def test_m1_05_parent_selection_and_supersede(engine: Engine) -> None:
             )
             assert resp.status_code == 422 and resp.json()["code"] == "validation_error"
         # confirm other owner / unknown -> 404; missing key -> 422
-        assert client.post(
-            f"/api/v1/career-profile-revisions/{uuid.uuid4()}/confirm",
-            headers={"Idempotency-Key": _key()},
-        ).status_code == 404
-        assert client.post(f"/api/v1/career-profile-revisions/{draft['id']}/confirm").status_code == 422
+        assert (
+            client.post(
+                f"/api/v1/career-profile-revisions/{uuid.uuid4()}/confirm",
+                headers={"Idempotency-Key": _key()},
+            ).status_code
+            == 404
+        )
+        assert (
+            client.post(f"/api/v1/career-profile-revisions/{draft['id']}/confirm").status_code
+            == 422
+        )
         with _client(engine) as other:
             resp = other.post(
                 f"/api/v1/career-profile-revisions/{draft['id']}/confirm",
@@ -752,7 +813,12 @@ def test_m1_05_archive_gate_priority_and_confirm_archived(engine: Engine) -> Non
         bad = _revision_body(
             skill_ids=[skill_id],
             education_records=[
-                {"client_ref": "e", "institution": "U", "start_date": "0999-01-01", "start_date_precision": "day"}
+                {
+                    "client_ref": "e",
+                    "institution": "U",
+                    "start_date": "0999-01-01",
+                    "start_date_precision": "day",
+                }
             ],
         )
         resp = _create_revision(client, pid, bad)
@@ -792,7 +858,8 @@ def test_m1_fingerprint_deterministic_across_revisions_and_input_order(engine: E
         )
         first = _create_revision(client, pid, body).json()
         # after confirm create another with reversed skill order + same content -> same fingerprint?
-        # fingerprint includes profile_id/version, so same version under different profile only equal if version same.
+        # fingerprint includes profile_id/version, so same version under a
+        # different profile is only equal if the version is the same.
         with _client(engine) as c2:
             p2 = _create_profile(c2)
             body2 = _revision_body(skill_ids=[skill_a])
@@ -811,10 +878,15 @@ def test_m1_fingerprint_deterministic_across_revisions_and_input_order(engine: E
         d1 = _create_revision(client, pid, draft_body).json()
         d2 = _create_revision(client, pid, {**draft_body, "change_summary": "different"}).json()
         # versions differ (3 vs 4) so fingerprints differ; verify projection ignores change_summary
-        # by comparing at identical inputs: recompute from revision details via service is not exposed;
+        # by comparing at identical inputs: recompute from revision details via
+        # service is not exposed;
         # assert stored fingerprint is stable across GET reads.
-        got1 = client.get(f"/api/v1/career-profile-revisions/{d1['id']}").json()["content_fingerprint"]
-        got2 = client.get(f"/api/v1/career-profile-revisions/{d1['id']}").json()["content_fingerprint"]
+        got1 = client.get(f"/api/v1/career-profile-revisions/{d1['id']}").json()[
+            "content_fingerprint"
+        ]
+        got2 = client.get(f"/api/v1/career-profile-revisions/{d1['id']}").json()[
+            "content_fingerprint"
+        ]
         assert got1 == got2 == d1["content_fingerprint"]
         assert d1["content_fingerprint"] != d2["content_fingerprint"]
 

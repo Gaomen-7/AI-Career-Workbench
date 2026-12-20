@@ -119,18 +119,26 @@ def latest_version(session: Session, profile_id: uuid.UUID) -> int:
 
 
 def draft_revision(session: Session, profile_id: uuid.UUID) -> CareerProfileRevision | None:
-    stmt = select(CareerProfileRevision).where(
-        CareerProfileRevision.profile_id == profile_id,
-        CareerProfileRevision.status == "draft",
-    ).execution_options(populate_existing=True)
+    stmt = (
+        select(CareerProfileRevision)
+        .where(
+            CareerProfileRevision.profile_id == profile_id,
+            CareerProfileRevision.status == "draft",
+        )
+        .execution_options(populate_existing=True)
+    )
     return session.scalars(stmt).one_or_none()
 
 
 def confirmed_revision(session: Session, profile_id: uuid.UUID) -> CareerProfileRevision | None:
-    stmt = select(CareerProfileRevision).where(
-        CareerProfileRevision.profile_id == profile_id,
-        CareerProfileRevision.status == "confirmed",
-    ).execution_options(populate_existing=True)
+    stmt = (
+        select(CareerProfileRevision)
+        .where(
+            CareerProfileRevision.profile_id == profile_id,
+            CareerProfileRevision.status == "confirmed",
+        )
+        .execution_options(populate_existing=True)
+    )
     return session.scalars(stmt).one_or_none()
 
 

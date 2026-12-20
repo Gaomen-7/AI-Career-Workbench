@@ -13,14 +13,13 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, delete, select, text
+from sqlalchemy import Engine, create_engine, select, text
 from sqlalchemy.orm import Session
 
 from app.domain.jd.entities import JdAnalysis, Job, JobRevision, Requirement
 from app.domain.p2.entities import EngineeringEvidence, ProjectContribution
-from app.domain.project.entities import Project
 from app.domain.profile.entities import SkillCatalog
-from app.domain.skills.entities import JdRequirementSkillMapping
+from app.domain.project.entities import Project
 from app.services.skill_catalog import SeedCatalogService
 from tests.test_migration_0002 import ensure_test_database, upgrade_head_guarded
 from tests.test_p3_profiles_api import _client, _key
@@ -49,9 +48,7 @@ def _skill_ids(engine: Engine) -> dict[str, str]:
         "infrastructure.docker",
     ]
     with Session(engine) as session:
-        rows = session.scalars(
-            select(SkillCatalog).where(SkillCatalog.skill_key.in_(keys))
-        ).all()
+        rows = session.scalars(select(SkillCatalog).where(SkillCatalog.skill_key.in_(keys))).all()
         return {row.skill_key: str(row.id) for row in rows}
 
 
@@ -249,9 +246,7 @@ def _create_confirmed_profile(
     return profile["id"], revision_id
 
 
-def _create_active_mapping(
-    client: TestClient, engine: Engine
-) -> tuple[str, str]:
+def _create_active_mapping(client: TestClient, engine: Engine) -> tuple[str, str]:
     analysis_id = _create_analysis(engine, _mapping_specs())
     generated = client.post(
         f"/api/v1/jd-analyses/{analysis_id}/skill-mappings",
@@ -269,9 +264,7 @@ def _create_active_mapping(
     return analysis_id, set_id
 
 
-def _generate_gap(
-    client: TestClient, revision_id: str, analysis_id: str, key: str | None = None
-):
+def _generate_gap(client: TestClient, revision_id: str, analysis_id: str, key: str | None = None):
     return client.post(
         "/api/v1/gap-analyses",
         json={
@@ -282,9 +275,7 @@ def _generate_gap(
     )
 
 
-def _confirm_gap(
-    client: TestClient, gap_id: str, key: str | None = None, body: Any | None = None
-):
+def _confirm_gap(client: TestClient, gap_id: str, key: str | None = None, body: Any | None = None):
     return client.post(
         f"/api/v1/gap-analyses/{gap_id}/confirm",
         json=body if body is not None else {},
@@ -392,9 +383,7 @@ def test_m3_generate_items_summary_snapshot_and_reads(engine: Engine) -> None:
         assert replay.status_code == 201 and replay.json() == created
 
         gap_id = created["id"]
-        detail = client.get(
-            f"/api/v1/gap-analyses/{gap_id}?include_freshness=true"
-        )
+        detail = client.get(f"/api/v1/gap-analyses/{gap_id}?include_freshness=true")
         assert detail.status_code == 200, detail.text
         payload = detail.json()
         assert set(payload) == {
@@ -475,9 +464,10 @@ def test_m3_generate_items_summary_snapshot_and_reads(engine: Engine) -> None:
             "start_offset",
             "end_offset",
         ]
-        assert snapshot["mapping"]["catalog_snapshot_ref"]["mapping_set_id"] == created[
-            "mapping_set_id"
-        ]
+        assert (
+            snapshot["mapping"]["catalog_snapshot_ref"]["mapping_set_id"]
+            == created["mapping_set_id"]
+        )
         # date context four states
         statuses = {
             (entry["record_type"], entry["date_order_status"], entry["date_order_reason"])
@@ -510,7 +500,6 @@ def test_m3_generate_items_summary_snapshot_and_reads(engine: Engine) -> None:
             for s in snapshot["p2_reference_states"]
         )
         # requirement mapping via snapshot
-        req_by_cap = {r["capability_key"]: r for r in snapshot["jd"]["requirements"]}
         reqs = snapshot["jd"]["requirements"]
         req_python1 = next(r for r in reqs if r["capability_key"] == "programming.python")
         req_python2 = next(r for r in reqs if r["name"] == "Python 编程")
@@ -581,7 +570,10 @@ def test_m3_generate_items_summary_snapshot_and_reads(engine: Engine) -> None:
         assert unmapped["detail"]["rule_trace"] == ["m3-rules-1.0/ITEM-CLASS/UNRESOLVED"]
         # recommendations mapping and filters
         rec_by_item = {r["item_id"]: r for r in payload["recommendations"]}
-        assert pg["id"] in rec_by_item and rec_by_item[pg["id"]]["recommendation_kind"] == "develop_skill_and_evidence"
+        assert (
+            pg["id"] in rec_by_item
+            and rec_by_item[pg["id"]]["recommendation_kind"] == "develop_skill_and_evidence"
+        )
         assert rec_by_item[fastapi["id"]]["recommendation_kind"] == "provide_supporting_evidence"
         assert rec_by_item[redis["id"]]["recommendation_kind"] == "declare_or_assess_skill"
         assert rec_by_item[unmapped["id"]]["recommendation_kind"] == "complete_skill_mapping"
@@ -593,9 +585,7 @@ def test_m3_generate_items_summary_snapshot_and_reads(engine: Engine) -> None:
         )
         assert recs_resp.status_code == 200
         assert [r["item_id"] for r in recs_resp.json()["items"]] == [fastapi["id"]]
-        recs_resp = client.get(
-            f"/api/v1/gap-analyses/{gap_id}/recommendations?priority=high"
-        )
+        recs_resp = client.get(f"/api/v1/gap-analyses/{gap_id}/recommendations?priority=high")
         assert len(recs_resp.json()["items"]) == 3
         items_resp = client.get(f"/api/v1/gap-analyses/{gap_id}/items?item_kind=skill_gap")
         assert items_resp.status_code == 200
@@ -614,9 +604,7 @@ def test_m3_generate_items_summary_snapshot_and_reads(engine: Engine) -> None:
         ).json()["items"]
         assert [i["id"] for i in req_items] == [pg["id"]]
         # pagination on detail
-        page = client.get(
-            f"/api/v1/gap-analyses/{gap_id}?limit=2&offset=2"
-        ).json()
+        page = client.get(f"/api/v1/gap-analyses/{gap_id}?limit=2&offset=2").json()
         assert len(page["items"]) == 2
         page_ids = {i["id"] for i in page["items"]}
         assert [r["item_id"] for r in page["recommendations"]] == [
@@ -637,12 +625,18 @@ def test_m3_generate_items_summary_snapshot_and_reads(engine: Engine) -> None:
         assert client.get("/api/v1/gap-analyses?offset=-1").status_code == 422
         assert client.get("/api/v1/gap-analyses?status=bad").status_code == 422
         assert client.get(f"/api/v1/gap-analyses/{gap_id}/items?item_kind=bad").status_code == 422
-        assert client.get(f"/api/v1/gap-analyses/{gap_id}/recommendations?priority=bad").status_code == 422
+        assert (
+            client.get(f"/api/v1/gap-analyses/{gap_id}/recommendations?priority=bad").status_code
+            == 422
+        )
         assert client.get("/api/v1/gap-analyses/not-a-uuid").status_code == 422
         # wrong owner
         with _client(engine) as other:
             assert other.get(f"/api/v1/gap-analyses/{gap_id}").status_code == 404
-            assert other.get(f"/api/v1/gap-analyses/{gap_id}/snapshot").json()["code"] == "gap_analysis_not_found"
+            assert (
+                other.get(f"/api/v1/gap-analyses/{gap_id}/snapshot").json()["code"]
+                == "gap_analysis_not_found"
+            )
             assert other.get(f"/api/v1/gap-analyses/{gap_id}/items").status_code == 404
             assert other.get(f"/api/v1/gap-analyses/{gap_id}/recommendations").status_code == 404
             assert _confirm_gap(other, gap_id).status_code == 404
@@ -737,9 +731,7 @@ def test_m3_confirm_state_machine_versioning_and_owner_scope(engine: Engine) -> 
         assert extra_field.status_code == 422 and extra_field.json()["code"] == "validation_error"
         bad_confirm_body = _confirm_gap(client, v2["id"], body={"extra": 1})
         assert bad_confirm_body.status_code == 422
-        bad_confirm_missing = client.post(
-            f"/api/v1/gap-analyses/{v2['id']}/confirm", json={}
-        )
+        bad_confirm_missing = client.post(f"/api/v1/gap-analyses/{v2['id']}/confirm", json={})
         assert bad_confirm_missing.status_code == 422
         # idempotency conflict on generate same key different body
         gkey = _key()
@@ -757,7 +749,10 @@ def test_m3_confirm_state_machine_versioning_and_owner_scope(engine: Engine) -> 
         # unknown refs
         unknown = str(uuid.uuid4())
         unknown_rev = _generate_gap(client, unknown, analysis_id)
-        assert unknown_rev.status_code == 404 and unknown_rev.json()["code"] == "profile_revision_not_found"
+        assert (
+            unknown_rev.status_code == 404
+            and unknown_rev.json()["code"] == "profile_revision_not_found"
+        )
         unknown_an = _generate_gap(client, revision_id, unknown)
         assert unknown_an.status_code == 404 and unknown_an.json()["code"] == "analysis_not_found"
         # cross owner generate 404
@@ -773,7 +768,12 @@ def test_m3_generate_gates_and_confirm_staleness(engine: Engine) -> None:
         analysis_id, _ = _create_active_mapping(client, engine)
         archived = client.patch(
             f"/api/v1/career-profiles/{profile_id}",
-            json={"status": "archived", "expected_updated_at": client.get(f"/api/v1/career-profiles/{profile_id}").json()["updated_at"]},
+            json={
+                "status": "archived",
+                "expected_updated_at": client.get(f"/api/v1/career-profiles/{profile_id}").json()[
+                    "updated_at"
+                ],
+            },
             headers={"Idempotency-Key": _key()},
         )
         assert archived.status_code == 200, archived.text
@@ -782,19 +782,26 @@ def test_m3_generate_gates_and_confirm_staleness(engine: Engine) -> None:
 
         # superseded revision
         _, rev2 = _create_confirmed_profile(client, engine)
-        profile3 = client.get(f"/api/v1/career-profiles/{client.get(f'/api/v1/career-profile-revisions/{rev2}').json()['profile_id']}").json()
+        profile3 = client.get(
+            f"/api/v1/career-profiles/{client.get(f'/api/v1/career-profile-revisions/{rev2}').json()['profile_id']}"
+        ).json()
         rev3 = client.post(
             f"/api/v1/career-profiles/{profile3['id']}/revisions",
             json=_revision_body(engine),
             headers={"Idempotency-Key": _key()},
         ).json()
-        assert client.post(
-            f"/api/v1/career-profile-revisions/{rev3['id']}/confirm",
-            json={},
-            headers={"Idempotency-Key": _key()},
-        ).status_code == 200
+        assert (
+            client.post(
+                f"/api/v1/career-profile-revisions/{rev3['id']}/confirm",
+                json={},
+                headers={"Idempotency-Key": _key()},
+            ).status_code
+            == 200
+        )
         old_rev = _generate_gap(client, rev2, analysis_id)
-        assert old_rev.status_code == 409 and old_rev.json()["code"] == "profile_revision_superseded"
+        assert (
+            old_rev.status_code == 409 and old_rev.json()["code"] == "profile_revision_superseded"
+        )
 
         # jd analysis superseded / draft without active mapping
         superseded_an = _create_analysis(engine, _mapping_specs(), status="superseded")
@@ -823,11 +830,16 @@ def test_m3_generate_gates_and_confirm_staleness(engine: Engine) -> None:
                 "expected_catalog_snapshot_hash",
                 "current_catalog_snapshot_hash",
             }
-            assert stale.json()["details"]["expected_catalog_snapshot_hash"] != stale.json()["details"]["current_catalog_snapshot_hash"]
+            assert (
+                stale.json()["details"]["expected_catalog_snapshot_hash"]
+                != stale.json()["details"]["current_catalog_snapshot_hash"]
+            )
             fresh = client.get(f"/api/v1/gap-analyses/{gap_id}?include_freshness=true").json()
             assert fresh["freshness"]["changed_inputs"] == ["catalog_snapshot"]
             gen_stale = _generate_gap(client, scope["revision_id"], scope["analysis_id"])
-            assert gen_stale.status_code == 409 and gen_stale.json()["code"] == "mapping_catalog_stale"
+            assert (
+                gen_stale.status_code == 409 and gen_stale.json()["code"] == "mapping_catalog_stale"
+            )
             dep = client.post(
                 f"/api/v1/skills/{extra['id']}/deprecate",
                 json={},
@@ -909,7 +921,9 @@ def test_m3_confirm_integrity_tampering(engine: Engine) -> None:
             _update_gap(engine, gap_id, input_fingerprint="0" * 64)
             resp = _confirm_gap(client, gap_id)
             assert resp.status_code == 422 and resp.json()["code"] == "analysis_integrity_error"
-            assert "details" not in resp.json() or "snapshot" not in str(resp.json().get("details", {}))
+            assert "details" not in resp.json() or "snapshot" not in str(
+                resp.json().get("details", {})
+            )
         # summary tamper
         with _draft_scope(client, engine) as scope:
             gap_id = scope["gap"]["id"]
@@ -927,7 +941,9 @@ def test_m3_confirm_integrity_tampering(engine: Engine) -> None:
             with Session(engine) as session:
                 with session.begin():
                     session.execute(
-                        text("UPDATE gap_analysis_items SET item_kind = 'skill_gap' WHERE id = :id"),
+                        text(
+                            "UPDATE gap_analysis_items SET item_kind = 'skill_gap' WHERE id = :id"
+                        ),
                         {"id": uuid.UUID(item_id)},
                     )
             resp = _confirm_gap(client, gap_id)
@@ -948,15 +964,20 @@ def test_m3_confirm_integrity_tampering(engine: Engine) -> None:
         # snapshot extra key -> integrity error
         with _draft_scope(client, engine) as scope:
             gap_id = scope["gap"]["id"]
-            snapshot = client.get(f"/api/v1/gap-analyses/{gap_id}/snapshot").json()["input_snapshot_json"]
+            snapshot = client.get(f"/api/v1/gap-analyses/{gap_id}/snapshot").json()[
+                "input_snapshot_json"
+            ]
             snapshot["extra"] = True
             _update_gap(engine, gap_id, input_snapshot_json=snapshot)
             resp = _confirm_gap(client, gap_id)
             assert resp.status_code == 422 and resp.json()["code"] == "analysis_integrity_error"
-        # snapshot rule_version / gap_consumer_version changes -> stale (checked before schema integrity)
+        # snapshot rule_version / gap_consumer_version changes -> stale
+        # (checked before schema integrity)
         with _draft_scope(client, engine) as scope:
             gap_id = scope["gap"]["id"]
-            snapshot = client.get(f"/api/v1/gap-analyses/{gap_id}/snapshot").json()["input_snapshot_json"]
+            snapshot = client.get(f"/api/v1/gap-analyses/{gap_id}/snapshot").json()[
+                "input_snapshot_json"
+            ]
             snapshot["rule_version"] = "m3-rules-0.9"
             _update_gap(engine, gap_id, input_snapshot_json=snapshot)
             resp = _confirm_gap(client, gap_id)
@@ -964,7 +985,9 @@ def test_m3_confirm_integrity_tampering(engine: Engine) -> None:
             assert resp.json()["details"]["changed_inputs"] == ["rule_version"]
         with _draft_scope(client, engine) as scope:
             gap_id = scope["gap"]["id"]
-            snapshot = client.get(f"/api/v1/gap-analyses/{gap_id}/snapshot").json()["input_snapshot_json"]
+            snapshot = client.get(f"/api/v1/gap-analyses/{gap_id}/snapshot").json()[
+                "input_snapshot_json"
+            ]
             snapshot["gap_consumer_version"] = "m3-input.v0"
             _update_gap(engine, gap_id, input_snapshot_json=snapshot)
             resp = _confirm_gap(client, gap_id)
@@ -1061,9 +1084,9 @@ def test_m3_p2_two_axes_unknown_and_staleness(engine: Engine) -> None:
         analysis_id, _ = _create_active_mapping(client, engine)
         first = _generate_gap(client, revision_id, analysis_id)
         assert first.status_code == 201, first.text
-        snapshot = client.get(
-            f"/api/v1/gap-analyses/{first.json()['id']}/snapshot"
-        ).json()["input_snapshot_json"]
+        snapshot = client.get(f"/api/v1/gap-analyses/{first.json()['id']}/snapshot").json()[
+            "input_snapshot_json"
+        ]
         states = snapshot["p2_reference_states"]
         assert len(states) == 2
         eng_state = next(s for s in states if s["evidence_kind"] == "engineering_evidence")
@@ -1111,11 +1134,12 @@ def test_m3_p2_two_axes_unknown_and_staleness(engine: Engine) -> None:
         second = _generate_gap(client, revision_id, analysis_id)
         assert second.status_code == 201, second.text
         assert second.json()["version"] == 2
-        snapshot2 = client.get(
-            f"/api/v1/gap-analyses/{second.json()['id']}/snapshot"
-        ).json()["input_snapshot_json"]
+        snapshot2 = client.get(f"/api/v1/gap-analyses/{second.json()['id']}/snapshot").json()[
+            "input_snapshot_json"
+        ]
         eng_state2 = next(
-            s for s in snapshot2["p2_reference_states"]
+            s
+            for s in snapshot2["p2_reference_states"]
             if s["evidence_kind"] == "engineering_evidence"
         )
         assert eng_state2["referenced_fact_validity"] == "rejected"
@@ -1203,6 +1227,7 @@ def test_m3_concurrent_same_and_different_keys(engine: Engine) -> None:
             t.join()
         assert sorted(compete) == [200, 409, 409]
 
+
 def test_m3_rejected_history_ambiguous_and_multiple_effective(engine: Engine) -> None:
     with _client(engine) as client:
         ids = _skill_ids(engine)
@@ -1266,7 +1291,11 @@ def test_m3_rejected_history_ambiguous_and_multiple_effective(engine: Engine) ->
         # review actions
         resp = client.post(
             f"/api/v1/skill-mapping-sets/{set_id}/rows/{r4_partial['id']}/review",
-            json={"action": "select", "skill_ids": [ids["programming.python"]], "note": "partial note"},
+            json={
+                "action": "select",
+                "skill_ids": [ids["programming.python"]],
+                "note": "partial note",
+            },
             headers={"Idempotency-Key": _key()},
         )
         assert resp.status_code == 200, resp.text
@@ -1348,7 +1377,6 @@ def test_m3_rejected_history_ambiguous_and_multiple_effective(engine: Engine) ->
         snapshot = client.get(f"/api/v1/gap-analyses/{created['id']}/snapshot").json()[
             "input_snapshot_json"
         ]
-        req_names = {r["id"]: r["name"] for r in snapshot["jd"]["requirements"]}
         reqs_by_name = {r["name"]: r for r in snapshot["jd"]["requirements"]}
         req_partial = reqs_by_name["R4 部分选择 " + suffix]
         req_r3 = reqs_by_name["python"]
@@ -1357,7 +1385,9 @@ def test_m3_rejected_history_ambiguous_and_multiple_effective(engine: Engine) ->
         req_unmapped = reqs_by_name["无映射要求 " + suffix]
         req_multi = reqs_by_name["R4 多选 " + suffix]
         # snapshot resolutions
-        resolutions = {res["requirement_id"]: res for res in snapshot["mapping"]["requirements_resolution"]}
+        resolutions = {
+            res["requirement_id"]: res for res in snapshot["mapping"]["requirements_resolution"]
+        }
         assert resolutions[req_partial["id"]]["resolution_status"] == "matched"
         assert [m["skill_id"] for m in resolutions[req_partial["id"]]["effective_mappings"]] == [
             ids["programming.python"]
@@ -1416,9 +1446,7 @@ def test_m3_rejected_history_ambiguous_and_multiple_effective(engine: Engine) ->
         assert ambiguous_history["mapping_status"] == "ambiguous"
         assert ambiguous_history["skill_id"] is None
         assert ambiguous_history["resolution_status"] == "ambiguous"
-        assert [c["skill_key"] for c in ambiguous_history["candidates_json"]] == [
-            "backend.redis"
-        ]
+        assert [c["skill_key"] for c in ambiguous_history["candidates_json"]] == ["backend.redis"]
         # items per requirement
         items_by_req: dict[str, list[dict[str, Any]]] = {}
         for item in items:
@@ -1464,4 +1492,3 @@ def test_m3_rejected_history_ambiguous_and_multiple_effective(engine: Engine) ->
         assert all("rejected_candidates" not in item for item in plain)
         # confirm succeeds
         assert _confirm_gap(client, created["id"]).status_code == 200
-

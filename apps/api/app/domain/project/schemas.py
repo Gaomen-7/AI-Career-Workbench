@@ -18,9 +18,7 @@ from app.domain.jd.schemas import IdempotencyRecordIn
 
 # P2 resource types recorded in the P1 idempotency ledger. T3-T5 append
 # snapshot/evidence/audit/contribution; P1 types stay owned by P1.
-P2ResourceType = Literal[
-    "project", "repository", "snapshot", "evidence", "audit", "contribution"
-]
+P2ResourceType = Literal["project", "repository", "snapshot", "evidence", "audit", "contribution"]
 
 
 class _StrictModel(BaseModel):

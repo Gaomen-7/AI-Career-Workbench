@@ -61,7 +61,8 @@ export default function SkillsTab() {
     }
     setBusy(true);
     try {
-      const created = await p3Api.createSkill({
+      const displayName = name.trim();
+      await p3Api.createSkill({
         skill_key: skillKey.trim(),
         name: name.trim(),
         description: description.trim() || null,
@@ -72,7 +73,8 @@ export default function SkillsTab() {
       setName("");
       setDescription("");
       setAliases("");
-      setNotice(t("profile.skills.created", { name: created.name }));
+      // Write responses follow the frozen minimal summary DTO (id/skill_key/origin/status/updated_at).
+      setNotice(t("profile.skills.created", { name: displayName }));
       await load();
     } catch (err) {
       setError(formatApiError(err));
@@ -99,13 +101,14 @@ export default function SkillsTab() {
     }
     setBusy(true);
     try {
-      const updated = await p3Api.updateSkill(editingId, {
+      const displayName = name.trim();
+      await p3Api.updateSkill(editingId, {
         name: name.trim(),
         description: description.trim() || null,
         category,
         aliases: parseAliases(aliases),
       });
-      setNotice(t("profile.skills.updated", { name: updated.name }));
+      setNotice(t("profile.skills.updated", { name: displayName }));
       setEditingId("");
       setName("");
       setDescription("");
@@ -123,14 +126,16 @@ export default function SkillsTab() {
     setNotice(null);
     setBusy(true);
     try {
-      const updated =
-        skill.status === "deprecated"
-          ? await p3Api.restoreSkill(skill.id)
-          : await p3Api.deprecateSkill(skill.id);
+      const displayName = skill.name;
+      if (skill.status === "deprecated") {
+        await p3Api.restoreSkill(skill.id);
+      } else {
+        await p3Api.deprecateSkill(skill.id);
+      }
       setNotice(
         skill.status === "deprecated"
-          ? t("profile.skills.restored", { name: updated.name })
-          : t("profile.skills.deprecated", { name: updated.name }),
+          ? t("profile.skills.restored", { name: displayName })
+          : t("profile.skills.deprecated", { name: displayName }),
       );
       await load();
     } catch (err) {

@@ -701,9 +701,7 @@ class GitReadAdapter:
         except (OSError, RuntimeError, ValueError):
             raise GitAdapterError(BOUNDARY_UNVERIFIABLE, "config path unresolvable") from None
         if not is_path_within(resolved, root):
-            raise GitAdapterError(
-                CONFIG_INCLUDE_OUTSIDE_WORKSPACE, "config file outside workspace"
-            )
+            raise GitAdapterError(CONFIG_INCLUDE_OUTSIDE_WORKSPACE, "config file outside workspace")
         if resolved in visited:
             return
         visited.add(resolved)

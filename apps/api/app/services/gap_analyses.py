@@ -610,6 +610,15 @@ def _build_items_and_recommendations(
         req_type = requirement["requirement_type"]
         importance = requirement["importance"]
         required_theory, required_practice, applicability = thresholds_for(req_type, importance)
+        if not (
+            isinstance(required_theory, int)
+            and not isinstance(required_theory, bool)
+            and 1 <= required_theory <= 4
+            and isinstance(required_practice, int)
+            and not isinstance(required_practice, bool)
+            and 1 <= required_practice <= 4
+        ):
+            raise _integrity()
         resolution = res_by_req[req_id]
         if resolution["resolution_status"] != "matched":
             item_id = uuid.uuid4()
@@ -751,6 +760,28 @@ def _build_items_and_recommendations(
     return item_dicts, rec_dicts, summary
 
 
+def _validate_generated_item_levels(item_dicts: list[dict[str, Any]]) -> None:
+    """Service self-check (D05 G07 C1/R1.2): non-unresolved items carry required
+    levels in 1..4 and requirement_unresolved items carry (NULL, NULL). Any other
+    shape is an integrity failure before persistence (422, no ledger)."""
+    for item in item_dicts:
+        theory = item["required_theory_level"]
+        practice = item["required_practice_level"]
+        if item["item_kind"] == "requirement_unresolved":
+            if theory is not None or practice is not None:
+                raise _integrity()
+            continue
+        if (
+            not isinstance(theory, int)
+            or isinstance(theory, bool)
+            or not 1 <= theory <= 4
+            or not isinstance(practice, int)
+            or isinstance(practice, bool)
+            or not 1 <= practice <= 4
+        ):
+            raise _integrity()
+
+
 # ---------------------------------------------------------------------------
 # Integrity validation
 # ---------------------------------------------------------------------------
@@ -855,6 +886,15 @@ def _validate_analysis_integrity(
                 desired_theory, desired_practice, _ = thresholds_for(
                     item.requirement_type, item.importance
                 )
+                if (
+                    not isinstance(desired_theory, int)
+                    or isinstance(desired_theory, bool)
+                    or not 1 <= desired_theory <= 4
+                    or not isinstance(desired_practice, int)
+                    or isinstance(desired_practice, bool)
+                    or not 1 <= desired_practice <= 4
+                ):
+                    raise ValueError("item_levels_range")
                 if (
                     item.required_theory_level != desired_theory
                     or item.required_practice_level != desired_practice
@@ -1191,6 +1231,7 @@ def generate_gap_analysis(
     except (SerializationError, KeyError, TypeError) as exc:
         raise _integrity() from exc
     item_dicts, rec_dicts, summary = _build_items_and_recommendations(snapshot, children)
+    _validate_generated_item_levels(item_dicts)
     version = max((row.version for row in scope_rows), default=0) + 1
     now = _now()
     if scope_rows:

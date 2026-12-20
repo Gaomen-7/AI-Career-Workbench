@@ -80,9 +80,7 @@ def create_project(
     request_hash = service.compute_request_hash({"body": body.model_dump(mode="json")})
 
     def operation(session: Session) -> tuple[int, dict[str, Any]]:
-        return service.create_project(
-            session, data, idempotency_key=key, request_hash=request_hash
-        )
+        return service.create_project(session, data, idempotency_key=key, request_hash=request_hash)
 
     return run_in_transaction(request, operation)
 

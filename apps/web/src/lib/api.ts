@@ -522,9 +522,15 @@ export interface GapAnalysisSummary {
   confirmed_at: string | null;
 }
 
-export interface GapAnalysisDetail extends GapAnalysisSummary {
-  items?: Array<Record<string, unknown>>;
-  recommendations?: Array<Record<string, unknown>>;
+// GET /api/v1/gap-analyses/{id} returns the frozen envelope shape:
+// { analysis, summary, items, recommendations, limit, offset, freshness? }.
+export interface GapAnalysisDetailResponse {
+  analysis: GapAnalysisSummary;
+  summary: Record<string, unknown>;
+  items: Array<Record<string, unknown>>;
+  recommendations: Array<Record<string, unknown>>;
+  limit: number;
+  offset: number;
   freshness?: Record<string, unknown>;
 }
 
@@ -620,7 +626,7 @@ export const p3Api = {
   generateGapAnalysis: (body: { career_profile_revision_id: string; jd_analysis_id: string }) =>
     apiRequest<GapAnalysisSummary>("/api/v1/gap-analyses", { method: "POST", body }),
   getGapAnalysis: (gapId: string, includeFreshness = true) =>
-    apiRequest<GapAnalysisDetail>(
+    apiRequest<GapAnalysisDetailResponse>(
       `/api/v1/gap-analyses/${gapId}?include_freshness=${includeFreshness ? "true" : "false"}`,
     ),
   confirmGapAnalysis: (gapId: string) =>

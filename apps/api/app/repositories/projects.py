@@ -110,8 +110,6 @@ def update_project_metadata(
         project.status = status.value
     # Monotonic version stamp (PO Final Fix): strictly greater than the
     # locked current value; explicit assignment wins over onupdate at flush.
-    project.updated_at = max(
-        datetime.now(UTC), project.updated_at + timedelta(microseconds=1)
-    )
+    project.updated_at = max(datetime.now(UTC), project.updated_at + timedelta(microseconds=1))
     session.flush()
     return project

@@ -74,8 +74,10 @@ def list_all_snapshot_files(
 
 
 def count_snapshot_files(session: Session, snapshot_id: UUID) -> int:
-    stmt = select(func.count()).select_from(GitSnapshotFile).where(
-        GitSnapshotFile.snapshot_id == snapshot_id
+    stmt = (
+        select(func.count())
+        .select_from(GitSnapshotFile)
+        .where(GitSnapshotFile.snapshot_id == snapshot_id)
     )
     return int(session.scalar(stmt) or 0)
 

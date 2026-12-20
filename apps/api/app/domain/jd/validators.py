@@ -38,9 +38,7 @@ INFERRED_TYPE_SOURCE_REQUIRES_UNSPECIFIED: Final = "inferred_type_source_require
 MAX_CAPABILITY_KEY_LENGTH: Final = 150
 
 
-def verify_evidence(
-    raw_jd: str, source_quote: str, start_offset: int, end_offset: int
-) -> bool:
+def verify_evidence(raw_jd: str, source_quote: str, start_offset: int, end_offset: int) -> bool:
     """Verbatim evidence check (P1_DESIGN §5.7/§9.1; T1.2 review R2).
 
     Offsets are Python Unicode code point half-open intervals. Valid
@@ -143,9 +141,7 @@ def content_hash(raw_jd: str) -> str:
 RUN_ALLOWED_TRANSITIONS: Final[Mapping[RunStatus, frozenset[RunStatus]]] = MappingProxyType(
     {
         RunStatus.QUEUED: frozenset({RunStatus.RUNNING, RunStatus.CANCELLED}),
-        RunStatus.RUNNING: frozenset(
-            {RunStatus.SUCCEEDED, RunStatus.FAILED, RunStatus.CANCELLED}
-        ),
+        RunStatus.RUNNING: frozenset({RunStatus.SUCCEEDED, RunStatus.FAILED, RunStatus.CANCELLED}),
         RunStatus.SUCCEEDED: frozenset(),
         RunStatus.FAILED: frozenset(),
         RunStatus.CANCELLED: frozenset(),
@@ -170,9 +166,7 @@ def is_valid_run_transition(current: RunStatus, target: RunStatus) -> bool:
 ANALYSIS_ALLOWED_TRANSITIONS: Final[Mapping[AnalysisStatus, frozenset[AnalysisStatus]]] = (
     MappingProxyType(
         {
-            AnalysisStatus.DRAFT: frozenset(
-                {AnalysisStatus.CONFIRMED, AnalysisStatus.SUPERSEDED}
-            ),
+            AnalysisStatus.DRAFT: frozenset({AnalysisStatus.CONFIRMED, AnalysisStatus.SUPERSEDED}),
             AnalysisStatus.CONFIRMED: frozenset({AnalysisStatus.SUPERSEDED}),
             AnalysisStatus.SUPERSEDED: frozenset(),
         }

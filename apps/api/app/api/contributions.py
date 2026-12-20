@@ -80,8 +80,6 @@ def list_contributions(
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Response:
     def operation(session: Session) -> tuple[int, dict[str, Any]]:
-        return 200, service.list_contributions(
-            session, project_id, limit=limit, offset=offset
-        )
+        return 200, service.list_contributions(session, project_id, limit=limit, offset=offset)
 
     return run_in_transaction(request, operation)

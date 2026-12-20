@@ -11,13 +11,12 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, delete
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 
 from app.domain.jd.entities import JdAnalysis, Job, JobRevision, Requirement
 from app.domain.profile.entities import SkillCatalog
 from app.services.skill_catalog import SeedCatalogService
-from app.domain.skills.schemas import SeedPackage
 from tests.test_migration_0002 import ensure_test_database, upgrade_head_guarded
 from tests.test_p3_profiles_api import _client, _key
 
@@ -36,7 +35,9 @@ def engine() -> Iterator[Engine]:
     eng.dispose()
 
 
-def _create_analysis(engine: Engine, specs: list[dict[str, Any]], *, status: str = "confirmed") -> str:
+def _create_analysis(
+    engine: Engine, specs: list[dict[str, Any]], *, status: str = "confirmed"
+) -> str:
     with Session(engine) as session:
         job = Job(title="合成岗位", status="active")
         session.add(job)
@@ -117,7 +118,9 @@ def _get_set(client: TestClient, set_id: str, query: str = "") -> dict[str, Any]
     return resp.json()
 
 
-def _review(client: TestClient, set_id: str, row_id: str, body: dict[str, Any], key: str | None = None):
+def _review(
+    client: TestClient, set_id: str, row_id: str, body: dict[str, Any], key: str | None = None
+):
     return client.post(
         f"/api/v1/skill-mapping-sets/{set_id}/rows/{row_id}/review",
         json=body,
@@ -125,7 +128,9 @@ def _review(client: TestClient, set_id: str, row_id: str, body: dict[str, Any], 
     )
 
 
-def _confirm(client: TestClient, set_id: str, body: dict[str, Any] | None = None, key: str | None = None):
+def _confirm(
+    client: TestClient, set_id: str, body: dict[str, Any] | None = None, key: str | None = None
+):
     return client.post(
         f"/api/v1/skill-mapping-sets/{set_id}/confirm",
         json=body if body is not None else {},
@@ -148,13 +153,17 @@ def test_seed_import_replay_conflict_and_upgrade(engine: Engine) -> None:
         assert len(first["seed_package_hash"]) == 64
         assert first["total"] >= 20
     with Session(engine) as session:
-        before = {row.skill_key: (row.updated_at, row.status) for row in SeedCatalogService_rows(session)}
+        before = {
+            row.skill_key: (row.updated_at, row.status) for row in SeedCatalogService_rows(session)
+        }
     with Session(engine) as session:
         with session.begin():
             status2, replay = SeedCatalogService.import_seed(session)
         assert status2 == 201 and replay == first
     with Session(engine) as session:
-        after = {row.skill_key: (row.updated_at, row.status) for row in SeedCatalogService_rows(session)}
+        after = {
+            row.skill_key: (row.updated_at, row.status) for row in SeedCatalogService_rows(session)
+        }
     assert before == after
     # same seed_version with different package hash -> 409 idempotency_conflict
     with _client(engine) as client:
@@ -257,7 +266,12 @@ def test_seed_import_no_http_route_and_empty_catalog_boundary(engine: Engine) ->
     with Session(engine) as session:
         with session.begin():
             status, report = SeedCatalogService.import_seed(session, package=empty_pkg)
-        assert status == 201 and report["total"] == 0 and report["inserted"] == 0 and report["updated"] == 0
+        assert (
+            status == 201
+            and report["total"] == 0
+            and report["inserted"] == 0
+            and report["updated"] == 0
+        )
     with Session(engine) as session:
         with session.begin():
             status2, replay = SeedCatalogService.import_seed(session, package=empty_pkg)
@@ -266,7 +280,12 @@ def test_seed_import_no_http_route_and_empty_catalog_boundary(engine: Engine) ->
 
 def test_m2_01_list_skills_filters_and_validation(engine: Engine) -> None:
     with _client(engine) as client:
-        seed_skill = _create_user_skill(client, category="programming", name="列表测试技能 " + uuid.uuid4().hex[:6], aliases=[f"ListAlias{uuid.uuid4().hex[:5]}"])
+        _create_user_skill(
+            client,
+            category="programming",
+            name="列表测试技能 " + uuid.uuid4().hex[:6],
+            aliases=[f"ListAlias{uuid.uuid4().hex[:5]}"],
+        )
         default = client.get("/api/v1/skills")
         assert default.status_code == 200
         body = default.json()
@@ -276,8 +295,17 @@ def test_m2_01_list_skills_filters_and_validation(engine: Engine) -> None:
         assert keys == sorted(keys)
         for item in body["items"]:
             assert set(item) == {
-                "id", "skill_key", "name", "description", "category", "aliases",
-                "taxonomy_version", "origin", "status", "created_at", "updated_at",
+                "id",
+                "skill_key",
+                "name",
+                "description",
+                "category",
+                "aliases",
+                "taxonomy_version",
+                "origin",
+                "status",
+                "created_at",
+                "updated_at",
             }
             assert item["status"] == "active"
             assert "owner" not in item
@@ -313,12 +341,18 @@ def test_m2_01_list_skills_filters_and_validation(engine: Engine) -> None:
         _ = deprecated
         created = client.post(
             "/api/v1/skills",
-            json={"skill_key": f"test.dep_{uuid.uuid4().hex[:8]}", "name": "待废弃 " + uuid.uuid4().hex[:6], "category": "other"},
+            json={
+                "skill_key": f"test.dep_{uuid.uuid4().hex[:8]}",
+                "name": "待废弃 " + uuid.uuid4().hex[:6],
+                "category": "other",
+            },
             headers={"Idempotency-Key": _key()},
         )
         assert created.status_code == 201
         dep_id = created.json()["id"]
-        resp = client.post(f"/api/v1/skills/{dep_id}/deprecate", headers={"Idempotency-Key": _key()})
+        resp = client.post(
+            f"/api/v1/skills/{dep_id}/deprecate", headers={"Idempotency-Key": _key()}
+        )
         assert resp.status_code == 200
         assert all(item["id"] != dep_id for item in client.get("/api/v1/skills").json()["items"])
         dep_items = client.get("/api/v1/skills?status=deprecated").json()["items"]
@@ -371,12 +405,18 @@ def test_m2_02_create_skill_validation_conflicts_and_idempotency(engine: Engine)
             assert resp.status_code == 422, (bad, resp.text)
             assert resp.json()["code"] == "validation_error"
         # missing / blank / long key
-        simple_body = {"skill_key": "test.simple_" + uuid.uuid4().hex[:8], "name": "简单技能 " + uuid.uuid4().hex[:4], "category": "other"}
+        simple_body = {
+            "skill_key": "test.simple_" + uuid.uuid4().hex[:8],
+            "name": "简单技能 " + uuid.uuid4().hex[:4],
+            "category": "other",
+        }
         resp = client.post("/api/v1/skills", json=simple_body)
         assert resp.status_code == 422 and resp.json()["code"] == "validation_error"
         resp = client.post("/api/v1/skills", json=simple_body, headers={"Idempotency-Key": "  "})
         assert resp.status_code == 422 and resp.json()["code"] == "validation_error"
-        resp = client.post("/api/v1/skills", json=simple_body, headers={"Idempotency-Key": "k" * 129})
+        resp = client.post(
+            "/api/v1/skills", json=simple_body, headers={"Idempotency-Key": "k" * 129}
+        )
         assert resp.status_code == 422 and resp.json()["code"] == "idempotency_key_invalid"
         # success + minimal SkillMutationSummary
         k = _key()
@@ -398,10 +438,16 @@ def test_m2_02_create_skill_validation_conflicts_and_idempotency(engine: Engine)
         assert resp.status_code == 201, resp.text
         summary = resp.json()
         assert set(summary) == {"id", "skill_key", "origin", "status", "updated_at"}
-        assert summary["skill_key"] == good_key and summary["origin"] == "user_created" and summary["status"] == "active"
+        assert (
+            summary["skill_key"] == good_key
+            and summary["origin"] == "user_created"
+            and summary["status"] == "active"
+        )
         replay = client.post("/api/v1/skills", json=clean, headers={"Idempotency-Key": k})
         assert replay.status_code == 201 and replay.json() == summary
-        conflict = client.post("/api/v1/skills", json={**clean, "name": "另一个名字"}, headers={"Idempotency-Key": k})
+        conflict = client.post(
+            "/api/v1/skills", json={**clean, "name": "另一个名字"}, headers={"Idempotency-Key": k}
+        )
         assert conflict.status_code == 409 and conflict.json()["code"] == "idempotency_conflict"
         # stored skill: name trimmed, aliases cleaned/deduped/self-dropped
         all_items = client.get(f"/api/v1/skills?q={good_key}").json()["items"]
@@ -409,7 +455,11 @@ def test_m2_02_create_skill_validation_conflicts_and_idempotency(engine: Engine)
         # conflict against seed key -> catalog_conflict reason skill_key
         resp = client.post(
             "/api/v1/skills",
-            json={"skill_key": "programming.python", "name": "唯一名称 " + uuid.uuid4().hex[:6], "category": "other"},
+            json={
+                "skill_key": "programming.python",
+                "name": "唯一名称 " + uuid.uuid4().hex[:6],
+                "category": "other",
+            },
             headers={"Idempotency-Key": _key()},
         )
         assert resp.status_code == 409 and resp.json()["code"] == "catalog_conflict"
@@ -417,7 +467,11 @@ def test_m2_02_create_skill_validation_conflicts_and_idempotency(engine: Engine)
         # conflict: new skill_key equals seed alias token "python" -> catalog_seed_conflict
         resp = client.post(
             "/api/v1/skills",
-            json={"skill_key": "python", "name": "唯一名称2 " + uuid.uuid4().hex[:6], "category": "other"},
+            json={
+                "skill_key": "python",
+                "name": "唯一名称2 " + uuid.uuid4().hex[:6],
+                "category": "other",
+            },
             headers={"Idempotency-Key": _key()},
         )
         assert resp.status_code == 409 and resp.json()["code"] == "catalog_seed_conflict"
@@ -426,7 +480,11 @@ def test_m2_02_create_skill_validation_conflicts_and_idempotency(engine: Engine)
         # conflict: normalized name equals seed name
         resp = client.post(
             "/api/v1/skills",
-            json={"skill_key": "test.conflict_" + uuid.uuid4().hex[:6], "name": "  agent   工作流设计 ", "category": "other"},
+            json={
+                "skill_key": "test.conflict_" + uuid.uuid4().hex[:6],
+                "name": "  agent   工作流设计 ",
+                "category": "other",
+            },
             headers={"Idempotency-Key": _key()},
         )
         assert resp.status_code == 409 and resp.json()["code"] == "catalog_seed_conflict"
@@ -434,7 +492,11 @@ def test_m2_02_create_skill_validation_conflicts_and_idempotency(engine: Engine)
         existing = _all_skills(engine)[good_key]
         resp = client.post(
             "/api/v1/skills",
-            json={"skill_key": "test.conflict2_" + uuid.uuid4().hex[:6], "name": existing["name"], "category": "other"},
+            json={
+                "skill_key": "test.conflict2_" + uuid.uuid4().hex[:6],
+                "name": existing["name"],
+                "category": "other",
+            },
             headers={"Idempotency-Key": _key()},
         )
         assert resp.status_code == 409 and resp.json()["code"] == "catalog_conflict"
@@ -452,16 +514,27 @@ def test_m2_03_to_05_update_deprecate_restore_rules(engine: Engine) -> None:
             ("post", "/restore", None),
         ):
             if method == "patch":
-                resp = client.patch(f"/api/v1/skills/{seed_id}", json=body, headers={"Idempotency-Key": _key()})
+                resp = client.patch(
+                    f"/api/v1/skills/{seed_id}", json=body, headers={"Idempotency-Key": _key()}
+                )
             else:
-                resp = client.post(f"/api/v1/skills/{seed_id}{suffix}", headers={"Idempotency-Key": _key()})
+                resp = client.post(
+                    f"/api/v1/skills/{seed_id}{suffix}", headers={"Idempotency-Key": _key()}
+                )
             assert resp.status_code == 403, resp.text
             assert resp.json()["code"] == "seed_skill_immutable"
         # unknown -> 404
         random_id = str(uuid.uuid4())
-        resp = client.patch(f"/api/v1/skills/{random_id}", json={"name": "X"}, headers={"Idempotency-Key": _key()})
+        resp = client.patch(
+            f"/api/v1/skills/{random_id}", json={"name": "X"}, headers={"Idempotency-Key": _key()}
+        )
         assert resp.status_code == 404 and resp.json()["code"] == "skill_not_found"
-        assert client.post(f"/api/v1/skills/{random_id}/deprecate", headers={"Idempotency-Key": _key()}).status_code == 404
+        assert (
+            client.post(
+                f"/api/v1/skills/{random_id}/deprecate", headers={"Idempotency-Key": _key()}
+            ).status_code
+            == 404
+        )
         created = _create_user_skill(client)
         sid = created["id"]
         # PATCH validation
@@ -481,14 +554,21 @@ def test_m2_03_to_05_update_deprecate_restore_rules(engine: Engine) -> None:
             {"name": "x" * 201},
             {"description": "x" * 2001},
         ):
-            resp = client.patch(f"/api/v1/skills/{sid}", json=bad_body, headers={"Idempotency-Key": _key()})
+            resp = client.patch(
+                f"/api/v1/skills/{sid}", json=bad_body, headers={"Idempotency-Key": _key()}
+            )
             assert resp.status_code == 422, (bad_body, resp.text)
             assert resp.json()["code"] == "validation_error"
         assert client.patch(f"/api/v1/skills/{sid}", json={"name": "N"}).status_code == 422
         # valid PATCH
         key = _key()
         unique_alias = "NewAlias-" + uuid.uuid4().hex[:6]
-        body = {"name": "新名称 " + uuid.uuid4().hex[:5], "description": "new desc", "category": "backend", "aliases": [unique_alias]}
+        body = {
+            "name": "新名称 " + uuid.uuid4().hex[:5],
+            "description": "new desc",
+            "category": "backend",
+            "aliases": [unique_alias],
+        }
         resp = client.patch(f"/api/v1/skills/{sid}", json=body, headers={"Idempotency-Key": key})
         assert resp.status_code == 200, resp.text
         summary = resp.json()
@@ -496,12 +576,16 @@ def test_m2_03_to_05_update_deprecate_restore_rules(engine: Engine) -> None:
         replay = client.patch(f"/api/v1/skills/{sid}", json=body, headers={"Idempotency-Key": key})
         assert replay.status_code == 200 and replay.json() == summary
         conflict = client.patch(
-            f"/api/v1/skills/{sid}", json={**body, "description": "changed"}, headers={"Idempotency-Key": key}
+            f"/api/v1/skills/{sid}",
+            json={**body, "description": "changed"},
+            headers={"Idempotency-Key": key},
         )
         assert conflict.status_code == 409 and conflict.json()["code"] == "idempotency_conflict"
         # PATCH name to seed name -> catalog_seed_conflict
         resp = client.patch(
-            f"/api/v1/skills/{sid}", json={"name": "Agent 工作流设计"}, headers={"Idempotency-Key": _key()}
+            f"/api/v1/skills/{sid}",
+            json={"name": "Agent 工作流设计"},
+            headers={"Idempotency-Key": _key()},
         )
         assert resp.status_code == 409 and resp.json()["code"] == "catalog_seed_conflict"
         # PATCH description to null allowed
@@ -516,12 +600,16 @@ def test_m2_03_to_05_update_deprecate_restore_rules(engine: Engine) -> None:
         assert again.status_code == 409 and again.json()["code"] == "invalid_state_transition"
         # deprecated item can be edited and stays deprecated
         resp = client.patch(
-            f"/api/v1/skills/{sid}", json={"name": "废弃后改名 " + uuid.uuid4().hex[:5]}, headers={"Idempotency-Key": _key()}
+            f"/api/v1/skills/{sid}",
+            json={"name": "废弃后改名 " + uuid.uuid4().hex[:5]},
+            headers={"Idempotency-Key": _key()},
         )
         assert resp.status_code == 200 and resp.json()["status"] == "deprecated"
         # body strictness for actions
         for bad_body in ({"x": 1}, {"status": "active"}):
-            resp = client.post(f"/api/v1/skills/{sid}/restore", json=bad_body, headers={"Idempotency-Key": _key()})
+            resp = client.post(
+                f"/api/v1/skills/{sid}/restore", json=bad_body, headers={"Idempotency-Key": _key()}
+            )
             assert resp.status_code == 422 and resp.json()["code"] == "validation_error"
         resp = client.post(f"/api/v1/skills/{sid}/restore", headers={"Idempotency-Key": _key()})
         assert resp.status_code == 200 and resp.json()["status"] == "active"
@@ -529,7 +617,9 @@ def test_m2_03_to_05_update_deprecate_restore_rules(engine: Engine) -> None:
         assert again.status_code == 409 and again.json()["code"] == "invalid_state_transition"
         # restore conflict: deprecated skill whose alias was dirtied to collide with seed
         dirty = _create_user_skill(client)
-        resp = client.post(f"/api/v1/skills/{dirty['id']}/deprecate", headers={"Idempotency-Key": _key()})
+        resp = client.post(
+            f"/api/v1/skills/{dirty['id']}/deprecate", headers={"Idempotency-Key": _key()}
+        )
         assert resp.status_code == 200
         with Session(engine) as session:
             row = session.get(SkillCatalog, uuid.UUID(dirty["id"]))
@@ -537,7 +627,9 @@ def test_m2_03_to_05_update_deprecate_restore_rules(engine: Engine) -> None:
             row.aliases_json = ["Python 编程"]  # seed name token
             row.name = "独立名称 " + uuid.uuid4().hex[:5]
             session.commit()
-        resp = client.post(f"/api/v1/skills/{dirty['id']}/restore", headers={"Idempotency-Key": _key()})
+        resp = client.post(
+            f"/api/v1/skills/{dirty['id']}/restore", headers={"Idempotency-Key": _key()}
+        )
         assert resp.status_code == 409, resp.text
         assert resp.json()["code"] == "catalog_seed_conflict"
         # remains deprecated
@@ -549,6 +641,7 @@ def test_m2_03_to_05_update_deprecate_restore_rules(engine: Engine) -> None:
                 session.delete(row)
                 session.commit()
 
+
 # ---------------------------------------------------------------------------
 # M2 mapping generate/read/review/confirm (M2-06..M2-10)
 # ---------------------------------------------------------------------------
@@ -557,7 +650,11 @@ def test_m2_03_to_05_update_deprecate_restore_rules(engine: Engine) -> None:
 def _mapping_analysis_specs() -> list[dict[str, Any]]:
     suffix = uuid.uuid4().hex[:6]
     return [
-        {"capability_key": "programming.python", "name": "R1 精确键要求 " + suffix, "technologies": []},
+        {
+            "capability_key": "programming.python",
+            "name": "R1 精确键要求 " + suffix,
+            "technologies": [],
+        },
         {"name": "Python 编程", "technologies": []},
         {"name": "Postgres", "technologies": []},
         {"name": "fastapi 框架", "technologies": []},
@@ -577,10 +674,21 @@ def test_m2_06_generate_summary_shapes_and_versions(engine: Engine) -> None:
         assert resp.status_code == 201, resp.text
         created = resp.json()
         assert set(created) == {
-            "id", "analysis_id", "job_revision_id", "version", "status",
-            "mapping_rule_version", "taxonomy_version", "catalog_snapshot_hash",
-            "input_fingerprint", "content_fingerprint", "requirement_count",
-            "summary", "created_at", "updated_at", "confirmed_at",
+            "id",
+            "analysis_id",
+            "job_revision_id",
+            "version",
+            "status",
+            "mapping_rule_version",
+            "taxonomy_version",
+            "catalog_snapshot_hash",
+            "input_fingerprint",
+            "content_fingerprint",
+            "requirement_count",
+            "summary",
+            "created_at",
+            "updated_at",
+            "confirmed_at",
         }
         assert created["version"] == 1 and created["status"] == "draft"
         assert created["mapping_rule_version"] == "m2-rules-1.0"
@@ -640,21 +748,32 @@ def test_m2_06_generate_summary_shapes_and_versions(engine: Engine) -> None:
         assert listing["limit"] == 50 and listing["offset"] == 0
         assert [item["version"] for item in listing["items"]] == [2, 1]
         assert [item["status"] for item in listing["items"]] == ["draft", "superseded"]
-        assert [item["version"] for item in client.get(
-            f"/api/v1/jd-analyses/{analysis_id}/skill-mappings?status=superseded"
-        ).json()["items"]] == [1]
-        assert client.get(
-            f"/api/v1/jd-analyses/{analysis_id}/skill-mappings?status=active"
-        ).json()["items"] == []
-        assert client.get(
-            f"/api/v1/jd-analyses/{analysis_id}/skill-mappings?status=bogus"
-        ).status_code == 422
+        assert [
+            item["version"]
+            for item in client.get(
+                f"/api/v1/jd-analyses/{analysis_id}/skill-mappings?status=superseded"
+            ).json()["items"]
+        ] == [1]
+        assert (
+            client.get(f"/api/v1/jd-analyses/{analysis_id}/skill-mappings?status=active").json()[
+                "items"
+            ]
+            == []
+        )
+        assert (
+            client.get(f"/api/v1/jd-analyses/{analysis_id}/skill-mappings?status=bogus").status_code
+            == 422
+        )
         assert client.get(f"/api/v1/jd-analyses/{uuid.uuid4()}/skill-mappings").status_code == 404
         # draft & superseded analyses cannot generate
-        draft_analysis = _create_analysis(engine, [{"name": "草稿分析要求 " + uuid.uuid4().hex[:6]}], status="draft")
+        draft_analysis = _create_analysis(
+            engine, [{"name": "草稿分析要求 " + uuid.uuid4().hex[:6]}], status="draft"
+        )
         resp = _generate(client, draft_analysis)
         assert resp.status_code == 409 and resp.json()["code"] == "analysis_not_confirmed"
-        superseded_analysis = _create_analysis(engine, [{"name": "替代分析要求 " + uuid.uuid4().hex[:6]}], status="superseded")
+        superseded_analysis = _create_analysis(
+            engine, [{"name": "替代分析要求 " + uuid.uuid4().hex[:6]}], status="superseded"
+        )
         resp = _generate(client, superseded_analysis)
         assert resp.status_code == 409 and resp.json()["code"] == "analysis_superseded"
         resp = _generate(client, str(uuid.uuid4()))
@@ -662,22 +781,52 @@ def test_m2_06_generate_summary_shapes_and_versions(engine: Engine) -> None:
         # GET set detail shape/filters/pagination
         detail = _get_set(client, v2["id"])
         assert set(detail) == {
-            "id", "analysis_id", "job_revision_id", "version", "status",
-            "mapping_rule_version", "taxonomy_version", "catalog_snapshot_hash",
-            "input_fingerprint", "content_fingerprint", "requirement_count",
-            "summary", "created_at", "updated_at", "confirmed_at", "rows", "limit", "offset",
+            "id",
+            "analysis_id",
+            "job_revision_id",
+            "version",
+            "status",
+            "mapping_rule_version",
+            "taxonomy_version",
+            "catalog_snapshot_hash",
+            "input_fingerprint",
+            "content_fingerprint",
+            "requirement_count",
+            "summary",
+            "created_at",
+            "updated_at",
+            "confirmed_at",
+            "rows",
+            "limit",
+            "offset",
         }
         assert detail["limit"] == 50 and detail["offset"] == 0
         assert len(detail["rows"]) == 9
         assert detail["summary"] == v2["summary"]
         for row in detail["rows"]:
             assert set(row) == {
-                "id", "requirement_id", "requirement_name", "skill_id", "skill_key",
-                "mapping_status", "match_method", "confidence", "review_status",
-                "taxonomy_version", "mapping_rule_version", "candidates", "match_basis",
-                "review_note", "reviewed_at", "created_at", "updated_at",
+                "id",
+                "requirement_id",
+                "requirement_name",
+                "skill_id",
+                "skill_key",
+                "mapping_status",
+                "match_method",
+                "confidence",
+                "review_status",
+                "taxonomy_version",
+                "mapping_rule_version",
+                "candidates",
+                "match_basis",
+                "review_note",
+                "reviewed_at",
+                "created_at",
+                "updated_at",
             }
-        statuses = [(row["mapping_status"], row["match_method"], row["confidence"], row["review_status"]) for row in detail["rows"]]
+        statuses = [
+            (row["mapping_status"], row["match_method"], row["confidence"], row["review_status"])
+            for row in detail["rows"]
+        ]
         assert statuses[0] == ("mapped", "exact_key", "high", "not_required")
         assert statuses[1] == ("mapped", "exact_name", "high", "not_required")
         assert statuses[2] == ("mapped", "exact_alias", "high", "not_required")
@@ -689,18 +838,31 @@ def test_m2_06_generate_summary_shapes_and_versions(engine: Engine) -> None:
         assert statuses[8] == ("unmapped", "none", "none", "not_required")
         assert detail["rows"][1]["skill_key"] == "programming.python"
         assert len(detail["rows"][5]["candidates"]) == 2
-        assert detail["rows"][5]["candidates"][0]["skill_key"] <= detail["rows"][5]["candidates"][1]["skill_key"]
+        assert (
+            detail["rows"][5]["candidates"][0]["skill_key"]
+            <= detail["rows"][5]["candidates"][1]["skill_key"]
+        )
         # filters and pagination preserve full summary
         amb = _get_set(client, v2["id"], "?row_status=ambiguous")
         assert amb["summary"] == detail["summary"]
-        assert len(amb["rows"]) == 3 and all(r["mapping_status"] == "ambiguous" for r in amb["rows"])
+        assert len(amb["rows"]) == 3 and all(
+            r["mapping_status"] == "ambiguous" for r in amb["rows"]
+        )
         nr = _get_set(client, v2["id"], "?review_status=needs_review")
-        assert len(nr["rows"]) == 5 and all(r["review_status"] == "needs_review" for r in nr["rows"])
+        assert len(nr["rows"]) == 5 and all(
+            r["review_status"] == "needs_review" for r in nr["rows"]
+        )
         page = _get_set(client, v2["id"], "?limit=2&offset=1")
         assert len(page["rows"]) == 2 and page["limit"] == 2 and page["offset"] == 1
         assert page["rows"][0]["requirement_id"] == detail["rows"][1]["requirement_id"]
         assert page["summary"] == detail["summary"]
-        for query in ("?row_status=bogus", "?review_status=bogus", "?limit=0", "?limit=201", "?offset=-1"):
+        for query in (
+            "?row_status=bogus",
+            "?review_status=bogus",
+            "?limit=0",
+            "?limit=201",
+            "?offset=-1",
+        ):
             assert client.get(f"/api/v1/skill-mapping-sets/{v2['id']}{query}").status_code == 422
         resp = client.get(f"/api/v1/skill-mapping-sets/{uuid.uuid4()}")
         assert resp.status_code == 404 and resp.json()["code"] == "skill_mapping_set_not_found"
@@ -724,7 +886,11 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
         for body, expected_status, expected_code in (
             ({"action": "approve"}, 409, "invalid_state_transition"),  # unmapped
             ({"action": "reject"}, 409, "invalid_state_transition"),
-            ({"action": "approve"}, 409, "invalid_state_transition"),  # ambiguous handled below differently
+            (
+                {"action": "approve"},
+                409,
+                "invalid_state_transition",
+            ),  # ambiguous handled below differently
         ):
             target = row_r5 if body["action"] != "approve" or expected_status == 409 else row_r5
             resp = _review(client, set_id, row_r5["id"], body)
@@ -733,7 +899,11 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
             assert resp.status_code == expected_status, resp.text
             assert resp.json()["code"] == expected_code
         assert _review(client, set_id, row_r4a["id"], {"action": "approve"}).status_code == 409
-        for body in ({"action": "approve"}, {"action": "reject"}, {"action": "select", "skill_ids": [skills["programming.python"]["id"]]}):
+        for body in (
+            {"action": "approve"},
+            {"action": "reject"},
+            {"action": "select", "skill_ids": [skills["programming.python"]["id"]]},
+        ):
             resp = _review(client, set_id, row_r1["id"], body)
             assert resp.status_code == 409 and resp.json()["code"] == "invalid_state_transition"
         # request validation errors
@@ -754,10 +924,13 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
             resp = _review(client, set_id, row_r3a["id"], body)
             assert resp.status_code == 422, (body, resp.text)
             assert resp.json()["code"] == "validation_error"
-        assert client.post(
-            f"/api/v1/skill-mapping-sets/{set_id}/rows/{row_r3a['id']}/review",
-            json={"action": "approve"},
-        ).status_code == 422
+        assert (
+            client.post(
+                f"/api/v1/skill-mapping-sets/{set_id}/rows/{row_r3a['id']}/review",
+                json={"action": "approve"},
+            ).status_code
+            == 422
+        )
         resp = client.post(
             f"/api/v1/skill-mapping-sets/{set_id}/rows/{row_r3a['id']}/review",
             json={"action": "approve"},
@@ -765,25 +938,40 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
         )
         assert resp.status_code == 422 and resp.json()["code"] == "idempotency_key_invalid"
         assert _review(client, set_id, str(uuid.uuid4()), {"action": "approve"}).status_code == 404
-        assert client.post(
-            f"/api/v1/skill-mapping-sets/{uuid.uuid4()}/rows/{row_r3a['id']}/review",
-            json={"action": "approve"},
-            headers={"Idempotency-Key": _key()},
-        ).status_code == 404
+        assert (
+            client.post(
+                f"/api/v1/skill-mapping-sets/{uuid.uuid4()}/rows/{row_r3a['id']}/review",
+                json={"action": "approve"},
+                headers={"Idempotency-Key": _key()},
+            ).status_code
+            == 404
+        )
         # select unknown / deprecated skills
-        resp = _review(client, set_id, row_r5["id"], {"action": "select", "skill_ids": [str(uuid.uuid4())]})
+        resp = _review(
+            client, set_id, row_r5["id"], {"action": "select", "skill_ids": [str(uuid.uuid4())]}
+        )
         assert resp.status_code == 404 and resp.json()["code"] == "skill_not_found"
         dep_created = _create_user_skill(client)
-        assert client.post(
-            f"/api/v1/skills/{dep_created['id']}/deprecate", headers={"Idempotency-Key": _key()}
-        ).status_code == 200
-        resp = _review(client, set_id, row_r5["id"], {"action": "select", "skill_ids": [dep_created["id"]]})
+        assert (
+            client.post(
+                f"/api/v1/skills/{dep_created['id']}/deprecate", headers={"Idempotency-Key": _key()}
+            ).status_code
+            == 200
+        )
+        resp = _review(
+            client, set_id, row_r5["id"], {"action": "select", "skill_ids": [dep_created["id"]]}
+        )
         assert resp.status_code == 422 and resp.json()["code"] == "skill_deprecated"
         # expected_updated_at stale -> 409 version_conflict
         stale = "2000-01-01T00:00:00+00:00"
-        resp = _review(client, set_id, row_r3a["id"], {"action": "approve", "expected_updated_at": stale})
+        resp = _review(
+            client, set_id, row_r3a["id"], {"action": "approve", "expected_updated_at": stale}
+        )
         assert resp.status_code == 409 and resp.json()["code"] == "version_conflict"
-        assert _get_set(client, set_id)["content_fingerprint"] == snapshot_before["content_fingerprint"]
+        assert (
+            _get_set(client, set_id)["content_fingerprint"]
+            == snapshot_before["content_fingerprint"]
+        )
         assert _get_set(client, set_id)["rows"] == snapshot_before["rows"]
 
         # --- approve R3a (with current expected_updated_at) ---
@@ -848,7 +1036,9 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
         assert history_row["candidates"][0]["skill_key"] == "infrastructure.docker"
         assert history_row["match_basis"]["rule_id"] == "R4"
         assert history_row["match_basis"]["matches"] == row_r4a["match_basis"]["matches"]
-        assert history_row["reviewed_at"] is not None and history_row["review_note"] == "partial pick"
+        assert (
+            history_row["reviewed_at"] is not None and history_row["review_note"] == "partial pick"
+        )
         assert mapped_row["mapping_status"] == "mapped"
         assert mapped_row["match_method"] == "manual_selection"
         assert mapped_row["confidence"] == "high" and mapped_row["review_status"] == "approved"
@@ -889,7 +1079,9 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
         assert all_selected["summary"]["matched_count"] == 6
 
         # --- R4 select a skill outside original candidates: all candidates become history ---
-        resp = _review(client, set_id, row_r4c["id"], {"action": "select", "skill_ids": [fastapi_id]})
+        resp = _review(
+            client, set_id, row_r4c["id"], {"action": "select", "skill_ids": [fastapi_id]}
+        )
         assert resp.status_code == 200, resp.text
         outside = resp.json()
         assert len(outside["rows"]) == 2
@@ -905,7 +1097,12 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
 
         # --- R5 manual map via select ---
         redis_id = skills["backend.redis"]["id"]
-        resp = _review(client, set_id, row_r5["id"], {"action": "select", "skill_ids": [redis_id], "note": "manual map"})
+        resp = _review(
+            client,
+            set_id,
+            row_r5["id"],
+            {"action": "select", "skill_ids": [redis_id], "note": "manual map"},
+        )
         assert resp.status_code == 200, resp.text
         mapped5 = resp.json()
         assert len(mapped5["rows"]) == 1
@@ -931,11 +1128,18 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
         }
 
         # --- confirm validations ---
-        for bad_body in ({"extra": 1}, {"expected_updated_at": None}, {"expected_updated_at": "2026-12-19T00:00:00"}, {"expected_updated_at": "nope"}):
+        for bad_body in (
+            {"extra": 1},
+            {"expected_updated_at": None},
+            {"expected_updated_at": "2026-12-19T00:00:00"},
+            {"expected_updated_at": "nope"},
+        ):
             resp = _confirm(client, set_id, bad_body)
             assert resp.status_code == 422, (bad_body, resp.text)
             assert resp.json()["code"] == "validation_error"
-        assert client.post(f"/api/v1/skill-mapping-sets/{set_id}/confirm", json={}).status_code == 422
+        assert (
+            client.post(f"/api/v1/skill-mapping-sets/{set_id}/confirm", json={}).status_code == 422
+        )
         resp = _confirm(client, set_id, {"expected_updated_at": stale})
         assert resp.status_code == 409 and resp.json()["code"] == "version_conflict"
         current = _get_set(client, set_id)
@@ -961,14 +1165,18 @@ def test_m2_review_state_machine_and_confirm(engine: Engine) -> None:
         detail = _get_set(client, set_id)
         assert detail["status"] == "active"
         assert len(detail["rows"]) == 11
-        versions = client.get(f"/api/v1/jd-analyses/{analysis_id}/skill-mappings?status=active").json()["items"]
+        versions = client.get(
+            f"/api/v1/jd-analyses/{analysis_id}/skill-mappings?status=active"
+        ).json()["items"]
         assert [item["id"] for item in versions] == [set_id]
 
 
 def test_m2_confirm_gates_staleness_and_active_supersede(engine: Engine) -> None:
     with _client(engine) as client:
         # needs_review blocks confirm
-        analysis = _create_analysis(engine, [{"name": "fastapi 框架"}, {"name": "未知要求 " + uuid.uuid4().hex[:6]}])
+        analysis = _create_analysis(
+            engine, [{"name": "fastapi 框架"}, {"name": "未知要求 " + uuid.uuid4().hex[:6]}]
+        )
         generated = _generate(client, analysis)
         assert generated.status_code == 201
         s = generated.json()
@@ -991,7 +1199,10 @@ def test_m2_confirm_gates_staleness_and_active_supersede(engine: Engine) -> None
         assert resp.json()["code"] == "catalog_snapshot_stale"
         details = resp.json().get("details", {})
         assert details.get("expected_catalog_snapshot_hash") == set2["catalog_snapshot_hash"]
-        assert details.get("current_catalog_snapshot_hash") and details["current_catalog_snapshot_hash"] != set2["catalog_snapshot_hash"]
+        assert (
+            details.get("current_catalog_snapshot_hash")
+            and details["current_catalog_snapshot_hash"] != set2["catalog_snapshot_hash"]
+        )
         assert _get_set(client, set2["id"])["status"] == "draft"
         # regenerate and confirm succeeds; old draft superseded
         g2b = _generate(client, analysis2)
@@ -1013,14 +1224,26 @@ def test_m2_confirm_gates_staleness_and_active_supersede(engine: Engine) -> None
         assert resp.status_code == 409 and resp.json()["code"] == "version_conflict"
         resp = _confirm(client, set2c["id"])
         assert resp.status_code == 200, resp.text
-        versions = client.get(f"/api/v1/jd-analyses/{analysis2}/skill-mappings?status=active").json()["items"]
+        versions = client.get(
+            f"/api/v1/jd-analyses/{analysis2}/skill-mappings?status=active"
+        ).json()["items"]
         assert len(versions) == 1 and versions[0]["id"] == set2c["id"]
         old = _get_set(client, set2b["id"])
         assert old["status"] == "superseded" and old["confirmed_at"] is not None
         # description-only change does not stale a draft (R10)
         user_skill = created_skill
-        skill_record = client.get(f"/api/v1/skills?status=all&q={user_skill['skill_key']}").json()["items"][0]
-        analysis3 = _create_analysis(engine, [{"capability_key": skill_record["skill_key"], "name": "描述变更要求 " + uuid.uuid4().hex[:6]}])
+        skill_record = client.get(f"/api/v1/skills?status=all&q={user_skill['skill_key']}").json()[
+            "items"
+        ][0]
+        analysis3 = _create_analysis(
+            engine,
+            [
+                {
+                    "capability_key": skill_record["skill_key"],
+                    "name": "描述变更要求 " + uuid.uuid4().hex[:6],
+                }
+            ],
+        )
         g3 = _generate(client, analysis3)
         assert g3.status_code == 201
         set3 = g3.json()
@@ -1035,7 +1258,10 @@ def test_m2_confirm_gates_staleness_and_active_supersede(engine: Engine) -> None
         assert resp.json()["status"] == "active"
         # unknown set / missing key
         assert _confirm(client, str(uuid.uuid4())).status_code == 404
-        assert client.post(f"/api/v1/skill-mapping-sets/{set3['id']}/confirm", json={}).status_code == 422
+        assert (
+            client.post(f"/api/v1/skill-mapping-sets/{set3['id']}/confirm", json={}).status_code
+            == 422
+        )
 
 
 def test_m2_integrity_anomaly_gate_and_recovery(engine: Engine) -> None:
@@ -1072,9 +1298,7 @@ def test_m2_integrity_anomaly_gate_and_recovery(engine: Engine) -> None:
             set_id = set_json["id"]
             detail = _get_set(client, set_id)
             anomaly_rows = [
-                row
-                for row in detail["rows"]
-                if row["match_basis"].get("integrity_anomaly") is True
+                row for row in detail["rows"] if row["match_basis"].get("integrity_anomaly") is True
             ]
             assert len(anomaly_rows) == 1
             anomaly = anomaly_rows[0]
@@ -1092,7 +1316,9 @@ def test_m2_integrity_anomaly_gate_and_recovery(engine: Engine) -> None:
             assert anomaly["requirement_id"] in resp.json()["details"]["anomaly_requirement_ids"]
             other_row = next(row for row in detail["rows"] if row["id"] != anomaly["id"])
             normal_id = _all_skills(engine)["backend.redis"]["id"]
-            resp = _review(client, set_id, other_row["id"], {"action": "select", "skill_ids": [normal_id]})
+            resp = _review(
+                client, set_id, other_row["id"], {"action": "select", "skill_ids": [normal_id]}
+            )
             assert resp.status_code == 409 and resp.json()["code"] == "catalog_integrity_anomaly"
             assert _get_set(client, set_id)["rows"] == before["rows"]
             assert _get_set(client, set_id)["content_fingerprint"] == before["content_fingerprint"]
@@ -1101,7 +1327,8 @@ def test_m2_integrity_anomaly_gate_and_recovery(engine: Engine) -> None:
             assert resp.status_code == 409, resp.text
             assert resp.json()["code"] == "catalog_integrity_anomaly"
             assert _get_set(client, set_id)["status"] == "draft"
-            # remove dirty duplicate and regenerate -> healthy version; old anomaly draft stays superseded
+            # remove dirty duplicate and regenerate -> healthy version;
+            # old anomaly draft stays superseded
             with Session(engine) as session:
                 row = session.get(SkillCatalog, uuid.UUID(duplicate_id))
                 assert row is not None
@@ -1113,8 +1340,14 @@ def test_m2_integrity_anomaly_gate_and_recovery(engine: Engine) -> None:
             assert healthy["version"] == 2
             assert _get_set(client, set_id)["status"] == "superseded"
             healthy_rows = _get_set(client, healthy["id"])["rows"]
-            assert all(row["match_basis"].get("integrity_anomaly") is not True for row in healthy_rows)
-            r2row = next(row for row in healthy_rows if row["mapping_status"] == "mapped" and row["match_method"] == "exact_name")
+            assert all(
+                row["match_basis"].get("integrity_anomaly") is not True for row in healthy_rows
+            )
+            r2row = next(
+                row
+                for row in healthy_rows
+                if row["mapping_status"] == "mapped" and row["match_method"] == "exact_name"
+            )
             assert r2row["match_method"] == "exact_name"
             resp = _confirm(client, healthy["id"])
             assert resp.status_code == 200, resp.text
@@ -1134,10 +1367,18 @@ def test_m2_review_select_rollback_and_deprecated_target(engine: Engine) -> None
     with _client(engine) as client:
         good = _create_user_skill(client)
         bad = _create_user_skill(client)
-        assert client.post(f"/api/v1/skills/{bad['id']}/deprecate", headers={"Idempotency-Key": _key()}).status_code == 200
+        assert (
+            client.post(
+                f"/api/v1/skills/{bad['id']}/deprecate", headers={"Idempotency-Key": _key()}
+            ).status_code
+            == 200
+        )
         analysis = _create_analysis(
             engine,
-            [{"name": "补映射要求一 " + uuid.uuid4().hex[:6]}, {"name": "补映射要求二 " + uuid.uuid4().hex[:6]}],
+            [
+                {"name": "补映射要求一 " + uuid.uuid4().hex[:6]},
+                {"name": "补映射要求二 " + uuid.uuid4().hex[:6]},
+            ],
         )
         generated = _generate(client, analysis)
         assert generated.status_code == 201
@@ -1167,7 +1408,10 @@ def test_m2_review_select_rollback_and_deprecated_target(engine: Engine) -> None
 
 
 def test_m2_concurrent_generate_and_review_same_key(engine: Engine) -> None:
-    analysis = _create_analysis(engine, [{"capability_key": "programming.python", "name": "并发要求 " + uuid.uuid4().hex[:6]}])
+    analysis = _create_analysis(
+        engine,
+        [{"capability_key": "programming.python", "name": "并发要求 " + uuid.uuid4().hex[:6]}],
+    )
     with _client(engine) as client:
         key = _key()
         results: list[tuple[int, dict[str, Any]]] = []
@@ -1211,7 +1455,9 @@ def test_m2_concurrent_generate_and_review_same_key(engine: Engine) -> None:
         assert all(code == 200 for code, _ in review_results), review_results
         assert len({payload["rows"][0]["id"] for _, payload in review_results}) == 1
         # different-key concurrent review: exactly one succeeds, others 409
-        analysis3 = _create_analysis(engine, [{"name": "fastapi 框架", "capability_key": "conc_" + uuid.uuid4().hex[:6]}])
+        analysis3 = _create_analysis(
+            engine, [{"name": "fastapi 框架", "capability_key": "conc_" + uuid.uuid4().hex[:6]}]
+        )
         g3 = _generate(client, analysis3)
         assert g3.status_code == 201
         set3 = g3.json()["id"]

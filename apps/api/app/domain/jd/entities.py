@@ -77,9 +77,7 @@ class Job(Base):
     title: Mapped[str | None] = mapped_column(String(200), nullable=True)
     company: Mapped[str | None] = mapped_column(String(200), nullable=True)
     source_url: Mapped[str | None] = mapped_column(Text, nullable=True)
-    status: Mapped[str] = mapped_column(
-        String(20), nullable=False, default=JobStatus.ACTIVE.value
-    )
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default=JobStatus.ACTIVE.value)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow
     )
@@ -135,9 +133,7 @@ class Run(Base):
         Uuid(as_uuid=True), ForeignKey("job_revisions.id", ondelete="RESTRICT"), nullable=False
     )
     workflow: Mapped[str] = mapped_column(String(100), nullable=False)
-    status: Mapped[str] = mapped_column(
-        String(20), nullable=False, default=RunStatus.QUEUED.value
-    )
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default=RunStatus.QUEUED.value)
     provider: Mapped[str | None] = mapped_column(String(100), nullable=True)
     model: Mapped[str | None] = mapped_column(String(150), nullable=True)
     prompt_version: Mapped[str | None] = mapped_column(String(30), nullable=True)

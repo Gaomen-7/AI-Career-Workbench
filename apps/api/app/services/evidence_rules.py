@@ -63,9 +63,7 @@ REJECTED_SENSITIVE_BASENAMES: frozenset[str] = frozenset(
     {"id_rsa", "id_ed25519", "id_ecdsa", "id_dsa"}
 )
 
-_BIDI_CONTROLS: frozenset[int] = frozenset(
-    [*range(0x202A, 0x202F), *range(0x2066, 0x206A)]
-)
+_BIDI_CONTROLS: frozenset[int] = frozenset([*range(0x202A, 0x202F), *range(0x2066, 0x206A)])
 _ASCII_WHITESPACE = " \t\n\r\x0b\x0c"
 
 
@@ -80,9 +78,7 @@ def evidence_payload(evidence: EngineeringEvidence) -> dict[str, Any]:
         "repository_id": (
             str(evidence.repository_id) if evidence.repository_id is not None else None
         ),
-        "snapshot_id": (
-            str(evidence.snapshot_id) if evidence.snapshot_id is not None else None
-        ),
+        "snapshot_id": (str(evidence.snapshot_id) if evidence.snapshot_id is not None else None),
         "commit_sha": evidence.commit_sha,
         "source_type": evidence.source_type,
         "evidence_type": evidence.evidence_type,

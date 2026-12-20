@@ -82,9 +82,9 @@ def _contribution_summary(item: ProjectContribution) -> dict[str, Any]:
 
 
 def _serialize(body: dict[str, Any]) -> bytes:
-    return json.dumps(
-        body, ensure_ascii=False, separators=(",", ":"), allow_nan=False
-    ).encode("utf-8")
+    return json.dumps(body, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
 
 
 def _pop_oldest(items: list[_KeyedItem]) -> bool:
@@ -98,9 +98,7 @@ def _pop_oldest(items: list[_KeyedItem]) -> bool:
     return True
 
 
-def build_dossier(
-    session: Session, settings: Settings, project_id: UUID
-) -> bytes:
+def build_dossier(session: Session, settings: Settings, project_id: UUID) -> bytes:
     project = projects_repo.get_project(session, project_id)
     if project is None:
         raise ProjectNotFoundError()
@@ -174,8 +172,7 @@ def build_dossier(
         )
     )
     evidence_keyed = [
-        _KeyedItem(row.created_at, str(row.id), evidence_payload(row))
-        for row in evidence_rows
+        _KeyedItem(row.created_at, str(row.id), evidence_payload(row)) for row in evidence_rows
     ]
     evidence_total = int(
         session.scalar(
@@ -185,9 +182,7 @@ def build_dossier(
         )
         or 0
     )
-    source_type_counts: dict[str, int] = {
-        member.value: 0 for member in EvidenceSourceType
-    }
+    source_type_counts: dict[str, int] = {member.value: 0 for member in EvidenceSourceType}
     count_rows = session.execute(
         select(EngineeringEvidence.source_type, func.count())
         .where(EngineeringEvidence.project_id == project_id)
@@ -225,8 +220,7 @@ def build_dossier(
         )
     )
     audit_history = [
-        _KeyedItem(row.created_at, str(row.id), _audit_summary(row))
-        for row in audit_rows
+        _KeyedItem(row.created_at, str(row.id), _audit_summary(row)) for row in audit_rows
     ]
     audit_partition: dict[str, Any] = {
         "latest_confirmed": (
@@ -283,9 +277,7 @@ def build_dossier(
             group["items"] = [item.payload for item in snapshot_items_by_group[index]]
         evidence_partition["items"] = [item.payload for item in evidence_keyed]
         audit_partition["history"] = [item.payload for item in audit_history]
-        contribution_partition["history"] = [
-            item.payload for item in contribution_history
-        ]
+        contribution_partition["history"] = [item.payload for item in contribution_history]
         return {
             "project": _project_payload(project),
             "repositories": repositories_payload,
@@ -300,11 +292,7 @@ def build_dossier(
     budget = settings.p2_dossier_max_bytes
     while len(raw) > budget:
         # P1: remove globally oldest snapshot summary across repositories
-        candidates = [
-            item
-            for group_items in snapshot_items_by_group
-            for item in group_items
-        ]
+        candidates = [item for group_items in snapshot_items_by_group for item in group_items]
         if candidates:
             oldest = min(candidates, key=lambda i: (i.created_at, i.id_str))
             for group_items in snapshot_items_by_group:
@@ -328,8 +316,6 @@ def build_dossier(
             repositories_payload.pop()
             truncation["repositories"] = True
         else:
-            raise AppError(
-                "internal_error", "Dossier exceeds size budget", 500
-            )
+            raise AppError("internal_error", "Dossier exceeds size budget", 500)
         raw = _serialize(_body())
     return raw

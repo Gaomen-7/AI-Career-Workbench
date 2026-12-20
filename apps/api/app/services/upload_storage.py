@@ -59,9 +59,7 @@ _MAX_JOURNAL_LINE_BYTES: Final = 512
 
 class UploadStorageUnavailableError(AppError):
     def __init__(self) -> None:
-        super().__init__(
-            "upload_storage_unavailable", "Upload storage is unavailable", 503
-        )
+        super().__init__("upload_storage_unavailable", "Upload storage is unavailable", 503)
 
 
 class UploadStorageFullError(AppError):
@@ -344,9 +342,7 @@ def _valid_storage_id(name: str) -> str | None:
     return stem if str(parsed) == stem else None
 
 
-def _iter_final_files(
-    upload_root: Path, active_upload_ids: set[str]
-) -> tuple[int, int]:
+def _iter_final_files(upload_root: Path, active_upload_ids: set[str]) -> tuple[int, int]:
     """Return (committed_bytes, ignored_count). Never follows links; any
     link/reparse under business paths -> fail-closed. Orphan temp files
     (tmp-<upload_id>.part with no live reservation holder) are counted in
@@ -538,9 +534,7 @@ def release_reservation(reservation: Reservation) -> None:
 # ---------------------------------------------------------------------------
 
 
-def write_temp_file(
-    upload_root: Path, upload_id: str, storage_id: str, data: bytes
-) -> Path:
+def write_temp_file(upload_root: Path, upload_id: str, storage_id: str, data: bytes) -> Path:
     shard = upload_root / storage_id[:2]
     _ensure_safe_dir(upload_root, shard)
     tmp = shard / f"tmp-{upload_id}.part"
@@ -907,9 +901,7 @@ def _cleanup_tmp_files(upload_root: Path) -> None:
                 logger.warning("failed to clean temp upload file %s", name)
 
 
-def _reconcile_candidate(
-    engine: Engine, upload_root: Path, storage_id: str
-) -> str | None:
+def _reconcile_candidate(engine: Engine, upload_root: Path, storage_id: str) -> str | None:
     """Reconcile one journal candidate under the transaction-termination proof.
 
     PostgreSQL transaction-scoped advisory locks are released only when the

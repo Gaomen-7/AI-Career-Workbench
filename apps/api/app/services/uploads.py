@@ -69,9 +69,7 @@ MAX_PART_HEADER_BYTES: Final = 16 * 1024
 MAX_PART_HEADER_LINES: Final = 64
 _MAX_TRANSPORT_PADDING: Final = 64
 _BOUNDARY_MAX_LENGTH: Final = 200
-_ALLOWED_FORM_FIELDS: Final = frozenset(
-    {"evidence_type", "title", "description", "locator_json"}
-)
+_ALLOWED_FORM_FIELDS: Final = frozenset({"evidence_type", "title", "description", "locator_json"})
 _EVIDENCE_TYPES: Final = frozenset(member.value for member in EvidenceType)
 logger = logging.getLogger(__name__)
 
@@ -119,11 +117,7 @@ def _extract_boundary(content_type: str | None) -> bytes:
     msg = Message()
     msg["content-type"] = content_type
     boundary = msg.get_param("boundary", header="content-type")
-    if (
-        not isinstance(boundary, str)
-        or boundary == ""
-        or len(boundary) > _BOUNDARY_MAX_LENGTH
-    ):
+    if not isinstance(boundary, str) or boundary == "" or len(boundary) > _BOUNDARY_MAX_LENGTH:
         raise validation_error()
     try:
         return boundary.encode("latin-1")
@@ -146,9 +140,7 @@ def _skip_transport_padding(body: bytes, pos: int) -> int | None:
     return None
 
 
-def _classify_delimiter_line(
-    body: bytes, idx: int, dash_boundary: bytes
-) -> tuple[str, int] | None:
+def _classify_delimiter_line(body: bytes, idx: int, dash_boundary: bytes) -> tuple[str, int] | None:
     """Classify a line-start occurrence of `--boundary` at `idx`.
 
     - ("open", next_pos): part delimiter line `--boundary` + optional linear
@@ -188,11 +180,7 @@ def _classify_delimiter_line(
 
 
 def _is_line_start(body: bytes, idx: int) -> bool:
-    return (
-        idx == 0
-        or body[idx - 2 : idx] == b"\r\n"
-        or (idx >= 1 and body[idx - 1 : idx] == b"\n")
-    )
+    return idx == 0 or body[idx - 2 : idx] == b"\r\n" or (idx >= 1 and body[idx - 1 : idx] == b"\n")
 
 
 def _find_initial_delimiter(body: bytes, dash_boundary: bytes) -> tuple[str, int]:
@@ -312,9 +300,7 @@ def parse_multipart_parts(body: bytes, content_type: str | None) -> list[Multipa
         pos = next_pos
 
 
-def parse_upload_body(
-    body: bytes, content_type: str | None, max_file_bytes: int
-) -> ParsedUpload:
+def parse_upload_body(body: bytes, content_type: str | None, max_file_bytes: int) -> ParsedUpload:
     parts = parse_multipart_parts(body, content_type)
     file_parts: list[MultipartPart] = []
     fields: dict[str, str] = {}

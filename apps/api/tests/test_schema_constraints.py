@@ -293,7 +293,25 @@ def test_p1_and_p2_business_tables_exist(engine: Engine) -> None:
     # constraint tests below are untouched.
     names = set(inspect(engine).get_table_names())
     assert P1_TABLES <= names
-    assert names - P1_TABLES == {"alembic_version"} | P2_TABLES
+    # P3.1 adds migrations 0007-0009 (14 P3 tables, frozen D05/D03 schema);
+    # the exact-set assertion is extended, not weakened.
+    p3_tables = {
+        "career_profiles",
+        "career_profile_revisions",
+        "education_records",
+        "work_experience_records",
+        "career_goals",
+        "skill_catalog",
+        "profile_skills",
+        "skill_assessments",
+        "career_skill_evidence",
+        "jd_skill_mapping_sets",
+        "jd_requirement_skill_mappings",
+        "gap_analyses",
+        "gap_analysis_items",
+        "gap_recommendations",
+    }
+    assert names - P1_TABLES == {"alembic_version"} | P2_TABLES | p3_tables
 
 
 def test_column_types_and_nullability(engine: Engine) -> None:

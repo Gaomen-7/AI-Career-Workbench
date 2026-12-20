@@ -35,9 +35,7 @@ class EvidenceDeclarationRequest(BaseModel):
     locator_json: dict[str, Any] = Field(default_factory=dict)
     repository_id: UUID | None = None
     snapshot_id: UUID | None = None
-    commit_sha: Annotated[
-        str, Field(pattern=r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
-    ] | None = None
+    commit_sha: Annotated[str, Field(pattern=r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")] | None = None
 
 
 @router.post("/projects/{project_id}/evidence", status_code=201)

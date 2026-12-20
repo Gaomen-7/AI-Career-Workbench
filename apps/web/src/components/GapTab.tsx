@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   p3Api,
-  type GapAnalysisDetail,
+  type GapAnalysisDetailResponse,
   type GapAnalysisSummary,
 } from "@/lib/api";
 import { Badge, EmptyState, ErrorBanner, Field, Notice, Panel } from "@/components/ui";
@@ -20,7 +20,7 @@ export default function GapTab() {
   const [jdAnalysisId, setJdAnalysisId] = useState("");
   const [analyses, setAnalyses] = useState<GapAnalysisSummary[]>([]);
   const [selectedId, setSelectedId] = useState("");
-  const [detail, setDetail] = useState<GapAnalysisDetail | null>(null);
+  const [detail, setDetail] = useState<GapAnalysisSummary & { freshness?: Record<string, unknown> } | null>(null);
   const [items, setItems] = useState<Array<Record<string, unknown>>>([]);
   const [recommendations, setRecommendations] = useState<Array<Record<string, unknown>>>([]);
   const [snapshot, setSnapshot] = useState<Record<string, unknown> | null>(null);
@@ -49,9 +49,15 @@ export default function GapTab() {
       const [detailResult, itemsResult, recsResult] = await Promise.all([
         p3Api.getGapAnalysis(gapId, true),
         p3Api.listGapItems(gapId, { includeRejectedHistory: rejected }),
-        p3Api.listGapRecommendations(gapId),
-      ]);
-      setDetail(detailResult);
+      p3Api.listGapRecommendations(gapId),
+    ]);
+      const envelope = detailResult as GapAnalysisDetailResponse;
+      // Frozen API contract: detail is returned inside the { analysis, ... } envelope.
+      setDetail({
+        ...envelope.analysis,
+        summary: envelope.summary ?? envelope.analysis.summary,
+        ...(envelope.freshness ? { freshness: envelope.freshness } : {}),
+      });
       setItems(itemsResult.items);
       setRecommendations(recsResult.items);
     } catch (err) {

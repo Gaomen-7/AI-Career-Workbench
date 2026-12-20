@@ -404,8 +404,29 @@ class TestAnalysesRepository:
         assert session.scalar(
             select(func.count()).select_from(JdAnalysis).where(JdAnalysis.job_revision_id == rev.id)
         ) == 0
-        assert session.scalar(select(func.count()).select_from(Requirement)) == 0
-        assert session.scalar(select(func.count()).select_from(RequirementEvidence)) == 0
+        # workbench_test is shared across test modules; scope the no-write
+        # assertion to this revision's analyses (Requirement rows are immutable
+        # and FK-linked to an analysis, so any write would be visible here).
+        analysis_ids = select(JdAnalysis.id).where(JdAnalysis.job_revision_id == rev.id)
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(Requirement)
+                .where(Requirement.analysis_id.in_(analysis_ids))
+            )
+            == 0
+        )
+        requirement_ids = select(Requirement.id).where(
+            Requirement.analysis_id.in_(analysis_ids)
+        )
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(RequirementEvidence)
+                .where(RequirementEvidence.requirement_id.in_(requirement_ids))
+            )
+            == 0
+        )
 
     def test_midwrite_failure_rolls_back_whole_bundle(
         self, session: Session, monkeypatch: pytest.MonkeyPatch
@@ -429,8 +450,26 @@ class TestAnalysesRepository:
         assert session.scalar(
             select(func.count()).select_from(JdAnalysis).where(JdAnalysis.job_revision_id == rev.id)
         ) == 0
-        assert session.scalar(select(func.count()).select_from(Requirement)) == 0
-        assert session.scalar(select(func.count()).select_from(RequirementEvidence)) == 0
+        analysis_ids = select(JdAnalysis.id).where(JdAnalysis.job_revision_id == rev.id)
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(Requirement)
+                .where(Requirement.analysis_id.in_(analysis_ids))
+            )
+            == 0
+        )
+        requirement_ids = select(Requirement.id).where(
+            Requirement.analysis_id.in_(analysis_ids)
+        )
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(RequirementEvidence)
+                .where(RequirementEvidence.requirement_id.in_(requirement_ids))
+            )
+            == 0
+        )
 
     def test_state_primitives(self, session: Session) -> None:
         job = jobs_repo.create_job(session, JobCreate())

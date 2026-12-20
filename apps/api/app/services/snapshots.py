@@ -352,9 +352,7 @@ def import_snapshot(
                             size_bytes=entry.size_bytes,
                             is_symlink=entry.is_symlink,
                             is_submodule=entry.is_submodule,
-                            content_inspection_status=(
-                                ContentInspectionStatus.NOT_INSPECTED.value
-                            ),
+                            content_inspection_status=(ContentInspectionStatus.NOT_INSPECTED.value),
                             created_at=now,
                             updated_at=now,
                         )

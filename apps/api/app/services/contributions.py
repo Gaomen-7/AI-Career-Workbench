@@ -50,9 +50,7 @@ def _contribution_payload(item: ProjectContribution) -> dict[str, Any]:
         "project_id": str(item.project_id),
         "version_number": item.version_number,
         "parent_contribution_id": (
-            str(item.parent_contribution_id)
-            if item.parent_contribution_id is not None
-            else None
+            str(item.parent_contribution_id) if item.parent_contribution_id is not None else None
         ),
         "responsibility_area": item.responsibility_area,
         "claimed_tasks": list(item.claimed_tasks),
@@ -70,9 +68,7 @@ def _contribution_payload(item: ProjectContribution) -> dict[str, Any]:
 
 
 def _cross_project_error() -> AppError:
-    return AppError(
-        "cross_project_reference", "Reference is outside this project", 422
-    )
+    return AppError("cross_project_reference", "Reference is outside this project", 422)
 
 
 def create_contribution(

@@ -65,9 +65,7 @@ def _now() -> datetime:
 
 
 def _cross_project_error() -> AppError:
-    return AppError(
-        "cross_project_reference", "Reference is outside this project", 422
-    )
+    return AppError("cross_project_reference", "Reference is outside this project", 422)
 
 
 def _audit_payload(audit: ProjectAudit) -> dict[str, Any]:
@@ -148,8 +146,7 @@ def build_input_manifest(
             .order_by(GitSnapshot.repository_id, GitSnapshot.created_at, GitSnapshot.id)
         )
         snapshot_refs = [
-            {"snapshot_id": str(snap.id), "commit_sha": snap.commit_sha}
-            for snap in snapshots
+            {"snapshot_id": str(snap.id), "commit_sha": snap.commit_sha} for snap in snapshots
         ]
     evidence_ids = sorted(str(ev.id) for ev in evidences)
     hashes = {str(ev.id): ev.content_hash for ev in evidences}
@@ -250,9 +247,7 @@ def create_audit(
                 if output is not None and not fixture_failed:
                     link_rows = fixture_provider.links_from_output(output)
                     try:
-                        fixture_provider.validate_audit_links(
-                            output, {str(row.id) for row in rows}
-                        )
+                        fixture_provider.validate_audit_links(output, {str(row.id) for row in rows})
                     except ValueError as exc:
                         raise AppError(
                             "internal_error", "Audit link consistency failed", 500
