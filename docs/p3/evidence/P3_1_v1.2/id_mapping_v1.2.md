@@ -1,6 +1,6 @@
-# P3.1 v1.2 已执行逐 ID 验收映射表（G01–G07-N01）
+# P3.1 v1.2 已执行逐 ID 验收映射表（G01–G07-N01、G07-B03）
 
-- 说明：G01–G06 为阶段一 105 个 ID 级验收节点；T-D05-G07-N01 为阶段二新节点；节点执行时由 apps/api/tests/d05_support.py 写入 id_logs/gNN.jsonl 结构化证据。
+- 说明：G01–G06 为阶段一 105 个 ID 级验收节点；T-D05-G07-N01 为阶段二新节点；T-D05-G07-B03 为阶段四数据生命周期矩阵节点（2026-12-21 补执行，apps/api/tests/test_d05_g07_b03.py）；节点执行时由 apps/api/tests/d05_support.py 写入 id_logs/gNN.jsonl 结构化证据。
 
 | D05 ID | 测试节点 | 结果 | 退出码 | 证据 |
 |---|---|---|---|---|
@@ -110,3 +110,4 @@
 | T-D05-G06-P02 | apps/api/tests/test_d05_g06.py::test_d05_g06_p02_year_1000_and_9999_boundaries | PASS | 0 | id_logs/g06.jsonl#T-D05-G06-P02 |
 | T-D05-G06-P03 | apps/api/tests/test_d05_g06.py::test_d05_g06_p03_four_state_case_set_matches_d01 | PASS | 0 | id_logs/g06.jsonl#T-D05-G06-P03 |
 | T-D05-G07-N01 | apps/api/tests/test_d05_g07_n01.py::test_d05_g07_n01_service_and_db_check_consistency_matrix | PASS | 0 | id_logs/g07.jsonl#T-D05-G07-N01 |
+| T-D05-G07-B03 | apps/api/tests/test_d05_g07_b03.py::test_d05_g07_b03_data_lifecycle_matrix | PASS | 0 | id_logs/g07.jsonl#T-D05-G07-B03 |

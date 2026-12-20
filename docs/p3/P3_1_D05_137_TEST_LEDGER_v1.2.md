@@ -1,16 +1,16 @@
 # P3.1 D05 R1.4 — 137 项测试 ID 台账 v1.2
 
-- v1.2 生成时间：2026-12-21（阶段一 G01–G06 逐 ID 验收、阶段二 G07-N01 补齐全矩阵已完成；阶段三～五未执行）。
-- 依据：docs/p3/P3_1_HANDOFF_UPDATE_v1.0.md（内部 v2.0）、D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md；基线交接提交 4bf83a8，实际 HEAD ba6703f（未执行 Git 写操作）。
+- v1.2 生成时间：2026-12-21（阶段一 G01–G06 逐 ID 验收、阶段二 G07-N01 补齐全矩阵、阶段四 G07-B03 数据生命周期矩阵已完成；阶段三/五未执行）。
+- 依据：docs/p3/P3_1_HANDOFF_UPDATE_v1.0.md（内部 v2.2）、D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md；基线交接提交 4bf83a8；阶段一/二变更提交 4227afd（用户授权）；阶段四结果当前工作树未提交。
 - 环境：PostgreSQL 17.12，current_database()=workbench_test（docs/p3/evidence/P3_1_v1.2/env.txt）；Python 3.13.16；pytest 8.4.2。
 - 阶段一命令：cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_d05_g01.py … tests/test_d05_g06.py → 退出码 0；105 passed（105 个 ID 级节点，对应 G01–G06 中 v1.1 为 NOT RUN 的 105 项；G06 既有 5 项 PASS 维持 v1.1 节点映射）；原始输出 phase1_pytest.txt。
 - 阶段一初轮发现 4 项真实 FAIL（T-D05-G01-N07 / G02-N07 / G03-N10 / G05-N04），经用户授权修复实现后复测通过（phase1_fix_rerun.txt：4 passed，退出码 0；105 项全绿）；修复内容与证据见 phase1_report.md。
 - 阶段二命令：cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_d05_g07_n01.py → 退出码 0；1 passed；原始输出 phase2_pytest.txt；矩阵细节见 phase2_report.md。
 - 全量后端回归（含新增测试）：pytest -q tests → 758 passed，退出码 0（full_backend_pytest.txt）。
-- 当前统计：G01–G06 共 110 项 = PASS 110 / FAIL 0；G07 共 27 项 = PASS 23 / BLOCKED 3 / NOT RUN 1（BLOCKED：B01、B02、B03；NOT RUN：I01）；全量 137 项 = PASS 133 / FAIL 0 / BLOCKED 3 / NOT RUN 1。
+- 当前统计：G01–G06 共 110 项 = PASS 110 / FAIL 0；G07 共 27 项 = PASS 24 / BLOCKED 2 / NOT RUN 1（BLOCKED：B01、B02；NOT RUN：I01）；全量 137 项 = PASS 134 / FAIL 0 / BLOCKED 2 / NOT RUN 1。
 - G07-N01 全集合：迁移源 0007–0009 约束名 118 = 数据库约束/唯一索引 118（101 CHECK + 17 UNIQUE）；DB 直写矩阵 128 用例（112 个约束直接报错 + 6 个被报错约束蕴含/子集，名单见 phase2_report.md）；Service/API 30 例 422 且无持久化、无 ledger；M2 review 4 例 422 无 ledger 无行变化；M3 生成器 level 自检 10 组拒绝；DB 直写 item level 0/5/NULL 均被 ck_gap_analysis_items_required_levels 拒绝；requirement_unresolved (NULL,NULL) 合法路径确认 200。
 - 口径说明（阶段一 T-D05-G01-N01）：请求体/路径 owner_id、created_by 注入 → 422 validation_error；查询参数与 HTTP 头按 D05 §7.2 冻结口径「未声明查询参数忽略（FastAPI 默认）」验证为被忽略、owner 取自服务端配置且不写库。
-- 阶段三/四/五：B01/B02 缺独立运维流程批准，保持 BLOCKED；B03 阶段四未执行，保持 BLOCKED；I01 无独立授权，保持 NOT RUN。
+- 阶段三/四/五：B01/B02 缺独立运维流程批准，保持 BLOCKED；B03 阶段四已执行并通过（2026-12-21，phase4_pytest.txt、id_logs/g07.jsonl#T-D05-G07-B03）；I01 无独立授权，保持 NOT RUN。
 
 - 依据：`docs/p3/P3_IMPLEMENTATION_PLAN_R1.4.md` §12.1 / §15.1 与附录 A（137 个唯一 ID）。
 - 任务书：`D:/Download/P3_1_CODING_D05_137_EXECUTION_TASKBOOK_v1.0.md` §3。
@@ -170,7 +170,7 @@
 | T-D05-G07-N12 | G07 | §10.9 | 反向 | DB 集成/静态 | tests/test_p3_migrations.py::test_p08_p09_and_n08_n12_required_levels_matrix; tests/test_p3_g07_lifecycle_drill.py::test_g07_p08_p09_n08_n12_service_level_matrix | 0/5 数据库拒绝矩阵（R1.2 / R12-01）：非 `requirement_unresolved` 项 (theory,practice) ∈ {(0,3),(3,0),(5,3),(3,5),(0,0),(5,5)} 直接 INSERT/UPDATE（绕过 Service） | PASS | docs/p3/evidence/P3_1_v1.1/g07_pytest.txt; docs/p3/evidence/P3_1_v1.1/full_pytest.txt |
 | T-D05-G07-B01 | G07 | §10.9 | 边界 | — | tests/test_p3_g07_lifecycle_drill.py::test_g07_n06_n07_b01_b02_b03_export_and_clear_drill（范围/计数/空/仅 M1/混合/多 active 演练） | 30 表精确集合；空表/仅 M1/仅 M3/混合数据清除；多 active 画像 owner | BLOCKED | 阻塞：清除范围与计数演练通过；备份与数据库外运维审计档案未实现（P3.0/P3.1 不建备份系统/审计表）。可恢复条件：独立审批的备份/审计运维流程落地后补验。 |
 | T-D05-G07-B02 | G07 | §10.9 | 边界 | — | tests/test_p3_g07_lifecycle_drill.py::test_g07_n06_n07_b01_b02_b03_export_and_clear_drill（哈希/个人数据清除断言） | 清除后 P1/P2/M2/目录内容哈希对比 | BLOCKED | 阻塞：P1/P2/M2/目录哈希一致与个人数据清除断言通过；运维审计档案未实现，无法验证“审计不含个人正文”。可恢复条件：同 B01。 |
-| T-D05-G07-B03 | G07 | §10.9 | 边界 | — | tests/test_p3_g07_lifecycle_drill.py::test_g07_n06_n07_b01_b02_b03_export_and_clear_drill（部分：哈希/M2 ledger/导出副本） | 数据生命周期矩阵（R1.3 / R13-02、R13-04）：正常运行观察自动清理；经 PO 与架构师批准清除 owner 后检查 M1/M3 个人数据图与对应 P3 幂等记录；再检查 M2 共享数据与 M2-09 ledger；检查 M3 快照 `review_note` 副本；比对 P1/P2/M2 源数据哈希与计数；检查导出副本 | BLOCKED | 阻塞：部分演练通过；缺 M2-09 review 完整 {rows,summary}（含 review_note）与 M3 快照 review_note 副本的合成夹具，且未做运行期无自动清理的时域观察。可恢复条件：构造含 review_note 的映射集与 M2-09 ledger 夹具后补齐。 |
+| T-D05-G07-B03 | G07 | §10.9 | 边界 | — | apps/api/tests/test_d05_g07_b03.py::test_d05_g07_b03_data_lifecycle_matrix | 数据生命周期矩阵（R1.3 / R13-02、R13-04）：正常运行观察自动清理；经 PO 与架构师批准清除 owner 后检查 M1/M3 个人数据图与对应 P3 幂等记录；再检查 M2 共享数据与 M2-09 ledger；检查 M3 快照 `review_note` 副本；比对 P1/P2/M2 源数据哈希与计数；检查导出副本 | PASS | docs/p3/evidence/P3_1_v1.2/id_logs/g07.jsonl#T-D05-G07-B03; docs/p3/evidence/P3_1_v1.2/phase4_pytest.txt；阶段四合成夹具：M2-09 review 完整 {rows,summary} 含 review_note 与 ledger 一致/重放一致；M3-07 快照 rejected_candidates review_note 副本；3s 运行期观察+启动 reconcile 不改 DB；多 owner 事务内清除回滚、M2 共享行/ledger、P1/P2 哈希与导出副本不变 |
 | T-D05-G07-N13 | G07 | §10.9 | 反向（静态交叉引用） | — | tests/test_p3_g07_lifecycle_drill.py::test_g07_n13_static_cross_reference | 静态交叉引用测试（R1.4 / R14-01～R14-03）：扫描 §2.1 I-01、§10.7、§10.8、§10.9 及 P3.1 静态交付物（路由表/Repository 接口/迁移 DDL 中的 DELETE/级联） | PASS | docs/p3/evidence/P3_1_v1.1/g07_pytest.txt; docs/p3/evidence/P3_1_v1.1/full_pytest.txt |
 | T-D05-G07-I01 | G07 | §10.9 | 集成 | — | — | 合成数据全量迁移升级+种子导入+导出/清除设计演练（未来，不在 P3.0 执行） | NOT RUN | NOT RUN：设计规格标注“未来，不在 P3.0 执行”；审批/备份/恢复重放链不在 P3.1 授权范围，未建公开工具。 |
 | T-D05-G07-I02 | G07 | §10.9 | 集成 | DB 集成/静态 | tests/test_migration_0002..0006.py（全部通过）+ tests/test_p3_migrations.py（10 passed） | 现有 P2 迁移测试在 0007–0009 加入后运行（P3.1 兼容重构后） | PASS | docs/p3/evidence/P3_1_v1.1/g07_pytest.txt; docs/p3/evidence/P3_1_v1.1/full_pytest.txt |
@@ -197,3 +197,10 @@
 - 明确未做 ID 级验收的组：G01–G06 共 110 项中 105 项保持 `NOT RUN`；其功能由 `test_p3_profiles_api.py` / `test_p3_skills_api.py` / `test_p3_gap_api.py` / `test_p3_gap_pure.py` / `test_p3_m1_pure.py` 等实现测试覆盖并全部通过，但这些节点并非逐 ID 设计的验收断言，故不登记 PASS。
 - G07 剩余 BLOCKED：N01（仅 DB 代表性 CHECK，服务层同集合全矩阵未建）、B01/B02（备份与数据库外运维审计档案未实现）、B03（缺 M2-09 review_note ledger 与 M3 快照 review_note 副本合成夹具及运行期观察）；I01 保持 NOT RUN（未来事项，不在 P3.1 授权范围）。
 - 未修改冻结设计、Registry v1.18、Freeze Manifest、GOV06/07、D01–D05 正文；未新增公开导出/清除端点或 Repository 删除原语；未读取/提交 `.env`/密钥。
+
+## 阶段四补执行说明（2026-12-21）
+
+- 执行命令：`cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp="D:/Project/AI Career Workbench/.scratch/bt_d05" tests/test_d05_g07_b03.py` → **1 passed, 1 warning，退出码 0**（约 6s；原始输出 `docs/p3/evidence/P3_1_v1.2/phase4_pytest.txt`；结构化证据 `id_logs/g07.jsonl#T-D05-G07-B03`）。
+- 新增 `apps/api/tests/test_d05_g07_b03.py::test_d05_g07_b03_data_lifecycle_matrix`：M2-09 review 完整 `{rows, summary}` 响应/ledger 含 `review_note` 与重放一致；M3 快照 `review_note` 副本保留与范围；启动 reconcile + 3s 运行期观察无自动清理；多 owner 事务内清除回滚、M2 共享行/ledger、P1/P2/M2 哈希与导出副本不变。
+- 统计更新：全量 137 项 = **PASS 134 / FAIL 0 / BLOCKED 2 / NOT RUN 1**（G07 27 项 = PASS 24 / BLOCKED 2（B01、B02）/ NOT RUN 1（I01））。
+- 提交状态：阶段一/二 v1.2 变更已按用户授权提交 `4227afd`；阶段四变更留工作树未提交。证据索引见 `docs/p3/evidence/P3_1_v1.2/phase4_report.md`。
