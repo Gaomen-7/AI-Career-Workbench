@@ -744,6 +744,33 @@ def get_revision_detail(
     skills = cast(list[ProfileSkill], children["profile_skills"])
     assessments = cast(list[SkillAssessment], children["skill_assessments"])
     evidence_rows = cast(list[CareerSkillEvidence], children["career_skill_evidence"])
+    # D05 G01-N07: historical dirty rows whose child references point outside this
+    # revision must fail closed instead of being served as a valid revision.
+    skill_row_ids = {skill.id for skill in skills}
+    education_ids = {row.id for row in education_rows_d}
+    work_ids = {row.id for row in work_rows_d}
+    assessment_ids = {row.id for row in assessments}
+    for assessment_row in assessments:
+        if assessment_row.profile_skill_id not in skill_row_ids:
+            raise _err("internal_error", 500)
+    for evidence_row in evidence_rows:
+        if evidence_row.profile_skill_id not in skill_row_ids:
+            raise _err("internal_error", 500)
+        if (
+            evidence_row.education_record_id is not None
+            and evidence_row.education_record_id not in education_ids
+        ):
+            raise _err("internal_error", 500)
+        if (
+            evidence_row.work_experience_record_id is not None
+            and evidence_row.work_experience_record_id not in work_ids
+        ):
+            raise _err("internal_error", 500)
+        if (
+            evidence_row.assessment_id is not None
+            and evidence_row.assessment_id not in assessment_ids
+        ):
+            raise _err("internal_error", 500)
     skill_ids = [skill.skill_id for skill in skills]
     catalog: dict[uuid.UUID, SkillCatalog] = {}
     if skill_ids:

@@ -574,7 +574,14 @@ def _date_context(children: dict[str, list[Any]]) -> list[dict[str, Any]]:
 
 def _assessment_dicts(children: dict[str, list[Any]]) -> dict[str, list[dict[str, Any]]]:
     grouped: dict[str, list[dict[str, Any]]] = {}
+    seen_origins: set[tuple[str, str]] = set()
     for row in children["skill_assessments"]:
+        key = (str(row.profile_skill_id), str(row.assessment_origin))
+        # D05 G05-N04: bypassed duplicate rows (same profile_skill + origin) are an
+        # integrity defect; fail closed instead of silently collapsing them.
+        if key in seen_origins:
+            raise _integrity()
+        seen_origins.add(key)
         grouped.setdefault(str(row.profile_skill_id), []).append(
             {
                 "origin": row.assessment_origin,
@@ -793,6 +800,7 @@ def _validate_analysis_integrity(
     items: list[Any],
     recommendations: list[Any],
     *,
+    jd_analysis: Any,
     profile_skills_by_id: dict[str, Any] | None = None,
 ) -> None:
     try:
@@ -822,6 +830,18 @@ def _validate_analysis_integrity(
         resolutions = mapping["requirements_resolution"]
         if not isinstance(requirements, list) or not isinstance(resolutions, list):
             raise ValueError("lists")
+        # D05 G02-N07: the snapshot jd section digest must be recomputable from
+        # the snapshot's own jd content (requirements) plus the persisted analysis
+        # projection; a tampered requirement field changes the digest and fails closed.
+        recomputed_jd = digest_jd_analysis_content(
+            analysis_schema_version=jd["jd_analysis_schema_version"],
+            analysis_taxonomy_version=jd["jd_analysis_taxonomy_version"],
+            summary_json=jd_analysis.summary_json,
+            unknowns_json=jd_analysis.unknowns_json,
+            requirements=requirements,
+        )
+        if recomputed_jd != jd["jd_analysis_content_digest"]:
+            raise ValueError("jd_content_digest")
         if (
             len(requirements) != analysis.requirement_count
             or len(resolutions) != analysis.requirement_count
@@ -1271,6 +1291,7 @@ def generate_gap_analysis(
         new_analysis.input_snapshot_json,
         persisted_items,
         persisted_recs,
+        jd_analysis=analysis,
         profile_skills_by_id=profile_skills_by_id,
     )
     response = _summary_dto(new_analysis)
@@ -1429,6 +1450,7 @@ def confirm_gap_analysis(
         snapshot,
         items,
         recs,
+        jd_analysis=analysis_inputs,
         profile_skills_by_id=profile_skills_by_id,
     )
     now = _now()

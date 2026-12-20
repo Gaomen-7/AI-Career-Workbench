@@ -31,3 +31,12 @@ def unit_settings() -> Settings:
 @pytest.fixture()
 def client(unit_settings: Settings) -> TestClient:
     return TestClient(create_app(settings=unit_settings))
+
+
+@pytest.hookimpl(hookwrapper=True, tryfirst=True)
+def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo[object]) -> object:
+    """Stash each phase report on the item so autouse evidence fixtures can read the outcome."""
+    outcome = yield
+    rep = outcome.get_result()
+    setattr(item, f"rep_{rep.when}", rep)
+    return None

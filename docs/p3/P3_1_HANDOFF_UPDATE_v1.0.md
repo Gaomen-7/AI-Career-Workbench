@@ -1,99 +1,91 @@
-# P3.1 当前交接记录 v2.0（新会话入口）
+# P3.1 当前交接记录 v2.1（新会话入口）
 
-- 最近更新：2026-12-20T19:45+08:00（上一版 v1.0 快照见 git 历史 `4bf83a8`）。
-- 仓库：`https://github.com/Gaomen-7/AI-Career-Workbench.git`
-- 分支：`main`；本记录生成时 HEAD：`4bf83a845018ef8871174fcfbf76e9f89da3f21d`（短 SHA `4bf83a8`，工作树含本轮未提交修改）。
-- 任务依据：`D:/Download/P3_1_NEXT_EXECUTION_TASKBOOK_v1.0.md`（P3.1 下一阶段执行任务书 v1.0）；上一轮交接 v1.0。
-- 本轮结论：**部分完成（D05 137 = 27 PASS / 0 FAIL / 4 BLOCKED / 106 NOT RUN）**；阶段 A/B/C 已真实执行并取得证据，未达到全量验收；不改变 P3.0 Freeze，不授权 M4。
+- 最近更新：2026-12-21（上一版内部 v2.0 已随提交 ba6703f 入库；v1.1 快照在 4bf83a8）。
+- 仓库：`https://github.com/Gaomen-7/AI-Career-Workbench.git`；分支 `main`；本记录生成时 HEAD：`ba6703f`（工作树含本轮未提交修改）。
+- 任务依据：`D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md`（P3.1 D05 剩余验收任务书 v1.1）；上一版交接 v2.0。
+- 本轮结论：**阶段一（G01–G06 逐 ID 验收，105 个新节点）与阶段二（G07-N01 服务层/DB CHECK 全矩阵）已完成；初轮 4 个 FAIL 经用户授权修复实现并复测通过**。D05 137 = **PASS 133 / FAIL 0 / BLOCKED 3 / NOT RUN 1**，未达到全量验收；不改变 P3.0 Freeze，不授权 M4。
 
 ## 0. 硬约束（新会话必须遵守）
 
-- 数据库只允许 `workbench_test`（PG 17.12，当前容器 `acw-db`，`127.0.0.1:5432`）；不得连接 `workbench`/生产库；不要读取或提交 `.env`、`.env.local` 等密钥文件。
-- Git 写操作需用户明确授权；当前工作树有 43 个已跟踪修改 + 新增测试/文档/证据 + 大量未跟踪本地产物；不要用 `git add .` 或 `git add -A` 盲提（排除 `.scratch/`、根目录 zip/patch/`.sha256`、`apps/api/pytest-of-admin/`、`docs/dev-log` 历史证据等）。
-- 冻结文档、Registry v1.18、Freeze Manifest、GOV06/07、D01–D05 设计正文不得修改。
-- 不得删除或弱化断言、伪造结果或声称未验证项 PASS；PASS 必须对应真实通过的必需断言。
+- 数据库只允许 `workbench_test`（PG 17.12，`127.0.0.1:5432`）；不得连接 `workbench`/生产库；不要读取或提交 `.env`、`.env.local` 等密钥文件。**手动脚本连接必须用 `Settings().test_database_url` 并先 assert `current_database() == workbench_test`（不要用 `get_settings().database_url`，它指向非测试库）。**
+- Git 写操作需用户明确授权；当前工作树：4 个已跟踪修改（`apps/api/app/main.py`、`app/services/career_profiles.py`、`app/services/gap_analyses.py`、`tests/conftest.py`）+ 新增测试/文档/证据 + 大量未跟踪本地产物（`.scratch/`、根目录 zip/patch/`.sha256` 等）。不要用 `git add .` 或 `git add -A` 盲提；排除 `.scratch/`、根目录 zip/patch/`.sha256`、本地产物。
+- 冻结文档、Registry v1.18、Freeze Manifest、GOV06/07、D01–D05 设计正文、ADR、迁移 0001–0009 不得修改。
+- 不得删除或弱化断言、伪造结果或声称未验证项 PASS；PASS 必须对应真实通过的必需断言；无法取得证据登记 BLOCKED/NOT RUN，真实缺陷登记 FAIL。
 - 不得新增公开导出/清除端点或 Repository 删除原语；G07 清除/导出演练只在事务内执行并回滚。
 
-## 1. 最新环境与运行状态（2026-12-20T19:31+08:00 探测）
+## 1. 最新环境与运行状态（2026-12-21 探测）
 
-- PostgreSQL 17.12 可用，`current_database()=workbench_test`。
-- 本轮结束时 API `127.0.0.1:8000`（`/api/v1/health`、`/api/v1/health/db` 均 200）与 Web `127.0.0.1:3000`（`next start`，HTTP 200）在运行；**后台任务可能随会话结束而终止，新会话请按 §5 重启**。
-- 工具链：Node v26.15.0 / npm 12.2.3；Python 3.13.16（`apps/api/.venv`）；pytest 8.4.2；ruff 0.17.7；mypy 2.4.1。无头 Chrome 159（CDP 9222）本轮用于 E2E，非必需常驻。
-- 环境证据：`docs/p3/evidence/P3_1_v1.1/p31_env.txt`。
+- PostgreSQL 17.12 可用，`current_database()=workbench_test`（本轮实测，见 `docs/p3/evidence/P3_1_v1.2/env.txt`）。
+- 本会话未常驻 API/Web 进程：验收全部通过 pytest TestClient 直连应用工厂与 `workbench_test` 完成；如需 API/Web 见 §5 启动方式（v2.0 记录，未在本轮复测）。
+- 工具链：Python 3.13.16（`apps/api/.venv`）；pytest 8.4.2；Node v26.15.0 / npm 12.2.3；ruff 0.17.7；mypy 2.4.1。本会话 DSH 为 danger-full-access、approval 已禁用（不得请求 sandbox escalation）。
+- 测试数据库注意：`workbench_test` 保留大量历史测试数据（技能目录已有数百条 user_created 技能）；本轮 D05 节点全部使用随机 owner 与独立夹具；G01-P03 共享技能校验改为分页读取全部目录（避免 limit=200 截断）。数据库直写矩阵测试必须在单事务内执行并 finally 强制 rollback；克隆技能字典必须把 `aliases_json` 置 `[]`，避免污染目录匹配（本轮曾因首版测试事务提交克隆技能导致 M2 生成完整性异常，已清理）。
 
-## 2. 本轮已完成（阶段 A～E）
+## 2. 本轮已完成（v1.2：阶段一 + 阶段二 + 4 项 FAIL 修复）
 
-### 2.1 交付文档（已写入，未提交）
-- `docs/p3/P3_1_D05_137_TEST_LEDGER_v1.1.md`：137 行固定 ID 终态台账（27 PASS / 0 FAIL / 4 BLOCKED / 106 NOT RUN）。
-- `docs/p3/P3_1_REPAIR_EXECUTION_REPORT_v1.1.md`：阶段 A–E、命令退出码、上游矩阵、文件清单与 SHA-256、剩余风险。
-- `docs/p3/P3_1_IMPLEMENTATION_STATUS_v4.0.md`：最新实施状态。
-- `docs/p3/evidence/P3_1_v1.1/`：原始日志、E2E 网络抓取（95 条 API 请求）、10 张截图、种子日志、环境探测、`file_sha256.txt`（全部修改/新增文件 SHA-256）。
+### 2.1 交付文档（已写入，未提交；v1.1 保留）
+- `docs/p3/P3_1_D05_137_TEST_LEDGER_v1.2.md`：137 行固定 ID 终态台账（PASS 133 / FAIL 0 / BLOCKED 3 / NOT RUN 1）；G01–G06 与 G07-N01 已回填节点与证据路径。
+- `docs/p3/P3_1_REPAIR_EXECUTION_REPORT_v1.2.md`：阶段一/二命令与退出码、数据库与环境、4 个 FAIL 修复记录、G07 BLOCKED/NOT RUN 原因、代码/测试/文档变更、未授权事项与剩余风险。
+- `docs/p3/P3_1_IMPLEMENTATION_STATUS_v5.0.md`：最新实施状态与后续建议。
+- `docs/p3/evidence/P3_1_v1.2/`：`env.txt`、`phase1_pytest.txt`、`phase1_fix_rerun.txt`、`phase2_pytest.txt`、`full_backend_pytest.txt`、`phase1_report.md`、`phase2_report.md`、`id_mapping_v1.2.md`、`id_logs/g01..g07.jsonl`（106 条逐 ID 记录）、`file_sha256.txt`。
 
 ### 2.2 真实结果
-- 后端全量：`pytest -q -p no:cacheprovider`（`workbench_test`）→ **652 passed, 1 warning, 0 failed, 0 skipped**，exit 0（约 114s，2026-12-20T19:27+08:00）。
-- G07 定向：`pytest -q tests/test_p3_migrations.py tests/test_p3_g07_lifecycle_drill.py` → **15 passed**，exit 0。
-- 质量门：`ruff check app tests` exit 0；`ruff format --check app` 96 files formatted exit 0；`mypy app` 96 files 0 errors exit 0。
-- 前端：`gen:i18n` / `check:i18n`（16 files, 0 violations）/ `typecheck:web` / `lint:web` / `build:web` 全 exit 0；`node --test scripts/check-i18n.test.mjs scripts/i18n-runtime.test.mjs` → 18 passed（日志来自修复前同版本测试脚本运行；测试脚本未改）。
-- 真实 Web/API 联调（无头 Chrome CDP，无新增仓库依赖）：主流程 **96 PASS / 0 FAIL**（`p31_ui_e2e.log`），空 owner **5 PASS / 0 FAIL**（`p31_ui_empty.log`）；覆盖 Profile/Skills/Mapping/Gap + Snapshots/Evidence/Audits/Contributions/Dossier，含成功/空态/过滤/错误中文化/时间字节枚举格式/刷新一致性。
-- 合成种子脚本 `.scratch/p31_seed.py`：`E2E ALL PASSED`。
+- 阶段一（G01–G06，105 个 ID 级节点）：`pytest -q -p no:cacheprovider --basetemp=.../bt_d05 tests/test_d05_g01.py … tests/test_d05_g06.py` → **105 passed, 2 warnings，exit 0**（约 35s）。
+- 4 项修复复测：同 4 个原 FAIL 节点 → **4 passed，exit 0**。
+- 阶段二（G07-N01）：`pytest -q -p no:cacheprovider tests/test_d05_g07_n01.py` → **1 passed，exit 0**（约 3s）。
+- 全量后端回归（含新增 106 个 D05 节点）：`pytest -q -p no:cacheprovider tests` → **758 passed, 4 warnings，exit 0**（约 152s）。
+- 阶段二矩阵要点：迁移源 0007–0009 约束名集合 = 数据库 CHECK/UNIQUE 集合 = **118**（101 CHECK + 17 唯一约束/索引，含 10 个部分唯一索引）；DB 直写 128 用例（合法基线步 + 违约束步，SAVEPOINT 回滚），**112 个约束直接报出自身名 + 6 个被更宽 CHECK 蕴含**（`ck_career_profile_revisions_status`、`ck_gap_analyses_status`、`ck_gap_recommendations_reason`、`ck_jd_req_skill_map_review`、`ck_jd_req_skill_map_review_consistency`、`ck_jd_req_skill_map_status`）；Service/API 30 个非法输入 422 且无持久化无 ledger + 合法边界 201；M2 review 4 例 4xx 无 ledger 无行变化；M3 生成器 level 自检 10 组拒绝；真实 item 直写 0/5/NULL 被 `ck_gap_analysis_items_required_levels` 拒绝；`requirement_unresolved` (NULL,NULL) 合法路径 confirm 200。
 
-### 2.3 本轮代码/测试修复（详见报告 §6 与 manifest）
-- `apps/api/app/services/gap_analyses.py`：补齐生成期 required level 1..4 / unresolved (NULL,NULL) 服务端自检（G07 C1/R1.2；非法输出 422 `analysis_integrity_error`，不落库不写 ledger）。
-- 新增 `apps/api/tests/test_p3_g07_lifecycle_drill.py`（5 节点）：P07 种子/空目录边界；P08/P09/N08–N12 Service 拒绝矩阵；N04 事务内只读导出范围/清单哈希；N05 无公开导出/清除端点；N06/N07/B01–B03 部分受控清除演练；N13 静态交叉引用。
-- `apps/web/src/lib/api.ts` + `apps/web/src/components/GapTab.tsx`：修复真实联调发现的 Gap 详情信封未解包（`GET /gap-analyses/{id}` 返回 `{analysis, summary, items, recommendations, limit, offset, freshness?}`），原表现：详情标题/状态/ID/规则版本占位符或“未知状态”，确认/快照请求 `undefined`。
-- `apps/web/src/components/SkillsTab.tsx`：M2-02～05 冻结最小写响应为 `SkillMutationSummary`（id/skill_key/origin/status/updated_at），原代码读取 `created.name`/`updated.name` 致提示占位符；现用本地输入名/列表行名称，不改后端契约。
-- 修正过期/隔离测试（未弱化断言）：`test_db_integration.py` head 期望改 `P3_HEAD_VERSION`（0009）；`test_schema_constraints.py` 精确表集合扩为 P1∪P2∪P3（含 14 张 P3 表）；`test_repositories.py` 两处全局计数断言按本测试 revision 的 analysis 范围化。
-- 质量门修复：`ruff check app tests` 115 errors→0；`ruff format --check app` 32 files→0（31 个 app 文件纯格式 + `gap_analyses.py` 兼功能修复）；`test_p3_skills_api.py`/`test_p3_profiles_api.py`/`test_p3_gap_api.py` 格式化与未使用导入/变量清理；`test_migration_0005.py` 超长行拆行。
+### 2.3 本轮代码/测试修复
+- `apps/api/app/services/career_profiles.py`：`get_revision_detail` 增加同修订归属校验（evidence 的 education_record_id/work_experience_record_id/assessment_id 及 assessment/evidence 的 profile_skill_id），不一致 fail-closed 500 `internal_error`（T-D05-G01-N07）。
+- `apps/api/app/services/gap_analyses.py`：`_validate_analysis_integrity` 增加必填参数 `jd_analysis`（生成与确认两处调用传入），按 `digest_jd_analysis_content` 从快照 `jd.requirements` + 持久化 analysis 的 schema/taxonomy/summary_json/unknowns_json 重算摘要并与快照 `jd_analysis_content_digest` 比对，不一致 422 `analysis_integrity_error`（T-D05-G02-N07）；`_assessment_dicts` 检测 `(profile_skill_id, assessment_origin)` 重复即 `_integrity()` 422（T-D05-G05-N04）。
+- `apps/api/app/main.py`：注册 `OperationalError`/`InterfaceError`/`sqlalchemy.exc.TimeoutError` 异常处理器 → 503 `database_unavailable`（T-D05-G03-N10；事务仍由 `run_in_transaction` 回滚）。
+- `apps/api/tests/conftest.py`：新增 `pytest_runtest_makereport` 钩子（把 report 挂到 item，供证据夹具准确记录 PASS/FAIL；pytest 不会向 fixture 注入测试异常）。
+- 新增测试：`apps/api/tests/d05_support.py`（证据记录器与公共 helper；`note` 仅两参数写键值，否则进 notes 列表）、`d05_web.py`（node + typescript transpile 探测真实前端 i18n 格式器）、`test_d05_g01.py`(15)、`test_d05_g02.py`(23)、`test_d05_g03.py`(25)、`test_d05_g04.py`(16)、`test_d05_g05.py`(15)、`test_d05_g06.py`(11 新节点；5 项沿用 v1.1)、`test_d05_g07_n01.py`(1 全矩阵节点)。
+- 未改前端代码、未改迁移、未改冻结文档。
 
-## 3. D05 137 项当前状态（台账 v1.1 为准）
+## 3. D05 137 项当前状态（台账 v1.2 为准）
 
-- **PASS 27 / FAIL 0 / BLOCKED 4 / NOT RUN 106（合计 137）**。
-- PASS：G06 5 项（N01、N02、B01、B04、B05）；G07 22 项（P01–P09、N02–N13、I02）。
-- BLOCKED（4，均 G07）：
-  - `T-D05-G07-N01`：DB 代表性 CHECK 通过；服务层同集合一致性全矩阵未建。恢复：补齐 N01 全表 CHECK 与 Service 同集合拒绝测试。
-  - `T-D05-G07-B01` / `B02`：清除范围/计数/哈希演练通过；备份与数据库外运维审计档案未实现，无法验证“备份/审计记录生成、审计不含个人正文”。
-  - `T-D05-G07-B03`：部分演练通过；缺 M2-09 review 完整 `{rows,summary}`（含 `review_note`）与 M3 快照 `review_note` 副本夹具，未做运行期无自动清理时域观察。
-- NOT RUN（106）：G01 全部 15、G02 全部 23、G03 全部 25、G04 全部 16、G05 全部 15、G06 的 `P01/P02/P03/N03/N04/N05/B02/B03/B06/I01/I02`（11）、G07 `I01`（未来事项，不在 P3.1 授权范围）。原因：未建立/执行逐 ID 验收节点；实现测试 `test_p3_*_api.py`/`*_pure.py` 本轮全通过，但不计 PASS。
-- 上游矩阵：D01/D02/D03 独立验收与 D03 94 项 NOT RUN；D04 检查器/单测/真实 UI 抽样 PASS；P1/P2 基线与 P2-UPLOAD C1–C4 非回归 PASS；前后端质量门 PASS；Web E2E PASS（范围见报告 §5）。
+- **PASS 133 / FAIL 0 / BLOCKED 3 / NOT RUN 1（合计 137）**。
+- PASS：G01 15、G02 23、G03 25、G04 16、G05 15、G06 16（含 v1.1 既有 5 项）、G07 23（含本轮 T-D05-G07-N01）。
+- BLOCKED（3，均 G07）：
+  - `T-D05-G07-B01` / `B02`：缺少数据库外备份与运维审计档案；P3.0/P3.1 不建生产备份系统/审计表；未取得独立运维流程批准。恢复：批准落地后补验，或明确排除 P3.1 并登记批准记录、排除依据、责任主体与后续验收阶段。
+  - `T-D05-G07-B03`：阶段四未执行（M2-09 review 完整 `{rows,summary}` 含 `review_note`、M3 快照 `review_note` 副本、多 owner/哈希/导出副本不变性、运行期无自动清理观察）。恢复：执行阶段四合成夹具与运行期观察；若需新调度器/后台服务/生产运维能力则保持 BLOCKED 并记录所需授权。
+- NOT RUN（1）：`T-D05-G07-I01`（未来迁移/种子/导出/清除全链路演练，需独立授权明确合成数据范围、备份/恢复责任、审批人、演练窗口）。
+- 初轮 4 个 FAIL（已修复，保留历史记录）：`T-D05-G01-N07`（脏数据跨修订引用读取未 fail-closed）、`T-D05-G02-N07`（快照 jd.requirements 字段篡改未检出）、`T-D05-G03-N10`（提交失败返回 500 internal_error 而非 503 database_unavailable）、`T-D05-G05-N04`（重复 origin 评价未 fail-closed）；修复与复测证据见 `phase1_report.md` 与 `phase1_fix_rerun.txt`。
+- 口径说明（G01-N01）：请求体/路径 owner_id、created_by → 422 validation_error；查询参数与 HTTP 头按 D05 §7.2 冻结口径「未声明查询参数忽略（FastAPI 默认）」被忽略，owner 取自服务端配置且不写库。
+- 上游矩阵（沿用 v2.0，本轮未重跑）：D01/D02/D03 独立验收与 D03 94 项 NOT RUN；D04 检查器/单测/真实 UI 抽样 PASS；P1/P2 基线与 P2-UPLOAD C1–C4 非回归 PASS；前后端质量门 PASS（v1.1 证据）；Web E2E 主流程 96 PASS / 空 owner 5 PASS（v1.1 证据，本轮未复跑，前端代码未改）。
 
 ## 4. 新会话建议起点（按顺序）
 
-1. 如继续推进 D05：逐 ID 为 G01–G06 建/跑验收测试，并为 G07 N01/B01/B02/B03 补实现或夹具；不得用实现测试冒名 ID 级 PASS。
-2. 先确认是否获得 Git 写授权，再整理工作树（源改/格式改/新增测试/新证据/文档）并只 add 目标文件；检查忽略规则与密钥。
-3. 如需复跑全量：按 §5 命令；注意 DSH Windows 沙箱对 pytest 临时目录与子进程的限制（不要在沙箱下直接跑 `node --test`/`next build`，会 EPERM）。
-4. 下一停止点：G01–G06 验收节点、G07 BLOCKED 项、I01 未来演练授权；未获授权前不宣布 137/137，不授权 M4/生产迁移/发布。
+1. 若继续 D05：阶段四 G07-B03 可先做合成夹具与运行期观察（基于现有服务/夹具，不新增生产运维能力）；阶段三 G07-B01/B02 需先取得独立运维流程批准或明确排除依据并记录责任主体；阶段五 G07-I01 保持 NOT RUN 直到独立授权。
+2. 先确认是否获得 Git 写授权，再整理工作树：3 个实现文件 + `tests/conftest.py` 修改，新增 `tests/d05_support.py`/`d05_web.py`/`test_d05_g01..g06.py`/`test_d05_g07_n01.py`，新增 `docs/p3/P3_1_D05_137_TEST_LEDGER_v1.2.md`、`P3_1_REPAIR_EXECUTION_REPORT_v1.2.md`、`P3_1_IMPLEMENTATION_STATUS_v5.0.md`、`docs/p3/evidence/P3_1_v1.2/` 与本交接文档；只 add 目标文件，排除 `.scratch/`、根目录 zip/patch/`.sha256` 等本地产物。
+3. 复跑命令见 §5；新增 D05 测试命名必须匹配 `test_d05_(g\d\d)_([pnbci])(\d\d)_`（否则证据夹具断言失败），证据写入 `docs/p3/evidence/P3_1_v1.2/id_logs/gNN.jsonl`（追加；最终交付前清空目录做一次干净全量运行）。
+4. 停止点：未获授权前不宣布 137/137，不授权 M4/生产迁移/发布/公开导出清除端点；阶段三/五缺批准保持 BLOCKED/NOT RUN。
 
-## 5. 常用命令与沙箱注意事项
+## 5. 常用命令与注意事项
 
 ```bash
 cd "D:/Project/AI Career Workbench"
-# 后端全量（沙箱内需工作区 TEMP/TMP + os.mkdir 钩子，或经批准完全权限）
-cd apps/api && TEMP="D:/Project/AI Career Workbench/.scratch/tmproot" TMP="$TEMP" \
-  PYTHONPATH="D:/Project/AI Career Workbench/.scratch/pyhook" \
-  .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider \
-  --basetemp="D:/Project/AI Career Workbench/.scratch/bt_full"
+# 数据库自检（只连 workbench_test）
+cd apps/api && .venv/Scripts/python.exe ../../.scratch/probe_db.py
+# 阶段一（G01–G06，105 节点）
+.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp="D:/Project/AI Career Workbench/.scratch/bt_d05" \
+  tests/test_d05_g01.py tests/test_d05_g02.py tests/test_d05_g03.py tests/test_d05_g04.py tests/test_d05_g05.py tests/test_d05_g06.py
+# 阶段二（G07-N01 全矩阵）
+.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp="D:/Project/AI Career Workbench/.scratch/bt_d07" tests/test_d05_g07_n01.py
+# 全量后端回归（含新增测试，758 项，约 152s；需给足执行超时）
+.venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp="D:/Project/AI Career Workbench/.scratch/bt_full" tests
+# 质量门（v1.1 记录，本轮未重跑）
 .venv/Scripts/ruff.exe check app tests
 .venv/Scripts/ruff.exe format --check app
 .venv/Scripts/mypy.exe app
 cd ../..
-# 前端（node --test / next build 在受限沙箱下 spawn EPERM，需在批准下完全权限运行）
-npm run gen:i18n --workspace apps/web
-npm run check:i18n --workspace apps/web
-npm run typecheck:web
-npm run lint:web
-npm run build:web
-cd apps/web && node --test scripts/check-i18n.test.mjs scripts/i18n-runtime.test.mjs
+# 前端质量门（受限沙箱下 node/next 子进程会 EPERM；需完全权限运行）
+npm run gen:i18n --workspace apps/web && npm run check:i18n --workspace apps/web
+npm run typecheck:web && npm run lint:web && npm run build:web
 ```
 
-- `.scratch/` 下本地产物（未跟踪，不提交）：
-  - `p31_api_server.py`：API 启动器（断言只连 `workbench_test`；E2E 根目录 `.scratch/e2e_ws3`、`.scratch/e2e_uploads3`；`ACW_P3_OWNER_ID` 可切换 owner）。
-  - `p31_seed.py`：合成数据种子（需 `ACW_E2E_WS`/`ACW_E2E_UPLOADS` 指向上述目录 + `PYTHONPATH=.scratch/pyhook`）。
-  - `p31_ui_e2e.mjs`：CDP 浏览器 E2E（main / empty 模式；需 Chrome 以 `--remote-debugging-port=9222` 启动且 Web/API 在运行；Web `next start` 必须基于最新 build）。
-  - `pyhook/sitecustomize.py`：测试运行期让 Windows 上 `os.mkdir(..., 0o700)` 不设受限 ACL（仅绕过 DSH 沙箱临时目录只读问题，不是产品代码）。
-  - `tmproot/`、`bt_*`、`chrome-profile-*`、`*.log` 等。
-- 当前服务启动方式：
-  - API：`cd apps/api && PYTHONPATH="D:/Project/AI Career Workbench/.scratch/pyhook" .venv/Scripts/python.exe ../../.scratch/p31_api_server.py`（后台）。
-  - Web：`npm run start --workspace apps/web`（后台；须先有最新 `npm run build:web` 产物）。
-  - 若用 Chrome E2E：需经批准在完全权限下启动 `chrome.exe --headless=new --remote-debugging-port=9222 ...`（受限沙箱下 mojo 通道被拒绝）。
-- 验证数据库只连 `workbench_test`：`cd apps/api && .venv/Scripts/python.exe ../../.scratch/probe_db.py`（输出 `test_db_name=workbench_test`、`connected_db=workbench_test`、PG 版本）。
-- 本轮证据引用：`docs/p3/evidence/P3_1_v1.1/file_sha256.txt`（76 项文件哈希清单，含本轮所有修改/新增/证据；本交接文档更新后会重新生成)。
+- 本会话沙箱为 danger-full-access，pytest 直接写工作区 `--basetemp` 即可，无需 v2.0 所述 `TEMP/TMP`/`pyhook` 兼容；若回到受限沙箱再按 v2.0 方式（§5 历史备注见 git 历史 `4bf83a8`/`ba6703f` 的旧版交接）。
+- `.scratch/` 本地产物（未跟踪，不提交）：`probe_db.py`；`gen_v12_phase1.py`/`gen_v12_final.py`（台账/映射/环境生成脚本，读 v1.1 台账 + id_logs 写 v1.2）；`n01_constraints.json`（约束导出）；`bt_d05/bt_d07/bt_full`（pytest basetemp）；v2.0 的 `p31_api_server.py`、`p31_seed.py`、`p31_ui_e2e.mjs`、`pyhook/sitecustomize.py`、`tmproot/`、`chrome-profile-*`、`*.log` 等仍保留。
+- 服务启动方式（v2.0 记录，未在本轮复测）：API `cd apps/api && .venv/Scripts/python.exe ../../.scratch/p31_api_server.py`（后台）；Web `npm run start --workspace apps/web`（后台，须先最新 build）；Chrome E2E 需完全权限启动 `--remote-debugging-port=9222`。
+- 本轮证据引用：`docs/p3/evidence/P3_1_v1.2/file_sha256.txt`（31 项文件哈希：实现/测试/文档/证据；本交接文档更新后已重新生成并纳入）。

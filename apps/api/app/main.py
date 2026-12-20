@@ -13,6 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import Engine
+from sqlalchemy.exc import InterfaceError, OperationalError, TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.audits import router as audits_router
@@ -29,7 +30,7 @@ from app.api.skills import router as skills_router
 from app.api.snapshots import router as snapshots_router
 from app.core.config import Settings, get_settings
 from app.core.db import build_engine
-from app.core.errors import AppError
+from app.core.errors import AppError, DatabaseUnavailableError
 from app.services.upload_storage import reconcile_uploads
 
 logger = logging.getLogger("acw.api")
@@ -96,6 +97,19 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     async def app_error_handler(request: Request, exc: Exception) -> JSONResponse:
         assert isinstance(exc, AppError)
         return _error_response(exc.status_code, exc.code, exc.message, request, exc.details)
+
+    @app.exception_handler(OperationalError)
+    @app.exception_handler(InterfaceError)
+    @app.exception_handler(PoolTimeoutError)
+    async def database_unavailable_handler(request: Request, exc: Exception) -> JSONResponse:
+        # D05 G03-N10: failed commit / lost connection / pool timeout map to 503
+        # database_unavailable (transaction already rolled back by the router).
+        logger.warning(
+            "Database unavailable",
+            extra={"request_id": getattr(request.state, "request_id", "")},
+        )
+        err = DatabaseUnavailableError()
+        return _error_response(err.status_code, err.code, err.message, request)
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error_handler(request: Request, exc: Exception) -> JSONResponse:
