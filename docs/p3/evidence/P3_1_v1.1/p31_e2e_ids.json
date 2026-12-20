@@ -1,0 +1,23 @@
+{
+  "project1_id": "1ff6e0d8-6fbc-4fbd-9338-cbe470908e9b",
+  "project2_id": "0cc9ffca-eb66-417e-8d2d-83eeeba26baf",
+  "career_repo_id": "62dcf835-862f-4a76-82fe-8ca02a26062a",
+  "campus_repo_id": "fad57d62-768a-46c0-92db-c7d25145c935",
+  "snapshot1_id": "2b3cab5a-a2b1-45ed-ad8e-48e570c3790a",
+  "snapshot2_id": "7d0a6754-3915-41a6-b810-9d4a846533d2",
+  "audit1_id": "54c14ab0-1a44-4b73-b409-a71239462e66",
+  "audit2_id": "75157bed-e45f-4924-b919-465dd4fd9b0a",
+  "audit3_id": "58d4c03c-0169-4263-abc0-14623ea1a466",
+  "career_commit1": "02e964d2945758514a23609e9c58e6832bbe1a2d",
+  "career_head2": "245d309db00acc4f86332a94aa7763f8e894287c",
+  "campus_commit": "dff38d9447b22436483204011438d62037a962d9",
+  "storage_id": "77ce2131-1237-4bc8-9a93-14ea2935c278",
+  "project1_name": "求职竞争力工作台 · P2 演示",
+  "p3_profile_id": "c428b459-dde9-4906-a442-5628b583d720",
+  "p3_revision_id": "06917f67-8fe9-4d99-8431-5f5cf8d5b784",
+  "p3_analysis_id": "169d3fca-cecc-4b60-931e-c77242540e42",
+  "p3_mapping_set_id": "302ca4d7-e76a-466d-808c-56c950b1f3d4",
+  "p3_mapping_draft_id": "d9e0e3df-c080-448c-b934-82d157fbfcb1",
+  "p3_gap_id": "a0c78a0f-dc83-460b-93bb-8ef161b1934a",
+  "p3_gap_draft_id": "f29c6397-2fbb-479b-a5da-31482c9c9bcf"
+}

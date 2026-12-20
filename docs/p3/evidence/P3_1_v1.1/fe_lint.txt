@@ -1,0 +1,5 @@
+npm notice run ai-career-workbench@0.0.1 lint:web
+npm notice run npm run lint --workspace apps/web
+npm notice run @acw/web@0.0.1 lint
+npm notice run eslint .
+EXIT=0

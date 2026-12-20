@@ -1,0 +1,5 @@
+npm notice run ai-career-workbench@0.0.1 typecheck:web
+npm notice run npm run typecheck --workspace apps/web
+npm notice run @acw/web@0.0.1 typecheck
+npm notice run tsc --noEmit
+EXIT=0

@@ -1,0 +1,4 @@
+npm notice run @acw/web@0.0.1 gen:i18n
+npm notice run node scripts/gen-i18n-types.mjs
+wrote D:\Project\AI Career Workbench\apps\web\src\i18n\messages\zh-CN.types.ts
+EXIT=0

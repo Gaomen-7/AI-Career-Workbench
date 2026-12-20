@@ -1,0 +1,22 @@
+== timestamp ==
+2026-12-20T19:31:33+08:00
+== git HEAD ==
+4bf83a845018ef8871174fcfbf76e9f89da3f21d 2026-12-20T18:34:37+08:00 docs(p3.1): refresh handoff for new session and recovered database
+== tool versions ==
+v26.15.0
+12.2.3
+Python 3.13.16
+pytest 8.4.2
+ruff 0.17.7
+mypy 2.4.1 (compiled: yes)
+== db probe ==
+test_db_name= workbench_test host= 127.0.0.1 port= 5432
+connected_db= workbench_test
+version= PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+== services ==
+{"status":"ok"} HTTP:200
+{"status":"ok","database":"ok"} HTTP:200
+web_http:200
+== git status summary ==
+warning: could not open directory 'apps/api/pytest-of-admin/': Permission denied
+43

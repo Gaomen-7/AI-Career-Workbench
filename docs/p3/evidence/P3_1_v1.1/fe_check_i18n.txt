@@ -1,0 +1,4 @@
+npm notice run @acw/web@0.0.1 check:i18n
+npm notice run node scripts/check-i18n.mjs
+scanned 16 files, 0 violations
+EXIT=0
