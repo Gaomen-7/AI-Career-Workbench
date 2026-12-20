@@ -224,4 +224,10 @@
 - 过程：首轮测试脚本把第二个 ambiguous 行误用 approve 触发 409 invalid_state_transition（测试脚本缺陷，非产品缺陷）；修正为所有 ambiguous 行 reject（仅首行带 note）后通过；未改实现/断言。
 - 统计更新：全量 137 项 = **PASS 135 / FAIL 0 / BLOCKED 2 / NOT RUN 0**（G07 27 项 = PASS 25 / BLOCKED 2（B01、B02）/ NOT RUN 0）。
 - 边界：本演练为事务内合成设计演练，不新增生产导出/清除/备份/审计能力；不构成 B01/B02 补验（B01/B02 仍按阶段三批准保持 BLOCKED）；不宣布全量验收，不授权 M4。
-- 提交状态：阶段五新增/更新文件待用户授权提交。
+- 提交状态：阶段五新增/更新已提交 `dc80d54`；交接文档 v2.5 重命名提交 `0fa9bb4`。
+
+## 阶段五后全量回归与质量门复跑（本会话，2026-12-20T23:27+08:00）
+
+- 全量后端 pytest：`cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp="D:/Project/AI Career Workbench/.scratch/bt_full" tests` → **760 passed, 2 warnings in 186.38s，退出码 0**（`full_backend_pytest_after_phase5.txt`）；较阶段一后 758 passed 增加 2（阶段四 B03 + 阶段五 I01），0 failed，无回归。
+- `ruff format --check app` → 96 files already formatted，退出码 0（`ruff_format_check_app.txt`）；`mypy app` → Success: no issues found in 96 source files，退出码 0（`mypy_app.txt`）。
+- `ruff check app tests` → **退出码 1，Found 792 errors**（E501 733、F401 17、B007 11、E702 10、F841 10、I001 5、B023 3、B905 2、UP042 1）；`apps/api/tests/test_d05_g07_i01.py` 0 报错；同命令在阶段五前提交 12c42eb 的临时 worktree 复测同为 792 errors，非阶段五引入；属阶段一至四测试的既有 lint 欠账（v1.1 后未重跑）。质量门未全绿，按实测登记，未改代码/断言（`ruff_check_app_tests.txt`；汇总 `phase5_quality_gate_summary.md`）。

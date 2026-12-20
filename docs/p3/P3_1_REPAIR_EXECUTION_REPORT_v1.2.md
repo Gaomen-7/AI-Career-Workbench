@@ -1,6 +1,6 @@
 # P3.1 修复任务执行报告 v1.2
 
-- 生成时间：2026-12-21（阶段一/二变更提交 `4227afd`；阶段四变更提交 `6e6b0b6`；阶段三/四文档更新提交 `12c42eb`；阶段三 B01/B02 排除批准记录见 `docs/p3/evidence/P3_1_v1.2/phase3_approval.md`；阶段五 G07-I01 授权记录与结果见 `phase5_approval.md`/`phase5_report.md`，待授权提交）。
+- 生成时间：2026-12-21（阶段一/二提交 `4227afd`；阶段四提交 `6e6b0b6`；阶段三/四文档提交 `12c42eb`；阶段五提交 `dc80d54`；交接文档 v2.5 重命名提交 `0fa9bb4`；阶段三 B01/B02 排除批准记录见 `docs/p3/evidence/P3_1_v1.2/phase3_approval.md`；阶段五 G07-I01 授权记录与结果见 `phase5_approval.md`/`phase5_report.md`）。
 - 依据：D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md；交接文档 docs/p3/P3_1_HANDOFF_UPDATE_v2.5.md（内部 v2.5）。
 - 基线：交接提交 4bf83a845018ef8871174fcfbf76e9f89da3f21d；阶段一/二提交 4227afd（main）；阶段四提交 6e6b0b6；阶段三/四文档提交 12c42eb；v1.1 报告与台账保留。
 - 约束遵守：仅连接 workbench_test（current_database()=workbench_test，PostgreSQL 17.12）；未读取或提交 .env/凭据/密钥；未修改 P3.0 冻结设计、Registry v1.18、Freeze Manifest、GOV06/07、D01–D05 正文、ADR、既有迁移；未删除/弱化/绕过断言；未新增公开导出/清除端点；除用户明确授权的 4227afd 提交外未执行 Git 写操作。
@@ -25,6 +25,10 @@
 | 全量后端回归 | .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests | 0 | 758 passed, 4 warnings | full_backend_pytest.txt |
 | 阶段四 | .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_d05_g07_b03.py | 0 | 1 passed, 1 warning | phase4_pytest.txt |
 | 阶段五 | .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp="D:/Project/AI Career Workbench/.scratch/bt_d05" tests/test_d05_g07_i01.py | 0 | 1 passed, 1 warning（2.29s） | phase5_pytest.txt |
+| 阶段五后全量回归 | .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp="D:/Project/AI Career Workbench/.scratch/bt_full" tests | 0 | 760 passed, 2 warnings（186.38s） | full_backend_pytest_after_phase5.txt |
+| 阶段五后质量门 | ruff check app tests | 1 | Found 792 errors（既有 lint 欠账，非阶段五引入） | ruff_check_app_tests.txt |
+| 阶段五后质量门 | ruff format --check app | 0 | 96 files already formatted | ruff_format_check_app.txt |
+| 阶段五后质量门 | mypy app | 0 | Success: no issues found in 96 source files | mypy_app.txt |
 
 - 本会话复测（2026-12-20T22:39+08:00，阶段三登记后）：阶段四同命令 → **1 passed, 1 warning in 6.74s，退出码 0**；phase4_pytest.txt 已更新；id_logs/g07.jsonl 追加一条 T-D05-G07-B03 PASS 记录（current_database=workbench_test，PostgreSQL 17.12）。
 - 工具链：Python 3.13.16；pytest 8.4.2；PostgreSQL 17.12；数据库 current_database()=workbench_test（每轮 pytest 记录在 id_logs 的 environment 与 env.txt）。
@@ -70,14 +74,14 @@ T-D05-G07-I01 已于本会话经用户独立授权执行并通过（见 `phase5_
 - docs/p3/P3_1_D05_137_TEST_LEDGER_v1.2.md
 - docs/p3/P3_1_REPAIR_EXECUTION_REPORT_v1.2.md（本文件）
 - docs/p3/P3_1_IMPLEMENTATION_STATUS_v5.0.md
-- docs/p3/evidence/P3_1_v1.2/：env.txt、phase1_pytest.txt、phase1_fix_rerun.txt、phase2_pytest.txt、phase4_pytest.txt、phase5_pytest.txt、full_backend_pytest.txt、phase1_report.md、phase2_report.md、phase4_report.md、phase5_report.md、phase3_approval.md、phase5_approval.md、id_mapping_v1.2.md、id_logs/g01..g07.jsonl（107 个唯一 ID 记录）、file_sha256.txt（40 项）
+- docs/p3/evidence/P3_1_v1.2/：env.txt、phase1_pytest.txt、phase1_fix_rerun.txt、phase2_pytest.txt、phase4_pytest.txt、phase5_pytest.txt、full_backend_pytest.txt、phase1_report.md、phase2_report.md、phase4_report.md、phase5_report.md、phase3_approval.md、phase5_approval.md、id_mapping_v1.2.md、id_logs/g01..g07.jsonl（107 个唯一 ID 记录）、file_sha256.txt（45 项）、full_backend_pytest_after_phase5.txt、ruff_check_app_tests.txt、ruff_format_check_app.txt、mypy_app.txt、phase5_quality_gate_summary.md
 
 ## 6. 证据清单与未授权事项
 
 - 逐 ID 日志：id_logs/g01.jsonl(15)、g02(23)、g03(25)、g04(16)、g05(15)、g06(11)、g07(3 个唯一 ID：N01、B03、I01；重复运行会追加同 ID 记录)，共 107 个唯一 ID 记录；每条含 d05_id、node、test_file、result、exit_code、时间、environment（current_database、server_version、python、pytest）、error、data。
-- 文件哈希：docs/p3/evidence/P3_1_v1.2/file_sha256.txt（覆盖新增/修改实现、测试、文档与证据，40 项）。
+- 文件哈希：docs/p3/evidence/P3_1_v1.2/file_sha256.txt（覆盖新增/修改实现、测试、文档与证据，45 项）。
 - 未授权/未执行：阶段三运维流程落地（已批准排除 P3.1；未实现生产备份/审计运维流程）；阶段五已授权并执行（合成设计演练，非生产级）；M4、生产迁移、生产发布、公开导出/清除端点、生产备份/审计系统仍不在授权范围。
-- 剩余风险：G07 仍有 2 项 BLOCKED（B01、B02，阶段三已批准排除 P3.1），无 NOT RUN（I01 已授权执行 PASS，但仅为事务内合成设计演练），137 项未达到全量 PASS；阶段四运行期观察仅 3 秒合成窗口+静态扫描+启动对账指纹，不等同生产长时间观察；既有 workbench_test 库保留历史测试数据（本轮节点已使用随机 owner 与回滚/清理夹具，未清理既有历史数据）；阶段一/二/四/五未执行前端真实浏览器 E2E 复跑（v1.1 已有 96+5 PASS 记录未被本轮改动触及前端代码）；本轮未重跑全量后端回归与质量门（仅新增 I01 测试文件与文档/证据）。
+- 剩余风险：G07 仍有 2 项 BLOCKED（B01、B02，阶段三已批准排除 P3.1），无 NOT RUN（I01 已授权执行 PASS，但仅为事务内合成设计演练），137 项未达到全量 PASS；阶段四运行期观察仅 3 秒合成窗口+静态扫描+启动对账指纹，不等同生产长时间观察；既有 workbench_test 库保留历史测试数据（本轮节点已使用随机 owner 与回滚/清理夹具，未清理既有历史数据）；阶段一/二/四/五未执行前端真实浏览器 E2E 复跑（v1.1 已有 96+5 PASS 记录未被本轮改动触及前端代码）；本会话已复跑全量后端回归 760 passed（0 failed）与 ruff format/mypy 通过，但 ruff check app tests 仍有 792 errors 既有 lint 欠账（阶段五前 12c42eb 同为 792，非阶段五引入），质量门未全绿。
 
 ## 7. 阶段五 G07-I01 执行摘要（本会话，2026-12-20T22:49+08:00）
 
