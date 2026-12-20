@@ -38,7 +38,7 @@
 
 - 实现：apps/api/app/main.py（DB 提交/连接失败 → 503 database_unavailable）；apps/api/app/services/career_profiles.py（M1 修订详情脏引用 fail-closed）；apps/api/app/services/gap_analyses.py（M3 重复 origin 评价检测；jd 内容摘要重算校验）。
 - 测试：apps/api/tests/conftest.py（report 钩子）；新增 d05_support.py、d05_web.py、test_d05_g01..g06.py、test_d05_g07_n01.py；阶段四新增 test_d05_g07_b03.py（1 节点）；阶段五新增 test_d05_g07_i01.py（1 节点）。
-- 文档：docs/p3/P3_1_D05_137_TEST_LEDGER_v1.2.md、P3_1_REPAIR_EXECUTION_REPORT_v1.2.md、P3_1_IMPLEMENTATION_STATUS_v5.0.md、P3_1_HANDOFF_UPDATE_v1.0.md、docs/p3/evidence/P3_1_v1.2/（含 phase4_pytest.txt、phase4_report.md、phase5_approval.md、phase5_pytest.txt、phase5_report.md、id_mapping_v1.2.md、file_sha256.txt）。
+- 文档：docs/p3/P3_1_D05_137_TEST_LEDGER_v1.2.md、P3_1_REPAIR_EXECUTION_REPORT_v1.2.md、P3_1_IMPLEMENTATION_STATUS_v5.0.md、P3_1_HANDOFF_UPDATE_v2.5.md、docs/p3/evidence/P3_1_v1.2/（含 phase4_pytest.txt、phase4_report.md、phase5_approval.md、phase5_pytest.txt、phase5_report.md、id_mapping_v1.2.md、file_sha256.txt）。
 - v1.1 报告/台账与全部冻结文档未修改。
 
 ## 4. 后续建议（需用户决定/授权）

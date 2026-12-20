@@ -1,7 +1,7 @@
 # P3.1 D05 R1.4 — 137 项测试 ID 台账 v1.2
 
 - v1.2 生成时间：2026-12-21（阶段一 G01–G06 逐 ID 验收、阶段二 G07-N01 补齐全矩阵、阶段四 G07-B03 数据生命周期矩阵已完成；阶段三 G07-B01/B02 经用户本会话批准明确排除 P3.1 并登记批准记录、保持 BLOCKED；阶段五 G07-I01 经用户本会话授权执行并通过）。
-- 依据：docs/p3/P3_1_HANDOFF_UPDATE_v1.0.md（内部 v2.4）、D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md；基线交接提交 4bf83a8；阶段一/二变更提交 4227afd（用户授权）；阶段四变更提交 6e6b0b6；阶段三/四文档提交 12c42eb；阶段三排除批准记录见 docs/p3/evidence/P3_1_v1.2/phase3_approval.md；阶段五执行授权见 docs/p3/evidence/P3_1_v1.2/phase5_approval.md。
+- 依据：docs/p3/P3_1_HANDOFF_UPDATE_v2.5.md（内部 v2.5）、D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md；基线交接提交 4bf83a8；阶段一/二变更提交 4227afd（用户授权）；阶段四变更提交 6e6b0b6；阶段三/四文档提交 12c42eb；阶段三排除批准记录见 docs/p3/evidence/P3_1_v1.2/phase3_approval.md；阶段五执行授权见 docs/p3/evidence/P3_1_v1.2/phase5_approval.md。
 - 环境：PostgreSQL 17.12，current_database()=workbench_test（docs/p3/evidence/P3_1_v1.2/env.txt）；Python 3.13.16；pytest 8.4.2。
 - 阶段一命令：cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_d05_g01.py … tests/test_d05_g06.py → 退出码 0；105 passed（105 个 ID 级节点，对应 G01–G06 中 v1.1 为 NOT RUN 的 105 项；G06 既有 5 项 PASS 维持 v1.1 节点映射）；原始输出 phase1_pytest.txt。
 - 阶段一初轮发现 4 项真实 FAIL（T-D05-G01-N07 / G02-N07 / G03-N10 / G05-N04），经用户授权修复实现后复测通过（phase1_fix_rerun.txt：4 passed，退出码 0；105 项全绿）；修复内容与证据见 phase1_report.md。

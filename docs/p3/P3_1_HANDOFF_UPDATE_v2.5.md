@@ -1,14 +1,14 @@
-# P3.1 当前交接记录 v2.4（新会话入口）
+# P3.1 当前交接记录 v2.5（新会话入口）
 
-- 最近更新：2026-12-21（内部 v2.4：阶段五 G07-I01 经用户本会话独立授权执行并通过（1 passed, 2.29s，exit 0）；阶段一/二提交 `4227afd`，阶段四提交 `6e6b0b6`，阶段三/四文档提交 `12c42eb`；当前工作树为阶段五新增/更新，待授权提交；上一版内部 v2.3 随提交 `12c42eb` 入库，v2.2 随 `6e6b0b6` 入库，v2.0 随 `ba6703f` 入库；v1.1 快照在 `4bf83a8`）。
-- 仓库：`https://github.com/Gaomen-7/AI-Career-Workbench.git`；分支 `main`；本记录生成时 HEAD：`12c42eb`（工作树含阶段五新增/更新，待授权提交）。
+- 最近更新：2026-12-21（内部 v2.5：阶段五 G07-I01 经用户本会话独立授权执行并通过（1 passed, 2.29s，exit 0），已提交 `dc80d54`（10 文件）；阶段一/二提交 `4227afd`，阶段四提交 `6e6b0b6`，阶段三/四文档提交 `12c42eb`；工作树无已跟踪改动；上一版内部 v2.4 随提交 `dc80d54` 入库，v2.3 随 `12c42eb` 入库，v2.2 随 `6e6b0b6` 入库，v2.0 随 `ba6703f` 入库；v1.1 快照在 `4bf83a8`）。本版将文件名由 P3_1_HANDOFF_UPDATE_v1.0.md 重命名为 P3_1_HANDOFF_UPDATE_v2.5.md，并补记阶段五提交。
+- 仓库：`https://github.com/Gaomen-7/AI-Career-Workbench.git`；分支 `main`；本记录生成时 HEAD：`dc80d54`（阶段五提交；工作树无已跟踪改动）。
 - 任务依据：`D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md`（P3.1 D05 剩余验收任务书 v1.1）；上一版交接 v2.0。
 - 本轮结论：**阶段一（G01–G06 逐 ID 验收，105 个新节点）、阶段二（G07-N01 服务层/DB CHECK 全矩阵）、阶段四（G07-B03 数据生命周期矩阵）与阶段五（G07-I01 合成数据全链路设计演练，用户本会话授权）已完成；初轮 4 个 FAIL 经用户授权修复实现并复测通过；阶段三 G07-B01/B02 经用户批准明确排除 P3.1 并登记批准记录（保持 BLOCKED）**。D05 137 = **PASS 135 / FAIL 0 / BLOCKED 2 / NOT RUN 0**，未达到全量验收；不改变 P3.0 Freeze，不授权 M4。
 
 ## 0. 硬约束（新会话必须遵守）
 
 - 数据库只允许 `workbench_test`（PG 17.12，`127.0.0.1:5432`）；不得连接 `workbench`/生产库；不要读取或提交 `.env`、`.env.local` 等密钥文件。**手动脚本连接必须用 `Settings().test_database_url` 并先 assert `current_database() == workbench_test`（不要用 `get_settings().database_url`，它指向非测试库）。**
-- Git 写操作需用户明确授权；阶段一/二 v1.2 变更提交 `4227afd`；阶段四验收矩阵与证据提交 `6e6b0b6`；阶段三批准记录与阶段四复测文档提交 `12c42eb`；当前工作树为阶段五新增/更新（`test_d05_g07_i01.py`、`phase5_approval.md`、`phase5_pytest.txt`、`phase5_report.md`、id_logs/g07.jsonl 追加、台账/报告/状态/交接、`file_sha256.txt`）+ 大量未跟踪本地产物（`.scratch/`、根目录 zip/patch/`.sha256` 等）。不要用 `git add .` 或 `git add -A` 盲提；排除 `.scratch/`、根目录 zip/patch/`.sha256`、本地产物。
+- Git 写操作需用户明确授权；阶段一/二 v1.2 变更提交 `4227afd`；阶段四验收矩阵与证据提交 `6e6b0b6`；阶段三批准记录与阶段四复测文档提交 `12c42eb`；阶段五提交 `dc80d54`（`test_d05_g07_i01.py`、`phase5_approval.md`、`phase5_pytest.txt`、`phase5_report.md`、id_logs/g07.jsonl 追加、台账/报告/状态/交接、`file_sha256.txt`）；另有大量未跟踪本地产物（`.scratch/`、根目录 zip/patch/`.sha256` 等）。不要用 `git add .` 或 `git add -A` 盲提；排除 `.scratch/`、根目录 zip/patch/`.sha256`、本地产物。
 - 冻结文档、Registry v1.18、Freeze Manifest、GOV06/07、D01–D05 设计正文、ADR、迁移 0001–0009 不得修改。
 - 不得删除或弱化断言、伪造结果或声称未验证项 PASS；PASS 必须对应真实通过的必需断言；无法取得证据登记 BLOCKED/NOT RUN，真实缺陷登记 FAIL。
 - 不得新增公开导出/清除端点或 Repository 删除原语；G07 清除/导出演练只在事务内执行并回滚。
@@ -20,9 +20,9 @@
 - 工具链：Python 3.13.16（`apps/api/.venv`）；pytest 8.4.2；Node v26.15.0 / npm 12.2.3；ruff 0.17.7；mypy 2.4.1。本会话 DSH 为 danger-full-access、approval 已禁用（不得请求 sandbox escalation）。
 - 测试数据库注意：`workbench_test` 保留大量历史测试数据（技能目录已有数百条 user_created 技能）；本轮 D05 节点全部使用随机 owner 与独立夹具；G01-P03 共享技能校验改为分页读取全部目录（避免 limit=200 截断）。数据库直写矩阵测试必须在单事务内执行并 finally 强制 rollback；克隆技能字典必须把 `aliases_json` 置 `[]`，避免污染目录匹配（本轮曾因首版测试事务提交克隆技能导致 M2 生成完整性异常，已清理）。
 
-## 2. 已完成（v1.2：阶段一 + 阶段二 + 阶段四 + 4 项 FAIL 修复；v2.3：阶段三 B01/B02 排除登记 + 阶段四复测；v2.4：阶段五 G07-I01 全链路设计演练）
+## 2. 已完成（v1.2：阶段一 + 阶段二 + 阶段四 + 4 项 FAIL 修复；v2.3：阶段三 B01/B02 排除登记 + 阶段四复测；v2.4：阶段五 G07-I01 全链路设计演练；v2.5：交接文档重命名 + 阶段五提交 dc80d54 补记）
 
-### 2.1 交付文档（阶段一/二提交 4227afd；阶段四提交 6e6b0b6；阶段三/四文档提交 12c42eb；阶段五新增/更新待提交；v1.1 保留）
+### 2.1 交付文档（阶段一/二提交 4227afd；阶段四提交 6e6b0b6；阶段三/四文档提交 12c42eb；阶段五提交 dc80d54；v1.1 保留）
 - `docs/p3/P3_1_D05_137_TEST_LEDGER_v1.2.md`：137 行固定 ID 终态台账（PASS 135 / FAIL 0 / BLOCKED 2 / NOT RUN 0）；G01–G06、G07-N01、阶段四 G07-B03 与阶段五 G07-I01 已回填节点与证据路径。
 - `docs/p3/P3_1_REPAIR_EXECUTION_REPORT_v1.2.md`：阶段一/二/四/五命令与退出码、数据库与环境、4 个 FAIL 修复记录、G07 剩余 BLOCKED 原因、代码/测试/文档变更、未授权事项与剩余风险。
 - `docs/p3/P3_1_IMPLEMENTATION_STATUS_v5.0.md`：最新实施状态与后续建议。
@@ -65,10 +65,10 @@
 
 ## 4. 新会话建议起点（按顺序）
 
-1. 若继续 D05：阶段四 G07-B03 已完成并复测（提交 `6e6b0b6`）；阶段五 G07-I01 已按用户本会话独立授权执行并通过（提交待授权，授权记录 `phase5_approval.md`）；阶段三 G07-B01/B02 已按用户批准明确排除 P3.1，保持 BLOCKED（批准记录 `phase3_approval.md`）。
-2. Git：阶段一/二提交 `4227afd`；阶段四提交 `6e6b0b6`；阶段三/四文档提交 `12c42eb`；阶段五新增/更新在工作树，待用户授权后只 add 目标文件提交，排除 `.scratch/`、根目录 zip/patch/`.sha256` 等本地产物。
+1. 若继续 D05：阶段四 G07-B03 已完成并复测（提交 `6e6b0b6`）；阶段五 G07-I01 已按用户本会话独立授权执行并通过（提交 `dc80d54`，授权记录 `phase5_approval.md`）；阶段三 G07-B01/B02 已按用户批准明确排除 P3.1，保持 BLOCKED（批准记录 `phase3_approval.md`）。
+2. Git：阶段一/二提交 `4227afd`；阶段四提交 `6e6b0b6`；阶段三/四文档提交 `12c42eb`；阶段五提交 `dc80d54`；当前工作树无已跟踪改动（本次交接文档 v2.5 重命名更新待提交）。之后提交仍只 add 目标文件，排除 `.scratch/`、根目录 zip/patch/`.sha256` 等本地产物。
 3. 复跑命令见 §5；新增 D05 测试命名必须匹配 `test_d05_(g\d\d)_([pnbci])(\d\d)_`（否则证据夹具断言失败），证据写入 `docs/p3/evidence/P3_1_v1.2/id_logs/gNN.jsonl`（追加；阶段四重复运行会追加同 ID 行，最终交付前如需干净全量运行再清空目录重跑）。
-4. 停止点：阶段五新增/更新未提交前不宣布该部分提交完成；不宣布 137/137，不授权 M4/生产迁移/发布/公开导出清除端点；B01/B02 已批准排除 P3.1 保持 BLOCKED；阶段五仅限已授权的合成设计演练，不新增生产级能力。
+4. 停止点：阶段五已提交 `dc80d54`；不宣布 137/137，不授权 M4/生产迁移/发布/公开导出清除端点；B01/B02 已批准排除 P3.1 保持 BLOCKED；阶段五仅限已授权的合成设计演练，不新增生产级能力。
 
 ## 5. 常用命令与注意事项
 

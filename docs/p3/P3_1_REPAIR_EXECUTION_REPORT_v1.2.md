@@ -1,7 +1,7 @@
 # P3.1 修复任务执行报告 v1.2
 
 - 生成时间：2026-12-21（阶段一/二变更提交 `4227afd`；阶段四变更提交 `6e6b0b6`；阶段三/四文档更新提交 `12c42eb`；阶段三 B01/B02 排除批准记录见 `docs/p3/evidence/P3_1_v1.2/phase3_approval.md`；阶段五 G07-I01 授权记录与结果见 `phase5_approval.md`/`phase5_report.md`，待授权提交）。
-- 依据：D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md；交接文档 docs/p3/P3_1_HANDOFF_UPDATE_v1.0.md（内部 v2.4）。
+- 依据：D:/Download/P3_1_D05_REMAINING_ACCEPTANCE_TASKBOOK_v1.1 (1).md；交接文档 docs/p3/P3_1_HANDOFF_UPDATE_v2.5.md（内部 v2.5）。
 - 基线：交接提交 4bf83a845018ef8871174fcfbf76e9f89da3f21d；阶段一/二提交 4227afd（main）；阶段四提交 6e6b0b6；阶段三/四文档提交 12c42eb；v1.1 报告与台账保留。
 - 约束遵守：仅连接 workbench_test（current_database()=workbench_test，PostgreSQL 17.12）；未读取或提交 .env/凭据/密钥；未修改 P3.0 冻结设计、Registry v1.18、Freeze Manifest、GOV06/07、D01–D05 正文、ADR、既有迁移；未删除/弱化/绕过断言；未新增公开导出/清除端点；除用户明确授权的 4227afd 提交外未执行 Git 写操作。
 
