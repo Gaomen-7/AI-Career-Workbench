@@ -83,6 +83,19 @@ P2_SCOPED_OPERATIONS: Final[frozenset[str]] = frozenset(
 )
 
 
+# --- MVP JD core append-only whitelist extension (ADR-MVP-001) ---
+OP_JOBS_REVISIONS_CREATE: Final = "jobs.revisions.create"
+OP_JOB_REVISIONS_ANALYSES_CREATE: Final = "job_revisions.analyses.create"
+OP_JD_ANALYSES_CONFIRM: Final = "jd_analyses.confirm"
+
+MVP_SCOPED_OPERATIONS: Final[frozenset[str]] = frozenset(
+    {
+        OP_JOBS_REVISIONS_CREATE,
+        OP_JOB_REVISIONS_ANALYSES_CREATE,
+        OP_JD_ANALYSES_CONFIRM,
+    }
+)
+
 # --- P3 append-only whitelist extension (D05 §6.3; P1/P2 unchanged) ---
 OP_CAREER_PROFILES_CREATE: Final = "career_profiles:create"
 OP_CAREER_PROFILES_UPDATE: Final = "career_profiles.update"
@@ -151,6 +164,7 @@ def normalize_operation(operation: str, resource_id: UUID | None = None) -> str:
         operation not in SCOPED_OPERATIONS
         and operation not in P2_SCOPED_OPERATIONS
         and operation not in P3_SCOPED_OPERATIONS
+        and operation not in MVP_SCOPED_OPERATIONS
     ):
         raise ValueError(f"unknown operation: {operation!r}")
     if resource_id is None:
