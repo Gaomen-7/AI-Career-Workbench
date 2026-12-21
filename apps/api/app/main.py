@@ -25,6 +25,7 @@ from app.api.dossier import router as dossier_router
 from app.api.evidence import router as evidence_router
 from app.api.gap_analyses import router as gap_analyses_router
 from app.api.health import router as health_router
+from app.api.interview_practices import router as interview_practices_router
 from app.api.jd_analyses import router as jd_analyses_router
 from app.api.jobs import router as jobs_router
 from app.api.projects import router as projects_router
@@ -143,6 +144,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     app.include_router(gap_analyses_router)
     app.include_router(career_packs_router)
     app.include_router(resumes_router)
+    app.include_router(interview_practices_router)
     app.include_router(jobs_router)
     app.include_router(jd_analyses_router)
     return app
