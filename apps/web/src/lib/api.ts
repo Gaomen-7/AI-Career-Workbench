@@ -1172,3 +1172,356 @@ export const jdApi = {
       body: {},
     }),
 };
+
+// ---------------------------------------------------------------------------
+// MVP targeted Resume API (AR-02 / AR-04, migration 0011)
+// ---------------------------------------------------------------------------
+
+export type ResumeStatus = "draft" | "confirmed" | "superseded";
+
+export interface ResumeSourceRef {
+  ref_type: "profile_skill" | "work_experience_record" | "education_record" | "profile_evidence";
+  ref_id: string;
+}
+
+export interface ResumeBasics {
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  location: string | null;
+  links: string[];
+}
+
+export interface ResumeSkillEntry {
+  name: string;
+  source_ref: ResumeSourceRef | null;
+  user_declared: boolean;
+}
+
+export interface ResumeExperienceEntry {
+  kind: "work" | "project" | "self_declared";
+  organization: string | null;
+  role_title: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  is_current: boolean;
+  description: string | null;
+  highlights: string[];
+  source_ref: ResumeSourceRef | null;
+  user_declared: boolean;
+}
+
+export interface ResumeEducationEntry {
+  institution: string;
+  degree: string | null;
+  field_of_study: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  is_current: boolean;
+  description: string | null;
+  highlights: string[];
+  source_ref: ResumeSourceRef | null;
+  user_declared: boolean;
+}
+
+export interface ResumeContent {
+  schema_version: string;
+  basics: ResumeBasics;
+  target_role: string | null;
+  headline: string | null;
+  summary: string | null;
+  skills: ResumeSkillEntry[];
+  experiences: ResumeExperienceEntry[];
+  education: ResumeEducationEntry[];
+}
+
+export interface ResumeSourceMeta {
+  career_pack_version: number;
+  gap_analysis_version: number;
+  profile_revision_version: number;
+  jd_analysis_version: number;
+  job_revision_version: number;
+  job_title: string | null;
+}
+
+export interface ResumeCounts {
+  skill_count: number;
+  experience_count: number;
+  education_count: number;
+  filled_basics_count: number;
+}
+
+export interface ResumeJdAlignment {
+  item_kind: string;
+  requirement_id: string;
+  requirement_name: string;
+  block_id: string;
+  block_kind: string;
+}
+
+export interface ResumeSkillCandidate {
+  candidate_key: string;
+  name: string;
+  source_ref: ResumeSourceRef;
+  self_assessed_theory_level: number | null;
+  self_assessed_practice_level: number | null;
+  supporting_evidence_count: number;
+  jd_alignment: ResumeJdAlignment | null;
+  origin: string;
+  selectable: boolean;
+}
+
+export interface ResumeExperienceCandidate {
+  candidate_key: string;
+  kind: "work" | "project" | "self_declared";
+  organization: string | null;
+  role_title: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  is_current: boolean;
+  description: string | null;
+  highlights: string[];
+  source_ref: ResumeSourceRef;
+  origin: string;
+  selectable: boolean;
+  related_block_id: string | null;
+}
+
+export interface ResumeEducationCandidate {
+  candidate_key: string;
+  institution: string;
+  degree: string | null;
+  field_of_study: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  is_current: boolean;
+  description: string | null;
+  highlights: string[];
+  source_ref: ResumeSourceRef;
+  origin: string;
+  selectable: boolean;
+}
+
+export interface ResumeSummaryHint {
+  block_id: string;
+  title: string;
+  content: string;
+  block_kind: string;
+  origin: string;
+}
+
+export interface ResumeBlockedCandidate {
+  block_id: string;
+  title: string;
+  content: string;
+  block_kind: string;
+  item_kind: string;
+  requirement_name: string;
+  reason: string;
+}
+
+export interface ResumeCandidates {
+  skills: ResumeSkillCandidate[];
+  experiences: ResumeExperienceCandidate[];
+  education: ResumeEducationCandidate[];
+  summary_hints: ResumeSummaryHint[];
+  blocked: ResumeBlockedCandidate[];
+}
+
+export interface ResumeSummary {
+  id: string;
+  career_pack_id: string;
+  version: number;
+  status: ResumeStatus;
+  template_version: string;
+  rule_version: string;
+  input_fingerprint: string;
+  source: ResumeSourceMeta;
+  counts: ResumeCounts;
+  created_at: string;
+  updated_at: string;
+  confirmed_at: string | null;
+}
+
+export interface ResumeDetail extends ResumeSummary {
+  gap_analysis_id: string;
+  career_profile_revision_id: string;
+  job_revision_id: string;
+  jd_analysis_id: string;
+  mapping_set_id: string;
+  content: ResumeContent;
+  candidates: ResumeCandidates;
+  freshness?: CareerPackFreshness;
+}
+
+export interface ResumeExternalDocument {
+  basics: ResumeBasics;
+  target_role: string | null;
+  headline: string | null;
+  summary: string | null;
+  skills: string[];
+  experiences: Array<{
+    kind: string;
+    organization: string | null;
+    role_title: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    is_current: boolean;
+    description: string | null;
+    highlights: string[];
+  }>;
+  education: Array<{
+    institution: string;
+    degree: string | null;
+    field_of_study: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    is_current: boolean;
+    description: string | null;
+    highlights: string[];
+  }>;
+}
+
+export interface ResumePrintDocument {
+  filename: string;
+  version: number;
+  confirmed_at: string;
+  target: string | null;
+  resume: ResumeExternalDocument;
+}
+
+export interface ResumeExportResult {
+  filename: string;
+  markdown: string;
+}
+
+export async function exportResumeMarkdown(resumeId: string): Promise<ResumeExportResult> {
+  const response = await fetch(`${API_BASE}/api/v1/resumes/${resumeId}/export?format=markdown`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    let parsed: unknown = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+    throw new ApiError(response.status, (parsed ?? {}) as Partial<ApiErrorBody>);
+  }
+  const markdown = await response.text();
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename="([^"]+)"/.exec(disposition);
+  return { filename: match ? match[1] : `resume-${resumeId.slice(0, 8)}.md`, markdown };
+}
+
+export const resumeApi = {
+  listResumes: (
+    filters: { careerPackId?: string; status?: ResumeStatus } = {},
+  ) => {
+    const params = new URLSearchParams({ limit: "200" });
+    if (filters.careerPackId) params.set("career_pack_id", filters.careerPackId);
+    if (filters.status) params.set("status", filters.status);
+    return apiRequest<P3List<ResumeSummary>>(`/api/v1/resumes?${params.toString()}`);
+  },
+  generateResume: (careerPackId: string, idempotencyKey?: string) =>
+    apiRequest<ResumeDetail>("/api/v1/resumes", {
+      method: "POST",
+      body: { career_pack_id: careerPackId },
+      idempotencyKey,
+    }),
+  getResume: (resumeId: string, includeFreshness = true) =>
+    apiRequest<ResumeDetail>(
+      `/api/v1/resumes/${resumeId}?include_freshness=${includeFreshness ? "true" : "false"}`,
+    ),
+  updateResume: (
+    resumeId: string,
+    body: { expected_updated_at: string; content: ResumeContent },
+  ) =>
+    apiRequest<ResumeDetail>(`/api/v1/resumes/${resumeId}`, {
+      method: "PATCH",
+      body,
+    }),
+  confirmResume: (resumeId: string) =>
+    apiRequest<ResumeDetail>(`/api/v1/resumes/${resumeId}/confirm`, {
+      method: "POST",
+      body: {},
+    }),
+  exportResumeMarkdown,
+  getResumePrintDocument: (resumeId: string) =>
+    apiRequest<ResumePrintDocument>(`/api/v1/resumes/${resumeId}/print`),
+};
+
+// ---------------------------------------------------------------------------
+// MVP private interview practice API (AR-05, migration 0012)
+// ---------------------------------------------------------------------------
+
+export type PracticeStatus = "practiced" | "needs_improvement";
+
+export interface InterviewAnswer {
+  situation: string | null;
+  task: string | null;
+  action: string | null;
+  result: string | null;
+  free_text: string | null;
+  notes: string | null;
+}
+
+export interface InterviewPracticeSummary {
+  id: string;
+  career_pack_id: string;
+  career_pack_version: number | null;
+  career_pack_status: string | null;
+  stale: boolean;
+  changed_inputs: string[];
+  question_key: string;
+  question_title: string;
+  requirement_name: string | null;
+  item_kind: string | null;
+  status: PracticeStatus;
+  answer: InterviewAnswer;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface InterviewPracticeDetail extends InterviewPracticeSummary {
+  question_text: string;
+}
+
+export const interviewPracticeApi = {
+  listPractices: (
+    filters: { careerPackId?: string; status?: PracticeStatus } = {},
+  ) => {
+    const params = new URLSearchParams({ limit: "200" });
+    if (filters.careerPackId) params.set("career_pack_id", filters.careerPackId);
+    if (filters.status) params.set("status", filters.status);
+    return apiRequest<P3List<InterviewPracticeSummary>>(
+      `/api/v1/interview-practices?${params.toString()}`,
+    );
+  },
+  createPractice: (
+    body: {
+      career_pack_id: string;
+      question_key: string;
+      status: PracticeStatus;
+      answer: InterviewAnswer;
+    },
+    idempotencyKey?: string,
+  ) =>
+    apiRequest<InterviewPracticeDetail>("/api/v1/interview-practices", {
+      method: "POST",
+      body,
+      idempotencyKey,
+    }),
+  getPractice: (practiceId: string) =>
+    apiRequest<InterviewPracticeDetail>(`/api/v1/interview-practices/${practiceId}`),
+  updatePractice: (
+    practiceId: string,
+    body: { expected_updated_at: string; status: PracticeStatus; answer: InterviewAnswer },
+  ) =>
+    apiRequest<InterviewPracticeDetail>(`/api/v1/interview-practices/${practiceId}`, {
+      method: "PATCH",
+      body,
+    }),
+};

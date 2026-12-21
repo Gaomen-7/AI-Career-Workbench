@@ -16,6 +16,7 @@ import {
   type ProfileRevisionDetail,
 } from "@/lib/api";
 import { Badge, EmptyState, ErrorBanner, Notice, Panel, type BadgeTone } from "@/components/ui";
+import InterviewPracticePanel from "@/components/InterviewPracticePanel";
 import { enumLabel, enumOptions, formatApiError, formatInstant, t, type ApiErrorDisplay } from "@/i18n";
 import type { WorkbenchTabProps } from "@/lib/workbench";
 
@@ -133,7 +134,7 @@ function BlockCard({
   );
 }
 
-export default function CareerPackTab({ selection, onNavigate }: WorkbenchTabProps) {
+export default function CareerPackTab({ selection, onSelect, onNavigate }: WorkbenchTabProps) {
   const [gapDetail, setGapDetail] = useState<GapAnalysisDetailResponse | null>(null);
   const [revision, setRevision] = useState<ProfileRevisionDetail | null>(null);
   const [analysis, setAnalysis] = useState<JdAnalysisDetail | null>(null);
@@ -538,6 +539,7 @@ export default function CareerPackTab({ selection, onNavigate }: WorkbenchTabPro
         description={t("careerPack.description")}
         testId="career-pack-context-panel"
       >
+        <Notice tone="info">{t("careerPack.boundaryNote")}</Notice>
         {contextLoading ? <p className="muted">{t("common.loading")}</p> : null}
         {!gapId ? (
           <div data-testid="career-pack-empty">
@@ -886,6 +888,35 @@ export default function CareerPackTab({ selection, onNavigate }: WorkbenchTabPro
               </div>
             </div>
           ))}
+
+          {detail.status === "confirmed" ? (
+            <InterviewPracticePanel
+              packId={detail.id}
+              packStatus={detail.status}
+              packFresh={detailFresh}
+              sections={detail.sections}
+            />
+          ) : null}
+
+          {detail.status === "confirmed" && detailFresh ? (
+            <div className="sub-panel" data-testid="career-pack-make-resume-panel">
+              <h3>{t("careerPack.makeResumeTitle")}</h3>
+              <p className="muted">{t("careerPack.makeResumeDescription")}</p>
+              <div className="row-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    onSelect({ resumePackId: detail.id });
+                    onNavigate("resume");
+                  }}
+                  data-testid="career-pack-make-resume-button"
+                >
+                  {t("careerPack.makeResumeButton")}
+                </button>
+              </div>
+            </div>
+          ) : null}
 
           {detail.status === "confirmed" && detailFresh ? (
             <div className="sub-panel" data-testid="career-pack-export-panel">

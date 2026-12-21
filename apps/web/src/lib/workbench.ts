@@ -21,7 +21,8 @@ export type TabId =
   | "skills"
   | "mapping"
   | "gap"
-  | "careerPack";
+  | "careerPack"
+  | "resume";
 
 export interface WorkbenchSelection {
   jobId: string | null;
@@ -30,6 +31,7 @@ export interface WorkbenchSelection {
   profileRevisionId: string | null;
   mappingSetId: string | null;
   gapAnalysisId: string | null;
+  resumePackId: string | null;
 }
 
 export const EMPTY_SELECTION: WorkbenchSelection = {
@@ -39,6 +41,7 @@ export const EMPTY_SELECTION: WorkbenchSelection = {
   profileRevisionId: null,
   mappingSetId: null,
   gapAnalysisId: null,
+  resumePackId: null,
 };
 
 const STORAGE_KEY = "acw.mvp.jd-core.selection.v1";
@@ -67,6 +70,7 @@ function readStored(): WorkbenchSelection {
       profileRevisionId: pick(parsed.profileRevisionId),
       mappingSetId: pick(parsed.mappingSetId),
       gapAnalysisId: pick(parsed.gapAnalysisId),
+      resumePackId: pick(parsed.resumePackId),
     };
   } catch {
     return EMPTY_SELECTION;
