@@ -1,19 +1,37 @@
 flowchart TD
-  A[个人画像 Profile] --> B[画像修订与确认]
-  J[岗位 JD 输入] --> K[JD 结构化要求]
-  S[技能目录] --> M[JD-技能映射]
-  K --> M
-  B --> M
-  M --> N[映射审核与确认]
-  N --> G[Gap Analysis 差距分析]
-  B --> G
-  J --> G
-  G --> R[求职建议]
-  G --> P[Career Pack 材料草稿]
+  %% 更新：2026-12-21（MVP-JD-CORE 01–06 已交付，见 docs/mvp/MVP_JD_CORE_EXECUTION_RECEIPT_v1.0.md）
+  %% 状态图例：done = 已交付并验证；next = 下一轮优先目标；planned = 规划中；ref = 参考/基础数据
+  classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d
+  classDef next fill:#fef9c3,stroke:#ca8a04,color:#713f12
+  classDef planned fill:#f1f5f9,stroke:#64748b,color:#0f172a,stroke-dasharray:4 3
+  classDef ref fill:#e0f2fe,stroke:#0284c7,color:#0c4a6e
+  classDef action fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95
+
+  A[个人画像 Profile]:::done --> B[画像修订<br/>保存 draft → 确认 confirmed<br/>技能自评 / 用户自述证据 / 刷新回读]:::done
+
+  J[岗位 Job 创建<br/>标题 / 公司 / 地点等元数据]:::done --> JR[JD 原文修订 JobRevision<br/>保存 raw_jd 与哈希，不覆盖旧版]:::done
+  JR --> AD[JD 要求分析草稿 JdAnalysis draft<br/>人工录入 Requirement / 来源与优先级<br/>事务回滚 + Idempotency-Key]:::done
+  AD --> AC[JD 分析确认 confirmed<br/>供 M2 映射与 M3 差距分析使用]:::done
+
+  S[技能目录 SkillCatalog<br/>seed / active 条目]:::ref --> M[JD-技能映射生成<br/>从 confirmed 分析生成候选]:::done
+  AC --> M
+  M --> MN[映射审核与确认<br/>needs_review 清零 / 人工 select / 保留 unmapped<br/>旧 active → superseded]:::done
+
+  B --> G[Gap Analysis 生成<br/>confirmed 画像 + confirmed JD + active 映射]:::done
+  AC --> G
+  MN --> G
+  G --> GC[Gap 结果与确认<br/>五类结论 / 理论实践对比 / 证据两轴 / 四条建议<br/>freshness 过期提示与重新生成]:::done
+  GC --> R[可执行行动建议<br/>补技能 / 补证据 / 补映射 / 补自评]:::action
+
+  GC --> P[Career Pack 材料草稿<br/>简历针对性要点 / 关键词 / 面试准备 / 30-60-90 计划<br/>可编辑、来源标签、不虚构经历]:::next
   B --> P
-  N --> P
-  P --> E[Markdown/JSON 导出]
-  R --> L1[补技能]
-  R --> L2[补证据]
-  R --> L3[改简历]
-  R --> L4[面试准备]
+  AC --> P
+  MN --> P
+  R --> P
+
+  P --> E[Markdown / JSON 导出<br/>含画像/JD/映射/分析版本及指纹]:::planned
+
+  R --> L1[补技能 / 补证据]:::action
+  R --> L2[改简历 / 面试准备]:::action
+  L1 -. 人工后续行动，不阻塞本轮 .-> P
+  L2 -. 人工后续行动，不阻塞本轮 .-> P
