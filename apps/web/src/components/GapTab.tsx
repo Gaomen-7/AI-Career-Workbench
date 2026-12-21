@@ -704,6 +704,21 @@ export default function GapTab({ selection, onSelect, onNavigate }: WorkbenchTab
             <p className="muted">{t("gap.confirmRequired")}</p>
           ) : null}
 
+          <div className="row-actions">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => onNavigate("careerPack")}
+              disabled={detail.analysis.status !== "confirmed" || stale}
+              data-testid="gap-go-career-pack-button"
+            >
+              {t("gap.goCareerPack")}
+            </button>
+            {detail.analysis.status !== "confirmed" || stale ? (
+              <span className="muted">{t("gap.goCareerPackHint")}</span>
+            ) : null}
+          </div>
+
           <details className="sub-panel">
             <summary>{t("gap.snapshotTitle")}</summary>
             {snapshot?.input_snapshot_json ? (

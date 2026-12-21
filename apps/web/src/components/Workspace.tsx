@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, API_BASE, type Project } from "@/lib/api";
 import { Badge, ErrorBanner } from "@/components/ui";
 import AuditsTab from "@/components/AuditsTab";
+import CareerPackTab from "@/components/CareerPackTab";
 import ContributionsTab from "@/components/ContributionsTab";
 import DossierTab from "@/components/DossierTab";
 import EvidenceTab from "@/components/EvidenceTab";
@@ -31,6 +32,7 @@ const TABS: TabId[] = [
   "skills",
   "mapping",
   "gap",
+  "careerPack",
 ];
 
 const TAB_ITEMS: ReadonlyArray<{ id: TabId; label: string }> = [
@@ -46,9 +48,10 @@ const TAB_ITEMS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: "skills", label: t("nav.skills") },
   { id: "mapping", label: t("nav.mapping") },
   { id: "gap", label: t("nav.gap") },
+  { id: "careerPack", label: t("nav.careerPack") },
 ];
 
-const P3_TABS: TabId[] = ["job", "profile", "skills", "mapping", "gap"];
+const P3_TABS: TabId[] = ["job", "profile", "skills", "mapping", "gap", "careerPack"];
 
 type HealthState = "loading" | "ok" | "error";
 
@@ -245,8 +248,10 @@ export default function Workspace() {
             <SkillsTab />
           ) : activeTab === "mapping" ? (
             <MappingTab selection={selection} onSelect={updateSelection} onNavigate={selectTab} />
-          ) : (
+          ) : activeTab === "gap" ? (
             <GapTab selection={selection} onSelect={updateSelection} onNavigate={selectTab} />
+          ) : (
+            <CareerPackTab selection={selection} onSelect={updateSelection} onNavigate={selectTab} />
           )
         ) : !selectedId ? (
           <div className="banner banner-info">
@@ -296,5 +301,7 @@ function tabLabel(tab: TabId): string {
       return t("nav.mapping");
     case "gap":
       return t("nav.gap");
+    case "careerPack":
+      return t("nav.careerPack");
   }
 }

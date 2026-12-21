@@ -885,6 +885,153 @@ export const p3Api = {
 };
 
 // ---------------------------------------------------------------------------
+// MVP Career Pack API (ADR-MVP-002, migration 0010)
+// ---------------------------------------------------------------------------
+
+export interface CareerPackProvenanceEntry {
+  ref_type: string;
+  ref_id: string;
+  label: string;
+  detail?: string | null;
+}
+
+export interface CareerPackEvidenceSummary {
+  supporting_count: number;
+  total_evidence_count: number;
+  sufficient: boolean;
+}
+
+export interface CareerPackBlock {
+  block_id: string;
+  section: string;
+  kind: string;
+  origin_kind: string;
+  title: string;
+  generated_content: string;
+  content: string;
+  provenance: CareerPackProvenanceEntry[];
+  evidence_summary: CareerPackEvidenceSummary | null;
+  edited: boolean;
+  edited_at: string | null;
+}
+
+export interface CareerPackSection {
+  code: string;
+  title: string;
+  blocks: CareerPackBlock[];
+}
+
+export interface CareerPackSummaryCounts {
+  section_count: number;
+  block_count: number;
+  edited_block_count: number;
+  block_kind_counts: Record<string, number>;
+  item_kind_counts: Record<string, number>;
+}
+
+export interface CareerPackFreshness {
+  matches_current_inputs: boolean;
+  changed_inputs: string[];
+}
+
+export interface CareerPackSummary {
+  id: string;
+  gap_analysis_id: string;
+  career_profile_revision_id: string;
+  job_revision_id: string;
+  jd_analysis_id: string;
+  mapping_set_id: string;
+  version: number;
+  status: "draft" | "confirmed" | "superseded";
+  template_version: string;
+  rule_version: string;
+  input_fingerprint: string;
+  summary: CareerPackSummaryCounts;
+  created_at: string;
+  updated_at: string;
+  confirmed_at: string | null;
+}
+
+export interface CareerPackDetail extends CareerPackSummary {
+  sections: CareerPackSection[];
+  freshness?: CareerPackFreshness;
+}
+
+export interface CareerPackBlockEdit {
+  block_id: string;
+  content: string;
+}
+
+export interface CareerPackExportResult {
+  filename: string;
+  markdown: string;
+}
+
+export async function exportCareerPackMarkdown(
+  packId: string,
+  options: { sourceMode?: "external" | "internal"; includeEvidenceNotes?: boolean } = {},
+): Promise<CareerPackExportResult> {
+  const params = new URLSearchParams({
+    format: "markdown",
+    source_mode: options.sourceMode ?? "external",
+    include_evidence_notes: options.includeEvidenceNotes ? "true" : "false",
+  });
+  const response = await fetch(`${API_BASE}/api/v1/career-packs/${packId}/export?${params.toString()}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    let parsed: unknown = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = null;
+    }
+    throw new ApiError(response.status, (parsed ?? {}) as Partial<ApiErrorBody>);
+  }
+  const markdown = await response.text();
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename="([^"]+)"/.exec(disposition);
+  return { filename: match ? match[1] : `career-pack-${packId.slice(0, 8)}.md`, markdown };
+}
+
+export const careerPackApi = {
+  listCareerPacks: (
+    filters: { gapAnalysisId?: string; status?: "draft" | "confirmed" | "superseded" } = {},
+  ) => {
+    const params = new URLSearchParams({ limit: "200" });
+    if (filters.gapAnalysisId) params.set("gap_analysis_id", filters.gapAnalysisId);
+    if (filters.status) params.set("status", filters.status);
+    return apiRequest<P3List<CareerPackSummary>>(`/api/v1/career-packs?${params.toString()}`);
+  },
+  generateCareerPack: (gapAnalysisId: string, idempotencyKey?: string) =>
+    apiRequest<CareerPackDetail>("/api/v1/career-packs", {
+      method: "POST",
+      body: { gap_analysis_id: gapAnalysisId },
+      idempotencyKey,
+    }),
+  getCareerPack: (packId: string, includeFreshness = true) =>
+    apiRequest<CareerPackDetail>(
+      `/api/v1/career-packs/${packId}?include_freshness=${includeFreshness ? "true" : "false"}`,
+    ),
+  updateCareerPack: (
+    packId: string,
+    body: { expected_updated_at: string; edits: CareerPackBlockEdit[] },
+  ) =>
+    apiRequest<CareerPackDetail>(`/api/v1/career-packs/${packId}`, {
+      method: "PATCH",
+      body,
+    }),
+  confirmCareerPack: (packId: string) =>
+    apiRequest<CareerPackDetail>(`/api/v1/career-packs/${packId}/confirm`, {
+      method: "POST",
+      body: {},
+    }),
+  exportCareerPackMarkdown,
+};
+
+// ---------------------------------------------------------------------------
 // P3 MVP JD core API (ADR-MVP-001)
 // ---------------------------------------------------------------------------
 

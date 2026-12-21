@@ -20,7 +20,8 @@ export type TabId =
   | "profile"
   | "skills"
   | "mapping"
-  | "gap";
+  | "gap"
+  | "careerPack";
 
 export interface WorkbenchSelection {
   jobId: string | null;

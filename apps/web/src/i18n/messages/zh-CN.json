@@ -79,7 +79,8 @@
     "skills": "技能目录",
     "mapping": "技能映射",
     "gap": "差距分析",
-    "job": "岗位 JD"
+    "job": "岗位 JD",
+    "careerPack": "求职材料"
   },
   "units": {
     "byte": "B",
@@ -185,7 +186,15 @@
       "required_needs_valid_evidence": "必需/优先类要求必须附带可在 JD 原文中逐字找到的证据引用。",
       "required_needs_explicit_type_source": "必需/优先类要求的类型来源必须为“原文明确”。",
       "inferred_missing_reasoning_summary": "能力识别来源为“推断”的要求必须填写推断摘要。",
-      "inferred_type_source_requires_unspecified": "类型来源为“推断”时，要求类型只能为“未指定”。"
+      "inferred_type_source_requires_unspecified": "类型来源为“推断”时，要求类型只能为“未指定”。",
+      "gap_analysis_not_confirmed": "差距分析尚未确认，无法生成求职材料。",
+      "gap_analysis_superseded": "差距分析已被更新的确认版本替代。",
+      "gap_analysis_stale": "差距分析输入已变化，请重新生成并确认。",
+      "career_pack_not_found": "求职材料不存在或不在当前用户范围。",
+      "career_pack_not_confirmed": "求职材料草稿尚未确认，确认后才能导出。",
+      "career_pack_superseded": "该求职材料版本已被新的确认版本替代。",
+      "career_pack_stale": "求职材料输入已变化，请重新生成并确认。",
+      "career_pack_integrity_error": "求职材料完整性校验失败，无法读取。"
     },
     "timeout": "请求超时，请检查网络或服务状态后重试。",
     "unexpected": "发生意外错误，请稍后重试。"
@@ -1229,6 +1238,62 @@
       {
         "value": "gap_consumer_version",
         "label": "消费版本"
+      },
+      {
+        "value": "gap_analysis_status",
+        "label": "差距分析状态"
+      },
+      {
+        "value": "gap_content_digest",
+        "label": "差距分析内容摘要"
+      },
+      {
+        "value": "catalog_snapshot",
+        "label": "技能目录快照"
+      },
+      {
+        "value": "template_version",
+        "label": "材料模板版本"
+      },
+      {
+        "value": "pack_rule_version",
+        "label": "材料规则版本"
+      }
+    ],
+    "careerPackStatus": [
+      {
+        "value": "draft",
+        "label": "草稿"
+      },
+      {
+        "value": "confirmed",
+        "label": "已确认"
+      },
+      {
+        "value": "superseded",
+        "label": "已被替代"
+      }
+    ],
+    "careerPackBlockKind": [
+      {
+        "value": "existing_claim",
+        "label": "已有声明/引用"
+      },
+      {
+        "value": "suggestion",
+        "label": "建议"
+      },
+      {
+        "value": "pending",
+        "label": "待补充"
+      },
+      {
+        "value": "generic_example",
+        "label": "通用示例（非你的经历）"
+      },
+      {
+        "value": "user_edited",
+        "label": "用户编辑（未经验证）"
       }
     ]
   },
@@ -1851,7 +1916,9 @@
     "mappingSetValue": "映射集：v{version}",
     "snapshotEmpty": "暂无输入快照。",
     "refreshList": "刷新列表",
-    "kindsTitle": "五类结论"
+    "kindsTitle": "五类结论",
+    "goCareerPack": "查看/生成求职材料",
+    "goCareerPackHint": "差距分析确认且输入未过期后，可生成求职材料。"
   },
   "job": {
     "title": "岗位与 JD 原文",
@@ -2038,5 +2105,96 @@
     "skillsLoadFailed": "可用技能列表加载失败，请点击搜索重试。",
     "confidenceValue": "置信度：{value}",
     "basisValue": "映射依据：{value}"
+  },
+  "careerPack": {
+    "title": "求职材料（Career Pack）",
+    "description": "根据已确认的差距分析，确定性整理简历定向建议、JD 关键词、面试准备与提升计划；生成内容不代表已核实事实。",
+    "contextTitle": "当前求职上下文",
+    "selectedGapLabel": "差距分析：{value}",
+    "selectedRevisionLabel": "画像修订：{value}",
+    "selectedAnalysisLabel": "岗位分析：{value}",
+    "jobTitleValue": "岗位：{title}",
+    "missingGap": "尚未选择差距分析。请先到「差距分析」生成并确认一份差距分析。",
+    "missingRevision": "未选择画像修订，请先在「职业画像」确认修订。",
+    "missingAnalysis": "未选择岗位分析，请先在「岗位 JD」确认分析。",
+    "gapStatusValue": "差距分析 v{version} · {status}",
+    "revisionStatusValue": "画像修订 v{version} · {status}",
+    "analysisStatusValue": "岗位分析 v{version} · {status}",
+    "gapDraftWarning": "当前差距分析状态为「{status}」，只有已确认且未过期的差距分析才能生成求职材料。",
+    "gapStaleWarning": "上游输入已变化，当前差距分析已过期；请先在「差距分析」重新生成并确认。",
+    "gapFreshnessOk": "差距分析已确认且输入与当前一致，可生成求职材料。",
+    "goGap": "前往差距分析",
+    "goProfile": "前往职业画像",
+    "goMapping": "前往技能映射",
+    "goJob": "前往岗位 JD",
+    "generateButton": "生成求职材料草稿",
+    "generating": "生成中…",
+    "regenerateButton": "重新生成新草稿",
+    "generated": "已生成求职材料 v{version}（草稿）",
+    "refreshList": "刷新列表",
+    "listTitle": "版本记录（{count}）",
+    "allPacksTitle": "历史求职材料（当前画像与岗位分析）：{count} 份",
+    "allPacksHint": "未选择有效差距分析；以下保留当前画像与岗位分析下的历史材料，可只读审阅版本、状态与过期原因。请从「差距分析」重新生成并确认新版本后再生成新材料。",
+    "historyEmpty": "还没有求职材料。确认差距分析后点击「生成求职材料草稿」。",
+    "historyHint": "新草稿不会覆盖已确认版本；确认新版本后，旧版本变为历史只读。",
+    "viewVersion": "查看",
+    "detailTitle": "求职材料 v{version}",
+    "ruleVersionLabel": "规则版本：{value}",
+    "templateVersionLabel": "模板版本：{value}",
+    "fingerprintLabel": "输入指纹：{value}",
+    "createdAtLabel": "生成时间：{value}",
+    "confirmedAtLabel": "确认时间：{value}",
+    "countsLabel": "共 {sections} 个区段 · {blocks} 个要点",
+    "editedCountLabel": "已编辑 {count} 个要点",
+    "itemKindCount": "{kind}：{count}",
+    "freshnessOk": "输入与当前一致，材料仍为最新。",
+    "staleTitle": "输入已变化，当前材料已过期（原快照内容保留，不会被自动覆盖）。",
+    "changedInputsTitle": "变化项：",
+    "staleConfirmHint": "过期草稿不能确认；请重新生成新草稿后再确认。",
+    "staleExportHint": "过期材料不可导出；请重新生成并确认新草稿。",
+    "historyReadonly": "这是历史版本，只读；如需修改请重新生成新草稿。",
+    "draftHint": "草稿可编辑；确认后不可原地修改，需要修改时请重新生成新草稿。",
+    "confirmedHint": "已确认版本只读；确认新版本后，本版本保留为历史快照。",
+    "blockEditedNotice": "本要点已被你编辑（用户编辑，未经验证），请自行核实；原始生成内容与来源引用已保留。",
+    "generatedContentLabel": "查看原始生成内容",
+    "provenanceTitle": "来源摘要：",
+    "provenanceDetailTitle": "展开来源与证据说明",
+    "provenanceDetailLine": "{label}：{detail}",
+    "evidenceSummaryLabel": "证据摘要：可计入支撑 {supporting} 条 / 共 {total} 条；是否充足：{sufficient}",
+    "editAria": "编辑要点：{title}",
+    "saveButton": "保存编辑",
+    "saving": "保存中…",
+    "saved": "已保存，服务端版本 v{version}",
+    "saveNoChanges": "没有修改内容",
+    "unsavedBadge": "未保存",
+    "unsavedBeforeConfirm": "请先保存编辑，再确认。",
+    "discardEdits": "放弃修改",
+    "confirmButton": "确认求职材料",
+    "confirming": "确认中…",
+    "confirmSuccess": "已确认求职材料 v{version}，现可导出 Markdown。",
+    "exportTitle": "导出 Markdown",
+    "exportDescription": "仅导出当前已保存且已确认的最新版本；导出前请审阅内容，系统不会自动发送给招聘方。",
+    "exportModeLabel": "导出模式",
+    "exportModeExternal": "外发版（最小披露：无内部 ID、原始 JD 全文或证据原文）",
+    "exportModeInternal": "内部预览（含内部引用编号与证据原文，请勿直接外发）",
+    "includeEvidenceNotes": "附加证据原文摘录（用户自述/材料摘录，未验证）",
+    "exportButton": "生成并下载 Markdown",
+    "exporting": "导出中…",
+    "exportSuccess": "已生成 Markdown：{filename}（预览与下载内容一致）",
+    "exportPreviewTitle": "导出内容预览（UTF-8）",
+    "errorGapNotConfirmed": "差距分析尚未确认，无法生成求职材料。请先在「差距分析」确认。",
+    "errorGapStale": "差距分析输入已变化，请重新生成并确认差距分析。",
+    "errorGapSuperseded": "差距分析已被更新的确认版本替代，请使用最新已确认的差距分析。",
+    "errorGapNotFound": "差距分析不存在或不在当前用户范围。",
+    "errorPackStale": "求职材料输入已变化，请重新生成新草稿并确认。",
+    "errorPackSuperseded": "该版本已被新确认版本替代，请查看最新版本。",
+    "errorPackNotConfirmed": "草稿尚未确认，确认后才能导出。",
+    "errorIntegrity": "数据完整性校验失败，无法读取该求职材料。",
+    "errorVersionConflict": "内容已被其他请求修改（版本冲突），已刷新为最新服务端内容，请重新编辑。",
+    "errorInvalidState": "当前状态不允许该操作，已刷新为最新状态。",
+    "errorIdempotencyConflict": "重复提交的幂等键与原请求不一致，请重试。",
+    "errorValidation": "提交内容未通过校验（例如内容为空、过长或要点不存在），请检查后重试。",
+    "unsavedConfirm": "当前有未保存的编辑，切换版本将丢失这些编辑。确定继续吗？",
+    "sectionTitle": "{index}. {title}"
   }
 }

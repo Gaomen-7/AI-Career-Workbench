@@ -13,6 +13,7 @@ export const TOP_LEVEL_NAMESPACES = [
   "dossier",
   "profile",
   "gap",
+  "careerPack",
   "job",
   "mapping",
   "errors",
