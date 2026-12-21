@@ -29,6 +29,7 @@ from app.api.jd_analyses import router as jd_analyses_router
 from app.api.jobs import router as jobs_router
 from app.api.projects import router as projects_router
 from app.api.repositories import router as repositories_router
+from app.api.resumes import router as resumes_router
 from app.api.skill_mappings import router as skill_mappings_router
 from app.api.skills import router as skills_router
 from app.api.snapshots import router as snapshots_router
@@ -141,6 +142,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     app.include_router(skill_mappings_router)
     app.include_router(gap_analyses_router)
     app.include_router(career_packs_router)
+    app.include_router(resumes_router)
     app.include_router(jobs_router)
     app.include_router(jd_analyses_router)
     return app

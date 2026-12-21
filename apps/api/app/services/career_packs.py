@@ -420,6 +420,19 @@ def _compute_pack_freshness(
     return {"matches_current_inputs": len(deduped) == 0, "changed_inputs": deduped}
 
 
+def validated_pack_parts(pack: CareerPack) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Public wrapper for downstream artifacts (resume, interview practice)."""
+    return _validated_parts(pack)
+
+
+def compute_pack_freshness(
+    session: Session, *, pack: CareerPack, owner_id: str
+) -> dict[str, Any]:
+    """Public wrapper around the validated Career Pack freshness computation."""
+    snapshot, _sections = _validated_parts(pack)
+    return _compute_pack_freshness(session, pack=pack, snapshot=snapshot, owner_id=owner_id)
+
+
 # ---------------------------------------------------------------------------
 # Service operations
 # ---------------------------------------------------------------------------
