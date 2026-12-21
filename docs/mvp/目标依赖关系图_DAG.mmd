@@ -1,0 +1,19 @@
+flowchart TD
+  A[个人画像 Profile] --> B[画像修订与确认]
+  J[岗位 JD 输入] --> K[JD 结构化要求]
+  S[技能目录] --> M[JD-技能映射]
+  K --> M
+  B --> M
+  M --> N[映射审核与确认]
+  N --> G[Gap Analysis 差距分析]
+  B --> G
+  J --> G
+  G --> R[求职建议]
+  G --> P[Career Pack 材料草稿]
+  B --> P
+  N --> P
+  P --> E[Markdown/JSON 导出]
+  R --> L1[补技能]
+  R --> L2[补证据]
+  R --> L3[改简历]
+  R --> L4[面试准备]
