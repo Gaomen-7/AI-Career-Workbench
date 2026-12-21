@@ -1,6 +1,6 @@
 # AI Career Workbench — MVP-JD-CORE 最小用户使用说明（v1.0）
 
-适用范围：从零录入一份合成或真实的求职 JD，在自己的画像、JD 要求、技能映射、差距分析之间完成一次完整闭环。当前是本地 MVP：所有数据保存在本机 PostgreSQL，只服务单一工作区 owner；不调用任何外部大模型，不抓取链接。
+适用范围：从零录入一份合成或真实的求职 JD，在自己的画像、JD 要求、技能映射、差距分析之间完成一次完整闭环，并基于已确认的差距分析生成、编辑、确认和导出「求职材料（Career Pack）」。当前是本地 MVP：所有数据保存在本机 PostgreSQL，只服务单一工作区 owner；不调用任何外部大模型，不抓取链接。
 
 ## 1. 启动（本地 Windows PowerShell）
 
@@ -10,26 +10,36 @@
    docker compose -f infra/compose.yaml up -d
    ```
 
-2. 确认根目录 `.env` 存在（可从 `.env.example` 复制并填写本地占位值），其中 `TEST_DATABASE_URL` 指向 `workbench_test`，`NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000` 写入 `apps/web/.env.local`。
+2. 确认根目录 `.env` 存在（可从 `.env.example` 复制并填写本地占位值）。默认 `DATABASE_URL` 指向本地正常工作库 `workbench`，`TEST_DATABASE_URL` 指向隔离测试库 `workbench_test`；`NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000` 写入 `apps/web/.env.local`。`.env`、`.env.local` 和任何真实 JD/简历/自述/日志都不得提交到 Git。
 
-3. 启动 API：
+3. 首次使用或升级后，先在 `apps\api` 对正常开发库执行受控迁移与技能目录 seed（均无参数、会拒绝非 `workbench` 目标，且幂等；建议先自行备份本地开发库）：
+
+   ```powershell
+   cd apps\api
+   .\.venv\Scripts\python.exe migrations\mvp_cp_upgrade_workbench.py
+   .\.venv\Scripts\python.exe scripts\seed_skill_catalog.py
+   ```
+
+   已处于 0010 时迁移脚本只做校验并输出 `ALREADY COMPLETE`；seed 重复执行不会插入重复技能（参考目录固定 21 条）。如果本机 `.venv` 解释器损坏/不可用，可改用任意已安装本仓依赖的可工作 Python 解释器（其完整路径）执行同一组脚本，例如 `<python.exe> migrations\mvp_cp_upgrade_workbench.py`、`<python.exe> scripts\seed_skill_catalog.py`，并用 `<python.exe> -m uvicorn app.main:app --host 127.0.0.1 --port 8000` 启动 API（仍需在 `apps\api` 下，依赖该解释器可见仓库依赖）。
+
+4. 启动 API（正常工作台连接 `workbench`）：
 
    ```powershell
    cd apps\api
    .\.venv\Scripts\uvicorn.exe app.main:app --host 127.0.0.1 --port 8000
    ```
 
-   健康检查：`http://127.0.0.1:8000/api/v1/health` 与 `http://127.0.0.1:8000/api/v1/health/db` 应返回 `{"status":"ok"}` / `{"status":"ok","database":"ok"}`。
+   健康检查：`http://127.0.0.1:8000/api/v1/health` 与 `http://127.0.0.1:8000/api/v1/health/db` 应返回 `{"status":"ok"}` / `{"status":"ok","database":"ok"}`。确认连接目标：迁移/seed 脚本输出 `current_database()=workbench`（或 `ALREADY COMPLETE: workbench is at 0010`）；不要在 `workbench` 上运行自动化测试。自动化只使用 `workbench_test` 隔离 guard；确需用测试库演示时，可在单独终端临时设置 `$env:DATABASE_URL = <TEST_DATABASE_URL>` 后启动 API，且该实例只用于验收，不替代正常工作台。
 
-   > 说明：本地已有数据库若尚未升级到最新迁移（缺少 `skill_catalog` 等表），请按项目迁移流程对 `workbench` 执行受控升级，或在本地用已升级且种子技能目录就绪的 `workbench_test` 起一个 API 实例（`DATABASE_URL` 指向 `TEST_DATABASE_URL`），供演示/验收使用。
-
-4. 启动 Web（仓库根执行）：
+5. 启动 Web（仓库根执行）：
 
    ```powershell
    npm run dev:web
    ```
 
-   打开 `http://127.0.0.1:3000/`。顶部工具栏切换 Tab；MVP 主链路使用 **岗位**（`job`）→ **画像**（`profile`）→ **技能映射**（`mapping`）→ **差距分析**（`gap`）四个 Tab。这些 Tab 不依赖选择项目；其它项目类 Tab（仓库、快照、证据、审计、贡献、档案）仍沿用原有项目选择器。
+   打开 `http://127.0.0.1:3000/`。顶部工具栏切换 Tab；MVP 主链路使用 **岗位**（`job`）→ **画像**（`profile`）→ **技能映射**（`mapping`）→ **差距分析**（`gap`）→ **求职材料**（`careerPack`）五个 Tab。这些 Tab 不依赖选择项目；其它项目类 Tab（仓库、快照、证据、审计、贡献、档案）仍沿用原有项目选择器。
+
+> 开发库 `workbench` 与测试库 `workbench_test` 的区别：`workbench` 是普通用户本地数据（本轮已受控升级到 Alembic `0010`、32 张表并初始化技能参考目录）；`workbench_test` 只供集成测试/浏览器 E2E，测试夹具会重置其 schema，绝不能把它当作真实用户库，也不能把测试夹具数据迁入 `workbench`。
 
 ## 2. 主流程（每一步都从 API 重新读取，刷新不丢）
 
@@ -37,6 +47,11 @@
 2. **岗位** Tab：填岗位名称、公司、JD 原文 →「创建岗位」会同时保存原文首版修订 → 在要求编辑区逐条添加要求（名称、可选内部 key、类别、必需/优先、来源、重要性、技术标签、描述、原文引用），引用可从原文切段下拉选择或直接输入 →「保存分析草稿」→ 在分析版本列表点「确认」→ 点「用此分析去审核技能映射」进入下一步。
 3. **技能映射** Tab：确认已带入岗位名、分析版本与状态 →「生成映射草稿」→ 查看每行映射状态/置信度/匹配依据；对「待审核」行点击候选技能一键选择，或用可用技能搜索后「指定所选技能」；无法对应技能的要求可保留为「未映射」（不会伪造匹配）→ 全部待审核处理后点「确认生效」→「用生效映射去生成差距分析」。
 4. **差距分析** Tab：确认画像修订与 JD 分析均为已确认 →「生成差距分析」→ 查看总体摘要、五类结论（满足当前要求（非系统验证）/技能等级不足/证据不足/能力信息待补充/岗位要求尚未映射）、每项要求的理论/实践对比、证据两轴（事实有效性、用户归属）、限制原因与四条行动建议 →「确认差距分析」→ 刷新后自动恢复当前选择与结果。
+5. **求职材料** Tab（Career Pack）：在「差距分析」已确认且未过期时点击「前往求职材料」（或顶部 Tab 进入）。上下文区显示目标岗位名称、画像修订/岗位分析/差距分析版本与状态以及前置是否新鲜；点击「生成求职材料草稿」会基于已确认 Gap 的固定快照确定性生成 4 个区段（简历定向建议、JD 关键词与覆盖情况、面试准备、技能与证据提升计划），每个 Gap 项在每区段对应 1 个结构化要点，共 20 个 block。每个要点显示种类徽标（已有声明/引用、建议、待补充、通用示例、用户编辑（未经验证））与可展开的来源摘要/证据说明；通用示例与建议不会冒充你的经历。
+   - 草稿：可直接编辑任意要点正文 →「保存修改」写回服务端（服务端为权威）→ 点击「放弃修改」恢复已保存内容；有未保存内容时离开页面会提示，且「确认」按钮被禁用；保存后刷新页面会重新从 API 读取已保存内容。保存采用 `expected_updated_at` 版本控制，若其它会话已先保存，会提示「版本冲突」并刷新为服务端最新内容，不会覆盖。
+   - 确认：保存后点击「确认求职材料」→ 状态变为已确认，页面变为只读（不再有输入框），历史版本保留；再次点击「生成」会创建新的草稿版本，不覆盖已确认版本。
+   - 导出：仅「已确认且未过期」的版本显示导出面板。默认「外发版（最小披露）」+ 不勾选证据原文：只包含岗位名称、四区段材料与可读来源摘要，不含 UUID/内部引用编号、原始 JD 全文或证据原文。可勾选「附加证据原文」，或切换「内部预览」查看带 `block_id`/内部引用编号的版本（请勿外发）。点击「导出 Markdown」会先显示与下载一致的预览，并下载 `career-pack-v{版本}-{短ID}.md`（UTF-8，可用普通编辑器打开）。
+   - 过期与恢复：当画像修订、JD 分析、生效映射集或 Gap 等上游真实变化后，旧材料会显示「输入已变化，当前材料已过期」并列出变化项（如「映射集版本」）；旧草稿不可确认（409 `career_pack_stale`），旧已确认版本隐藏导出。原快照内容保持不变；回到「差距分析」点击「重新生成差距分析」并确认新版本，再回「求职材料」生成并确认新材料即可恢复。若映射变化后尚未重新选择 Gap，「求职材料」Tab 会保留当前画像与岗位分析下的历史材料列表，可只读审阅旧版本及其过期原因。材料不会自动发送给招聘方。
 
 ## 3. 示例（合成，不含真实个人信息）
 
@@ -49,6 +64,8 @@
 
 预期：映射时 Python 与 PostgreSQL 两行显示「待审核」，在页面用候选按钮人工确认为「Python 编程」「PostgreSQL 数据库」；FastAPI/Redis 按名称直接匹配；ZXQ 保留未映射。差距分析得到 5 条结论各 1 条（no_gap / skill_gap / evidence_gap / info_unknown / requirement_unresolved），4 条建议（develop_skill_and_evidence、provide_supporting_evidence、declare_or_assess_skill、complete_skill_mapping）。
 
+Career Pack 预期（同一合成例子）：4 个区段、20 个 block；生成态 block 种类分布为已有声明/引用 2（Python 在简历定向建议与 JD 关键词各 1）、建议 7、待补充 6、通用示例 5。简历定向建议中 Python 的「可突出：Python 编程」会引用画像中的用户自述（`练习项目使用 Python 编写数据处理脚本。`）并标注「用户自评/规则评估，非系统验证」「用户自述，未经验证」，不会添加用时、收益、规模等未提供数字；PostgreSQL 为「暂缓主张」建议；FastAPI/Redis/ZXQ 为待补充/待映射项；面试准备全部为通用回答框架模板（必须替换为你自己的真实经历）；提升计划全部为建议。外发版默认不含 UUID、原始 JD 与证据原文。
+
 ## 4. 遇到「未映射」或「结果过期」怎么办
 
 - **待审核 / 未映射**：先在对应行选择候选技能或搜索指定技能；确实不在技能目录里的内部流程/专有名词可保持未映射并确认映射，差距分析会把对应要求列为「岗位要求尚未映射」并给出「补充岗位要求映射」建议。需要时可重新生成新版本映射，再重新生成差距分析。
@@ -57,10 +74,18 @@
 
 ## 5. 验收复现脚本（可选）
 
-真实浏览器 E2E 脚本位于 `apps/web/scripts/e2e_jd_core.mjs`，在 API（`workbench_test` 实例，端口 8000）、Web（3000）与 Chrome CDP（9222）就绪时执行：
+真实浏览器 E2E 脚本位于 `apps/web/scripts/e2e_jd_core.mjs`（旧 JD CORE 主链）与 `apps/web/scripts/e2e_career_pack.mjs`（Career Pack 全链），在 API（`workbench_test` 实例，端口 8000）、Web（3000）与 Chrome CDP（9222）就绪时执行：
 
 ```powershell
 node apps\web\scripts\e2e_jd_core.mjs
+node apps\web\scripts\e2e_career_pack.mjs
 ```
 
-脚本通过 UI 新建合成画像、岗位、JD 分析、映射、差距分析并替换映射验证过期与重新生成；结果日志与合成截图保存在 `docs/mvp/evidence/`。
+`e2e_jd_core.mjs` 通过 UI 新建合成画像、岗位、JD 分析、映射、差距分析并替换映射验证过期与重新生成；`e2e_career_pack.mjs` 继续走通求职材料生成、结构化编辑/放弃/保存、刷新恢复、确认只读、Markdown 下载（含默认外发/附加证据原文/内部预览）、上游变更过期、并发保存冲突、从新 Gap 重新生成并导出；结果日志与合成截图保存在 `docs/mvp/evidence/`（前缀 `mvp_cp_*`、`cp_*.png`、`career-pack-v1-*.md`）。
+
+## 6. 常见问题
+
+- **求职材料 Tab 提示尚未选择差距分析**：请到「差距分析」选择并确认为最新且未过期的差距分析，再点「前往求职材料」；如已有旧材料，该 Tab 仍会显示当前画像与岗位分析下的历史材料供只读审阅。
+- **无法确认或导出**：草稿需先保存且无未保存修改才能确认；仅已确认且未过期的材料可导出。过期时请先在「差距分析」页重新生成并确认新版本。
+- **保存提示版本冲突**：说明同一材料已被其它页面/会话更新，页面已自动刷新为服务端最新内容，请在此基础上重新编辑保存即可。
+- **跨用户访问**：仍为单工作区 owner 作用域；外部 owner 访问 Career Pack/Gap 返回 404，不会泄露内容。

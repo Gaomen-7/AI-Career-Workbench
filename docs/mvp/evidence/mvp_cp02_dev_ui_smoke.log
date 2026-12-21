@@ -1,0 +1,6 @@
+PASS dev UI projects form ready
+PASS dev UI created synthetic project id=51a656eb…
+PASS dev UI form cleared after create
+PASS dev UI reload shows synthetic project from server
+PASS dev API re-read matches created project name
+DEV_UI_SMOKE PASS

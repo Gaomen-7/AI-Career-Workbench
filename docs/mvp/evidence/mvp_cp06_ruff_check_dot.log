@@ -1,0 +1,1076 @@
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_parent_exit_child_holds_p0\child.py:1:1
+  |
+1 | import time
+  | ^^^^^^^^^^^
+2 | time.sleep(30)
+  |
+help: Organize imports
+  |
+1 | import time
+2 +
+3 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_parent_exit_child_holds_p0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_chil…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_parent_exit_child_holds_p0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_chil…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\child.py'])
+  |
+
+F401 [*] `time` imported but unused
+ --> pytest-of-admin\pytest-4\test_parent_exit_child_holds_p0\parent.py:1:29
+  |
+1 | import os, subprocess, sys, time
+  |                             ^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_chil…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as …
+  |
+help: Remove unused import: `time`
+  |
+  - import os, subprocess, sys, time
+1 + import os, subprocess, sys
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-4\test_parent_exit_child_holds_p0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-4\test_parent_exit_child_holds_p0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-4\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_real_small_output_passes0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 10)
+  |
+help: Split imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 | time.sleep(0)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_real_small_output_passes0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 10)
+  |
+help: Organize imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 +
+4 | time.sleep(0)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_real_stderr_over_limit_ki0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 0)
+  |
+help: Split imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 | time.sleep(0)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_real_stderr_over_limit_ki0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 0)
+  |
+help: Organize imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 +
+4 | time.sleep(0)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_real_stdout_over_limit_ki0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 2097152)
+  |
+help: Split imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 | time.sleep(0)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_real_stdout_over_limit_ki0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 2097152)
+  |
+help: Organize imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 +
+4 | time.sleep(0)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_real_timeout_kills_proces0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(30)
+3 | sys.stdout.buffer.write(b'x' * 0)
+  |
+help: Split imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 | time.sleep(30)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_real_timeout_kills_proces0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(30)
+3 | sys.stdout.buffer.write(b'x' * 0)
+  |
+help: Organize imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 +
+4 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_small_output_still_succee0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_sti…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_small_output_still_succee0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_sti…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\child.py'])
+  |
+
+F401 [*] `time` imported but unused
+ --> pytest-of-admin\pytest-4\test_small_output_still_succee0\parent.py:1:29
+  |
+1 | import os, subprocess, sys, time
+  |                             ^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_sti…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\pids.txt', 'w') as …
+  |
+help: Remove unused import: `time`
+  |
+  - import os, subprocess, sys, time
+1 + import os, subprocess, sys
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-4\test_small_output_still_succee0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-4\\test_small_output_still_succee0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-4\test_small_output_still_succee0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-4\\test_small_output_still_succee0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+5 | …
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_stderr_cap_kills_parent_a0\child.py:1:1
+  |
+1 | import time
+  | ^^^^^^^^^^^
+2 | time.sleep(30)
+  |
+help: Organize imports
+  |
+1 | import time
+2 +
+3 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_stderr_cap_kills_parent_a0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_stderr_cap_kills_parent_a0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\child.py'])
+  |
+
+F401 [*] `time` imported but unused
+ --> pytest-of-admin\pytest-4\test_stderr_cap_kills_parent_a0\parent.py:1:29
+  |
+1 | import os, subprocess, sys, time
+  |                             ^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Remove unused import: `time`
+  |
+  - import os, subprocess, sys, time
+1 + import os, subprocess, sys
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-4\test_stderr_cap_kills_parent_a0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-4\test_stderr_cap_kills_parent_a0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-4\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+5 | …
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_stdout_cap_kills_parent_a0\child.py:1:1
+  |
+1 | import time
+  | ^^^^^^^^^^^
+2 | time.sleep(30)
+  |
+help: Organize imports
+  |
+1 | import time
+2 +
+3 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_stdout_cap_kills_parent_a0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_stdout_cap_kills_parent_a0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\child.py'])
+  |
+
+F401 [*] `time` imported but unused
+ --> pytest-of-admin\pytest-4\test_stdout_cap_kills_parent_a0\parent.py:1:29
+  |
+1 | import os, subprocess, sys, time
+  |                             ^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Remove unused import: `time`
+  |
+  - import os, subprocess, sys, time
+1 + import os, subprocess, sys
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-4\test_stdout_cap_kills_parent_a0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-4\test_stdout_cap_kills_parent_a0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-4\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+5 | …
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_timeout_kills_parent_and_0\child.py:1:1
+  |
+1 | import time
+  | ^^^^^^^^^^^
+2 | time.sleep(30)
+  |
+help: Organize imports
+  |
+1 | import time
+2 +
+3 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-4\test_timeout_kills_parent_and_0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_timeout_kills_pa…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_timeout_kills_parent_and_0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_timeout_kills_parent_and_0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-4\test_timeout_kills_parent_and_0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_timeout_kills_pa…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_timeout_kills_parent_and_0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_timeout_kills_parent_and_0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-4\test_timeout_kills_parent_and_0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_timeout_kills_parent_and_0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-4\\test_timeout_kills_parent_and_0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-4\test_timeout_kills_parent_and_0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-4\\test_timeout_kills_parent_and_0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-4\\test_timeout_kills_parent_and_0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+5 | …
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_parent_exit_child_holds_p0\child.py:1:1
+  |
+1 | import time
+  | ^^^^^^^^^^^
+2 | time.sleep(30)
+  |
+help: Organize imports
+  |
+1 | import time
+2 +
+3 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_parent_exit_child_holds_p0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_chil…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_parent_exit_child_holds_p0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_chil…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\child.py'])
+  |
+
+F401 [*] `time` imported but unused
+ --> pytest-of-admin\pytest-8\test_parent_exit_child_holds_p0\parent.py:1:29
+  |
+1 | import os, subprocess, sys, time
+  |                             ^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_chil…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as …
+  |
+help: Remove unused import: `time`
+  |
+  - import os, subprocess, sys, time
+1 + import os, subprocess, sys
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-8\test_parent_exit_child_holds_p0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-8\test_parent_exit_child_holds_p0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-8\\test_parent_exit_child_holds_p0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_real_small_output_passes0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 10)
+  |
+help: Split imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 | time.sleep(0)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_real_small_output_passes0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 10)
+  |
+help: Organize imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 +
+4 | time.sleep(0)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_real_stderr_over_limit_ki0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 0)
+  |
+help: Split imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 | time.sleep(0)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_real_stderr_over_limit_ki0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 0)
+  |
+help: Organize imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 +
+4 | time.sleep(0)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_real_stdout_over_limit_ki0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 2097152)
+  |
+help: Split imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 | time.sleep(0)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_real_stdout_over_limit_ki0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(0)
+3 | sys.stdout.buffer.write(b'x' * 2097152)
+  |
+help: Organize imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 +
+4 | time.sleep(0)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_real_timeout_kills_proces0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(30)
+3 | sys.stdout.buffer.write(b'x' * 0)
+  |
+help: Split imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 | time.sleep(30)
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_real_timeout_kills_proces0\fake_git.py:1:1
+  |
+1 | import sys, time
+  | ^^^^^^^^^^^^^^^^
+2 | time.sleep(30)
+3 | sys.stdout.buffer.write(b'x' * 0)
+  |
+help: Organize imports
+  |
+  - import sys, time
+1 + import sys
+2 + import time
+3 +
+4 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_small_output_still_succee0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_sti…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_small_output_still_succee0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_sti…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\child.py'])
+  |
+
+F401 [*] `time` imported but unused
+ --> pytest-of-admin\pytest-8\test_small_output_still_succee0\parent.py:1:29
+  |
+1 | import os, subprocess, sys, time
+  |                             ^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_sti…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\pids.txt', 'w') as …
+  |
+help: Remove unused import: `time`
+  |
+  - import os, subprocess, sys, time
+1 + import os, subprocess, sys
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-8\test_small_output_still_succee0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-8\\test_small_output_still_succee0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-8\test_small_output_still_succee0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-8\\test_small_output_still_succee0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+5 | …
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_stderr_cap_kills_parent_a0\child.py:1:1
+  |
+1 | import time
+  | ^^^^^^^^^^^
+2 | time.sleep(30)
+  |
+help: Organize imports
+  |
+1 | import time
+2 +
+3 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_stderr_cap_kills_parent_a0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_stderr_cap_kills_parent_a0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\child.py'])
+  |
+
+F401 [*] `time` imported but unused
+ --> pytest-of-admin\pytest-8\test_stderr_cap_kills_parent_a0\parent.py:1:29
+  |
+1 | import os, subprocess, sys, time
+  |                             ^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Remove unused import: `time`
+  |
+  - import os, subprocess, sys, time
+1 + import os, subprocess, sys
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-8\test_stderr_cap_kills_parent_a0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-8\test_stderr_cap_kills_parent_a0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-8\\test_stderr_cap_kills_parent_a0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+5 | …
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_stdout_cap_kills_parent_a0\child.py:1:1
+  |
+1 | import time
+  | ^^^^^^^^^^^
+2 | time.sleep(30)
+  |
+help: Organize imports
+  |
+1 | import time
+2 +
+3 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_stdout_cap_kills_parent_a0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_stdout_cap_kills_parent_a0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\child.py'])
+  |
+
+F401 [*] `time` imported but unused
+ --> pytest-of-admin\pytest-8\test_stdout_cap_kills_parent_a0\parent.py:1:29
+  |
+1 | import os, subprocess, sys, time
+  |                             ^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as …
+  |
+help: Remove unused import: `time`
+  |
+  - import os, subprocess, sys, time
+1 + import os, subprocess, sys
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-8\test_stdout_cap_kills_parent_a0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-8\test_stdout_cap_kills_parent_a0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-8\\test_stdout_cap_kills_parent_a0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+5 | …
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_timeout_kills_parent_and_0\child.py:1:1
+  |
+1 | import time
+  | ^^^^^^^^^^^
+2 | time.sleep(30)
+  |
+help: Organize imports
+  |
+1 | import time
+2 +
+3 | time.sleep(30)
+  |
+
+E401 [*] Multiple imports on one line
+ --> pytest-of-admin\pytest-8\test_timeout_kills_parent_and_0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_timeout_kills_pa…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_timeout_kills_parent_and_0\\pids.txt', 'w') as …
+  |
+help: Split imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_timeout_kills_parent_and_0\\child.py'])
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> pytest-of-admin\pytest-8\test_timeout_kills_parent_and_0\parent.py:1:1
+  |
+1 | import os, subprocess, sys, time
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_timeout_kills_pa…
+3 | with open('D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_timeout_kills_parent_and_0\\pids.txt', 'w') as …
+  |
+help: Organize imports
+  |
+  - import os, subprocess, sys, time
+1 + import os
+2 + import subprocess
+3 + import sys
+4 + import time
+5 +
+6 | proc = subprocess.Popen([sys.executable, 'D:\\Project\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_timeout_kills_parent_and_0\\child.py'])
+  |
+
+E501 Line too long (158 > 100)
+ --> pytest-of-admin\pytest-8\test_timeout_kills_parent_and_0\parent.py:2:101
+  |
+1 | …
+2 | …er Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_timeout_kills_parent_and_0\\child.py'])
+  |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 | …-of-admin\\pytest-8\\test_timeout_kills_parent_and_0\\pids.txt', 'w') as fh:
+4 | …
+  |
+
+E501 Line too long (138 > 100)
+ --> pytest-of-admin\pytest-8\test_timeout_kills_parent_and_0\parent.py:3:101
+  |
+1 | …
+2 | …t\\AI Career Workbench\\apps\\api\\pytest-of-admin\\pytest-8\\test_timeout_kills_parent_and_0\\child.py'])
+3 | …pi\\pytest-of-admin\\pytest-8\\test_timeout_kills_parent_and_0\\pids.txt', 'w') as fh:
+  |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | …
+5 | …
+  |
+
+Found 72 errors.
+[*] 52 fixable with `--fix`.

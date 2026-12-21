@@ -1,0 +1,118 @@
+TAP version 13
+# Subtest: positive fixture: approved patterns pass with 0 violations
+ok 1 - positive fixture: approved patterns pass with 0 violations
+  ---
+  duration_ms: 922.0563
+  type: 'test'
+  ...
+# Subtest: jsx text/attribute/expression literals are rejected
+ok 2 - jsx text/attribute/expression literals are rejected
+  ---
+  duration_ms: 524.6884
+  type: 'test'
+  ...
+# Subtest: technical strings, local aliases and unapproved calls are rejected
+ok 3 - technical strings, local aliases and unapproved calls are rejected
+  ---
+  duration_ms: 508.623
+  type: 'test'
+  ...
+# Subtest: dynamic keys, bad enum groups and placeholder params are rejected
+ok 4 - dynamic keys, bad enum groups and placeholder params are rejected
+  ---
+  duration_ms: 451.5988
+  type: 'test'
+  ...
+# Subtest: raw enum fields are rejected across access, destructuring, aliases and assignments
+ok 5 - raw enum fields are rejected across access, destructuring, aliases and assignments
+  ---
+  duration_ms: 493.2984
+  type: 'test'
+  ...
+# Subtest: import restrictions and dangerouslySetInnerHTML are rejected
+ok 6 - import restrictions and dangerouslySetInnerHTML are rejected
+  ---
+  duration_ms: 468.8537
+  type: 'test'
+  ...
+# Subtest: catalog structural rules reject duplicate keys, bad enums, error codes, placeholders and unknown namespaces
+ok 7 - catalog structural rules reject duplicate keys, bad enums, error codes, placeholders and unknown namespaces
+  ---
+  duration_ms: 449.673
+  type: 'test'
+  ...
+# Subtest: catalog drift vs generated literal types is rejected
+ok 8 - catalog drift vs generated literal types is rejected
+  ---
+  duration_ms: 419.2975
+  type: 'test'
+  ...
+# Subtest: CLI supports default output, --json and exit codes 0/1/2
+ok 9 - CLI supports default output, --json and exit codes 0/1/2
+  ---
+  duration_ms: 3179.5182
+  type: 'test'
+  ...
+# Subtest: real workspace sources pass check-i18n and generated types match catalog
+ok 10 - real workspace sources pass check-i18n and generated types match catalog
+  ---
+  duration_ms: 1481.8741
+  type: 'test'
+  ...
+# Subtest: t() renders static messages and placeholders
+ok 11 - t() renders static messages and placeholders
+  ---
+  duration_ms: 1.5096
+  type: 'test'
+  ...
+# Subtest: enumOptions preserves catalog order and enumLabel falls back safely
+ok 12 - enumOptions preserves catalog order and enumLabel falls back safely
+  ---
+  duration_ms: 1.7288
+  type: 'test'
+  ...
+# Subtest: formatApiError maps known, unknown, http-pattern and non-API errors without raw messages
+ok 13 - formatApiError maps known, unknown, http-pattern and non-API errors without raw messages
+  ---
+  duration_ms: 0.7319
+  type: 'test'
+  ...
+# Subtest: formatCalendarDate validates format, calendar dates and year bounds
+ok 14 - formatCalendarDate validates format, calendar dates and year bounds
+  ---
+  duration_ms: 0.5578
+  type: 'test'
+  ...
+# Subtest: formatDateRange covers open_ended, definite, indeterminate, end_unknown and missing_start
+ok 15 - formatDateRange covers open_ended, definite, indeterminate, end_unknown and missing_start
+  ---
+  duration_ms: 0.3255
+  type: 'test'
+  ...
+# Subtest: formatInstant is strict, local-timezone based and timezone-independent in tests
+ok 16 - formatInstant is strict, local-timezone based and timezone-independent in tests
+  ---
+  duration_ms: 15.0559
+  type: 'test'
+  ...
+# Subtest: formatUnixSeconds validates BigInt range, negative seconds and invalid inputs
+ok 17 - formatUnixSeconds validates BigInt range, negative seconds and invalid inputs
+  ---
+  duration_ms: 0.9276
+  type: 'test'
+  ...
+# Subtest: formatBytes uses 1024-based B/KiB/MiB with frozen fraction digits
+ok 18 - formatBytes uses 1024-based B/KiB/MiB with frozen fraction digits
+  ---
+  duration_ms: 3.2792
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9183.3828

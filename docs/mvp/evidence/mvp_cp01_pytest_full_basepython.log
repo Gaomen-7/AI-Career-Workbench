@@ -1,0 +1,61 @@
+................FFF..................................................... [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 55%]
+........................................................................ [ 64%]
+........................................................................ [ 74%]
+........................................................................ [ 83%]
+........................................................................ [ 92%]
+..........................................................               [100%]
+================================== FAILURES ===================================
+_______________ test_hook_boundary_setup_fail_and_skip_teardown _______________
+
+tmp_path = WindowsPath('C:/Users/admin/AppData/Local/Temp/pytest-of-admin/pytest-18/test_hook_boundary_setup_fail_0')
+
+    def test_hook_boundary_setup_fail_and_skip_teardown(tmp_path: Path) -> None:
+        proc, records, ev = _probe_run(tmp_path, {"test_d05_g01_probe.py": _PROBE_BOUNDARY}, "boundary")
+        assert proc.returncode == 1, proc.stdout[-2000:]
+        by_id = {r["d05_id"]: r for r in records}
+>       setup = by_id["T-D05-G01-N01"]
+                ^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'T-D05-G01-N01'
+
+tests\test_d05_evidence_recorder.py:271: KeyError
+_________________ test_hook_boundary_db_to_offline_cross_node _________________
+
+tmp_path = WindowsPath('C:/Users/admin/AppData/Local/Temp/pytest-of-admin/pytest-18/test_hook_boundary_db_to_offli0')
+
+    def test_hook_boundary_db_to_offline_cross_node(tmp_path: Path) -> None:
+        proc, records, _ = _probe_run(
+            tmp_path,
+            {"test_d05_g01_probe.py": _PROBE_DB, "test_d05_g02_probe.py": _PROBE_OFFLINE},
+            "dbtooffline",
+        )
+>       assert proc.returncode == 0, proc.stdout[-2000:]
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\admin\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab9...ao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\python\\python.exe: No module named pytest\n').returncode
+
+tests\test_d05_evidence_recorder.py:288: AssertionError
+______________ test_hook_boundary_same_session_multinode_append _______________
+
+tmp_path = WindowsPath('C:/Users/admin/AppData/Local/Temp/pytest-of-admin/pytest-18/test_hook_boundary_same_sessio0')
+
+    def test_hook_boundary_same_session_multinode_append(tmp_path: Path) -> None:
+        proc, records, ev = _probe_run(tmp_path, {"test_d05_g01_probe.py": _PROBE_BOUNDARY}, "append")
+        assert proc.returncode == 1
+>       assert len(records) == 3
+E       assert 0 == 3
+E        +  where 0 = len([])
+
+tests\test_d05_evidence_recorder.py:299: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\Project\AI Career Workbench\apps\api\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 failed, 775 passed, 1 warning in 201.40s (0:03:21)
+EXIT=1

@@ -1,0 +1,280 @@
+................FFF..................................................... [  9%]
+.........................................................F.............. [ 18%]
+.........F.............................................................. [ 27%]
+........................................................................ [ 36%]
+........................................................................ [ 45%]
+........................................................................ [ 54%]
+...................................................F.................... [ 64%]
+........................................................................ [ 73%]
+........................................................................ [ 82%]
+........................................................................ [ 91%]
+..................................................................       [100%]
+================================== FAILURES ===================================
+_______________ test_hook_boundary_setup_fail_and_skip_teardown _______________
+
+tmp_path = WindowsPath('C:/Users/admin/AppData/Local/Temp/pytest-of-admin/pytest-20/test_hook_boundary_setup_fail_0')
+
+    def test_hook_boundary_setup_fail_and_skip_teardown(tmp_path: Path) -> None:
+        proc, records, ev = _probe_run(tmp_path, {"test_d05_g01_probe.py": _PROBE_BOUNDARY}, "boundary")
+>       assert proc.returncode == 1, proc.stdout[-2000:]
+E       AssertionError: 
+E         =================================== ERRORS ====================================
+E         ________________________ ERROR collecting test session ________________________
+E         .venv\Lib\site-packages\_pytest\runner.py:344: in from_call
+E             result: TResult | None = func()
+E                                      ^^^^^^
+E         .venv\Lib\site-packages\_pytest\runner.py:389: in collect
+E             return list(collector.collect())
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E         .venv\Lib\site-packages\_pytest\main.py:528: in collect
+E             for direntry in scandir(self.path):
+E                             ^^^^^^^^^^^^^^^^^^
+E         .venv\Lib\site-packages\_pytest\pathlib.py:963: in scandir
+E             scandir_iter = os.scandir(path)
+E                            ^^^^^^^^^^^^^^^^
+E         E   PermissionError: [WinError 5] 拒绝访问。: 'C:\\Documents and Settings'
+E         ============================== warnings summary ===============================
+E         .venv\Lib\site-packages\fastapi\testclient.py:1
+E           D:\Project\AI Career Workbench\apps\api\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+E             from starlette.testclient import TestClient as TestClient  # noqa
+E         
+E         -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+E         =========================== short test summary info ===========================
+E         ERROR ::::Documents and Settings - PermissionError: [WinError 5] 拒绝访问。: ...
+E         !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+E         1 warning, 1 error in 0.46s
+E         
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\admin\\AppData\\Local\\Temp\\acw_test_venv\\Scripts\\python.exe', '-m', 'pytest', '...!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 warning, 1 error in 0.46s\n", stderr='').returncode
+
+tests\test_d05_evidence_recorder.py:269: AssertionError
+_________________ test_hook_boundary_db_to_offline_cross_node _________________
+
+tmp_path = WindowsPath('C:/Users/admin/AppData/Local/Temp/pytest-of-admin/pytest-20/test_hook_boundary_db_to_offli0')
+
+    def test_hook_boundary_db_to_offline_cross_node(tmp_path: Path) -> None:
+        proc, records, _ = _probe_run(
+            tmp_path,
+            {"test_d05_g01_probe.py": _PROBE_DB, "test_d05_g02_probe.py": _PROBE_OFFLINE},
+            "dbtooffline",
+        )
+>       assert proc.returncode == 0, proc.stdout[-2000:]
+E       AssertionError: 
+E         =================================== ERRORS ====================================
+E         ________________________ ERROR collecting test session ________________________
+E         .venv\Lib\site-packages\_pytest\runner.py:344: in from_call
+E             result: TResult | None = func()
+E                                      ^^^^^^
+E         .venv\Lib\site-packages\_pytest\runner.py:389: in collect
+E             return list(collector.collect())
+E                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+E         .venv\Lib\site-packages\_pytest\main.py:528: in collect
+E             for direntry in scandir(self.path):
+E                             ^^^^^^^^^^^^^^^^^^
+E         .venv\Lib\site-packages\_pytest\pathlib.py:963: in scandir
+E             scandir_iter = os.scandir(path)
+E                            ^^^^^^^^^^^^^^^^
+E         E   PermissionError: [WinError 5] 拒绝访问。: 'C:\\Documents and Settings'
+E         ============================== warnings summary ===============================
+E         .venv\Lib\site-packages\fastapi\testclient.py:1
+E           D:\Project\AI Career Workbench\apps\api\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+E             from starlette.testclient import TestClient as TestClient  # noqa
+E         
+E         -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+E         =========================== short test summary info ===========================
+E         ERROR ::::Documents and Settings - PermissionError: [WinError 5] 拒绝访问。: ...
+E         !!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+E         1 warning, 1 error in 0.47s
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\admin\\AppData\\Local\\Temp\\acw_test_venv\\Scripts\\python.exe', '-m', 'pytest', '...!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 warning, 1 error in 0.47s\n", stderr='').returncode
+
+tests\test_d05_evidence_recorder.py:288: AssertionError
+______________ test_hook_boundary_same_session_multinode_append _______________
+
+tmp_path = WindowsPath('C:/Users/admin/AppData/Local/Temp/pytest-of-admin/pytest-20/test_hook_boundary_same_sessio0')
+
+    def test_hook_boundary_same_session_multinode_append(tmp_path: Path) -> None:
+        proc, records, ev = _probe_run(tmp_path, {"test_d05_g01_probe.py": _PROBE_BOUNDARY}, "append")
+>       assert proc.returncode == 1
+E       assert 2 == 1
+E        +  where 2 = CompletedProcess(args=['C:\\Users\\admin\\AppData\\Local\\Temp\\acw_test_venv\\Scripts\\python.exe', '-m', 'pytest', '...!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 warning, 1 error in 0.44s\n", stderr='').returncode
+
+tests\test_d05_evidence_recorder.py:298: AssertionError
+______________________ test_d05_g07_i01_full_chain_drill ______________________
+
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+
+    def test_d05_g07_i01_full_chain_drill(engine: Engine) -> None:
+        # ---- 1) guarded migration head + idempotent seed import on workbench_test ----
+        url = ensure_test_database()
+        assert make_url(url).database == "workbench_test"
+        upgrade_head_guarded(url)
+        with engine.connect() as conn:
+            db_name = conn.execute(text("SELECT current_database()")).scalar_one()
+            assert db_name == "workbench_test"
+            version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
+            assert version == P3_HEAD_VERSION == "0010"
+        with Session(engine) as session:
+            with session.begin():
+                SeedCatalogService.import_seed(session)
+        with engine.connect() as conn:
+            seeded_state = _table_state(conn, "skill_catalog")
+            seeded_count = _scalar(conn, "select count(*) from skill_catalog")
+        assert seeded_count > 0
+        with Session(engine) as session:
+            with session.begin():
+                SeedCatalogService.import_seed(session)
+        with engine.connect() as conn:
+            assert _table_state(conn, "skill_catalog") == seeded_state
+    
+        # ---- 2) synthetic fixtures: M2 set with review_note + M1/M3 owners ----
+        sentinel = f"SENTINEL_I01_REVIEW_{uuid.uuid4().hex[:8]}"
+        owner_a, owner_b = _owner(), _owner()
+        owners = (owner_a, owner_b)
+        with d05_client(engine, owner_a) as ca:
+            analysis_id = _create_analysis(engine, _mapping_analysis_specs())
+            ms = _gen_map(ca, analysis_id)
+            assert ms.status_code == 201, ms.text
+            set_id = ms.json()["id"]
+            rows_resp = ca.get(f"/api/v1/skill-mapping-sets/{set_id}?limit=200")
+            assert rows_resp.status_code == 200, rows_resp.text
+            noted = False
+            for row in rows_resp.json()["rows"]:
+                if row["review_status"] != "needs_review":
+                    continue
+                if row["mapping_status"] == "ambiguous":
+                    body: dict[str, Any] = {"action": "reject"}
+                    if not noted:
+                        body["note"] = sentinel
+                        noted = True
+                    rr = _review(ca, set_id, row["id"], body)
+                    assert rr.status_code == 200, rr.text
+                else:
+                    rr = _review(ca, set_id, row["id"], {"action": "approve"})
+                    assert rr.status_code == 200, rr.text
+            assert noted
+            conf = ca.post(
+                f"/api/v1/skill-mapping-sets/{set_id}/confirm",
+                json={},
+                headers={"Idempotency-Key": new_key()},
+            )
+            assert conf.status_code == 200, conf.text
+            _p_a, rev_a = _create_confirmed_profile(ca, engine)
+            g_a = _generate_gap(ca, rev_a, analysis_id)
+            assert g_a.status_code == 201, g_a.text
+            gap_a_id = g_a.json()["id"]
+            assert _confirm_gap(ca, gap_a_id).status_code == 200
+        with d05_client(engine, owner_b) as cb:
+            _p_b, rev_b = _create_confirmed_profile(cb, engine)
+            g_b = _generate_gap(cb, rev_b, analysis_id)
+            assert g_b.status_code == 201, g_b.text
+            assert _confirm_gap(cb, g_b.json()["id"]).status_code == 200
+        with d05_client(engine, owner_a) as ca2:
+            snap = ca2.get(f"/api/v1/gap-analyses/{gap_a_id}/snapshot")
+            assert snap.status_code == 200, snap.text
+            rejected = snap.json()["input_snapshot_json"]["mapping"]["rejected_candidates"]
+            assert any(r["review_note"] == sentinel for r in rejected), rejected
+    
+        # ---- 3) offline export design drill: manifest hash/count consistency ----
+        with engine.connect() as conn:
+            export_1 = _build_personal_export(conn, owner_a)
+            export_2 = _build_personal_export(conn, owner_a)
+>       _assert_export_manifest_consistent(export_1, owner_a)
+
+tests\test_d05_g07_i01.py:271: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+export = {'manifest': {'exclusions': ['other_owner_personal_data', 'unrelated_catalog_and_mapping_data', 'secrets_and_environme..., 55, 525131, tzinfo=datetime.timezone.utc), 'education_record_id': None, 'engineering_evidence_id': None, ...}], ...}}
+owner = 'g07-6e8efb58fd'
+
+    def _assert_export_manifest_consistent(export: dict[str, Any], owner: str) -> None:
+        tables = export["tables"]
+        manifest = export["manifest"]
+        assert manifest["format_version"] == "p3.personal_export.v1"
+>       assert manifest["source_schema_revision"] == P3_HEAD_VERSION
+E       AssertionError: assert '0009' == '0010'
+E         
+E         - 0010
+E         ?   -
+E         + 0009
+E         ?    +
+
+tests\test_d05_g07_i01.py:142: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    acw.uploads:upload_storage.py:1015 upload reconciliation failed; application startup continues
+Traceback (most recent call last):
+  File "D:\Project\AI Career Workbench\apps\api\app\services\upload_storage.py", line 988, in reconcile_uploads
+    upload_root = resolve_upload_root(settings)
+  File "D:\Project\AI Career Workbench\apps\api\app\services\upload_storage.py", line 153, in resolve_upload_root
+    raise UploadStorageUnavailableError()
+app.services.upload_storage.UploadStorageUnavailableError: Upload storage is unavailable
+ERROR    acw.uploads:upload_storage.py:1015 upload reconciliation failed; application startup continues
+Traceback (most recent call last):
+  File "D:\Project\AI Career Workbench\apps\api\app\services\upload_storage.py", line 988, in reconcile_uploads
+    upload_root = resolve_upload_root(settings)
+  File "D:\Project\AI Career Workbench\apps\api\app\services\upload_storage.py", line 153, in resolve_upload_root
+    raise UploadStorageUnavailableError()
+app.services.upload_storage.UploadStorageUnavailableError: Upload storage is unavailable
+ERROR    acw.uploads:upload_storage.py:1015 upload reconciliation failed; application startup continues
+Traceback (most recent call last):
+  File "D:\Project\AI Career Workbench\apps\api\app\services\upload_storage.py", line 988, in reconcile_uploads
+    upload_root = resolve_upload_root(settings)
+  File "D:\Project\AI Career Workbench\apps\api\app\services\upload_storage.py", line 153, in resolve_upload_root
+    raise UploadStorageUnavailableError()
+app.services.upload_storage.UploadStorageUnavailableError: Upload storage is unavailable
+____________ test_metadata_registers_exactly_the_p1_and_p2_tables _____________
+
+    def test_metadata_registers_exactly_the_p1_and_p2_tables() -> None:
+        # Remediation Issue C (PO authorized): EXACT set equality over P1 ∪ P2 —
+        # all ten business tables must be explicitly registered (not a subset
+        # check). P2 entities are imported above so registration is deterministic
+        # regardless of test collection order. P3.1 adds the frozen P3 tables to
+        # the exact registered set (design freeze Registry v1.18).
+        assert entities.Job.__tablename__ == "jobs"
+>       assert set(Base.metadata.tables) == P1_TABLES | P2_TABLES | P3_TABLES
+E       AssertionError: assert {'audit_evide...vidence', ...} == {'audit_evide...records', ...}
+E         
+E         Extra items in the left set:
+E         'career_packs'
+E         Use -v to get more diff
+
+tests\test_domain_validators.py:228: AssertionError
+______________ test_g07_n05_no_public_export_or_clear_endpoints _______________
+
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+
+    def test_g07_n05_no_public_export_or_clear_endpoints(engine: Engine) -> None:
+        with _client(engine) as client:
+            paths = set(client.app.openapi()["paths"])
+>           assert not any(
+                token in path.lower()
+                for path in paths
+                for token in ("/export", "/erase", "/purge", "/gdpr", "personal-data")
+            )
+E           assert not True
+E            +  where True = any(<generator object test_g07_n05_no_public_export_or_clear_endpoints.<locals>.<genexpr> at 0x0000020EFB157300>)
+
+tests\test_p3_g07_lifecycle_drill.py:665: AssertionError
+------------------------------ Captured log call ------------------------------
+ERROR    acw.uploads:upload_storage.py:1015 upload reconciliation failed; application startup continues
+Traceback (most recent call last):
+  File "D:\Project\AI Career Workbench\apps\api\app\services\upload_storage.py", line 988, in reconcile_uploads
+    upload_root = resolve_upload_root(settings)
+  File "D:\Project\AI Career Workbench\apps\api\app\services\upload_storage.py", line 153, in resolve_upload_root
+    raise UploadStorageUnavailableError()
+app.services.upload_storage.UploadStorageUnavailableError: Upload storage is unavailable
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\Project\AI Career Workbench\apps\api\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_d05_evidence_recorder.py::test_hook_boundary_setup_fail_and_skip_teardown
+FAILED tests/test_d05_evidence_recorder.py::test_hook_boundary_db_to_offline_cross_node
+FAILED tests/test_d05_evidence_recorder.py::test_hook_boundary_same_session_multinode_append
+FAILED tests/test_d05_g07_i01.py::test_d05_g07_i01_full_chain_drill - Asserti...
+FAILED tests/test_domain_validators.py::test_metadata_registers_exactly_the_p1_and_p2_tables
+FAILED tests/test_p3_g07_lifecycle_drill.py::test_g07_n05_no_public_export_or_clear_endpoints
+6 failed, 780 passed, 1 warning in 200.39s (0:03:20)

@@ -1,0 +1,5 @@
+
+> @acw/web@0.0.1 check:i18n
+> node scripts/check-i18n.mjs
+
+scanned 19 files, 0 violations

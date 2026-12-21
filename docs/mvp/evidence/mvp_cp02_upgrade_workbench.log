@@ -1,0 +1,16 @@
+DATABASE_URL database: workbench
+TEST_DATABASE_URL database: workbench_test
+pre-migration current_database(): workbench
+pre-migration alembic_version: ['0006']
+pre-migration public tables (17): ['alembic_version', 'audit_evidence_links', 'engineering_evidence', 'git_repositories', 'git_snapshot_files', 'git_snapshots', 'idempotency_records', 'jd_analyses', 'job_revisions', 'jobs', 'project_audits', 'project_contributions', 'project_repositories', 'projects', 'requirement_evidence', 'requirements', 'runs']
+executing: alembic upgrade head (target=workbench, 0006 -> 0010)
+post-migration current_database(): workbench
+post-migration alembic_version: ['0010']
+post-migration public tables (32): ['alembic_version', 'audit_evidence_links', 'career_goals', 'career_packs', 'career_profile_revisions', 'career_profiles', 'career_skill_evidence', 'education_records', 'engineering_evidence', 'gap_analyses', 'gap_analysis_items', 'gap_recommendations', 'git_repositories', 'git_snapshot_files', 'git_snapshots', 'idempotency_records', 'jd_analyses', 'jd_requirement_skill_mappings', 'jd_skill_mapping_sets', 'job_revisions', 'jobs', 'profile_skills', 'project_audits', 'project_contributions', 'project_repositories', 'projects', 'requirement_evidence', 'requirements', 'runs', 'skill_assessments', 'skill_catalog', 'work_experience_records']
+MVP-CP MIGRATION COMPLETE: workbench upgraded 0006 -> 0010
+DATABASE_URL database: workbench
+TEST_DATABASE_URL database: workbench_test
+pre-migration current_database(): workbench
+pre-migration alembic_version: ['0010']
+pre-migration public tables (32): ['alembic_version', 'audit_evidence_links', 'career_goals', 'career_packs', 'career_profile_revisions', 'career_profiles', 'career_skill_evidence', 'education_records', 'engineering_evidence', 'gap_analyses', 'gap_analysis_items', 'gap_recommendations', 'git_repositories', 'git_snapshot_files', 'git_snapshots', 'idempotency_records', 'jd_analyses', 'jd_requirement_skill_mappings', 'jd_skill_mapping_sets', 'job_revisions', 'jobs', 'profile_skills', 'project_audits', 'project_contributions', 'project_repositories', 'projects', 'requirement_evidence', 'requirements', 'runs', 'skill_assessments', 'skill_catalog', 'work_experience_records']
+ALREADY COMPLETE: workbench is at 0010; no migration executed

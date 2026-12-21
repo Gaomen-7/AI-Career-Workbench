@@ -1,0 +1,2 @@
+seed import status=201 report={'seed_version': '1.0', 'taxonomy_version': '1.0', 'seed_package_hash': '1dc9d33c7e9732aaf21c8b137aad6fdabf144e686a0b5ad00a23c7986dd24628', 'inserted': 21, 'updated': 0, 'total': 21} skill_catalog_count=21
+seed import status=201 report={'total': 21, 'updated': 0, 'inserted': 21, 'seed_version': '1.0', 'taxonomy_version': '1.0', 'seed_package_hash': '1dc9d33c7e9732aaf21c8b137aad6fdabf144e686a0b5ad00a23c7986dd24628'} skill_catalog_count=21
