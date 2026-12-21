@@ -1,0 +1,275 @@
+SEED_SKILLS {"Python 编程":"baf9c7d4-469c-4353-98ca-f1c0a48653d3","PostgreSQL 数据库":"11a83232-651c-444e-8385-f136b72e79b0","FastAPI 框架":"9f04e8aa-47bc-4abe-a255-1fd35f24c6c6","Redis 缓存":"430c2ac0-db9b-4aac-8383-bcb20189b80c"}
+PASS web app loaded
+PASS click tab profile
+PASS profile form visible
+PASS profile blank title shows Chinese validation error
+PASS profile persisted via UI create :: HTTP 201
+PASS rapid double click creates exactly one profile :: count=1
+PASS new profile card rendered
+PASS declared skill card 0
+PASS declared skill card 1
+PASS declared skill card 2
+PASS declared skills in expected order :: ["Python 编程","PostgreSQL 数据库","FastAPI 框架"]
+PASS self declaration note input
+PASS profile draft revision saved via UI :: id=7f010f58-aceb-4efa-8174-8e10156acb46 status=draft
+PASS saved draft has correct theory/practice levels :: [["11a83232-651c-444e-8385-f136b72e79b0",1,1],["9f04e8aa-47bc-4abe-a255-1fd35f24c6c6",4,4],["baf9c7d4-469c-4353-98ca-f1c0a48653d3",4,4]]
+PASS saved draft keeps self declaration evidence (primary + note)
+PASS confirm draft button visible
+PASS profile draft confirmed via UI :: confirmed_at=2026-12-21T14:00:50.114445+00:00
+PASS confirmed revision exposes use-for-gap action
+PASS profile tab restored after reload
+PASS revision table restored after reload
+PASS reload re-reads confirmed profile revision from server
+PASS profile headline restored in editor after reload
+PASS click tab job
+PASS job form visible
+PASS job blank title shows Chinese validation error
+PASS job created via UI with revision v1 :: job_id=e1963128-695e-4f12-bbaf-209843d396f2
+PASS job detail does not leak raw_jd :: HTTP 200
+PASS job revision persists raw JD verbatim via API GET :: HTTP 200
+PASS requirement editor ready after job creation
+PASS job create form cleared after creation
+PASS evidence quote input added 0
+PASS requirement row added 1
+PASS evidence quote input added 1
+PASS requirement row added 2
+PASS evidence quote input added 2
+PASS requirement row added 3
+PASS evidence quote input added 3
+PASS requirement row added 4
+PASS evidence quote input added 4
+PASS manual JD analysis draft saved via UI :: id=3aa29843-a321-40a6-8b22-7699faa8a47a
+PASS analysis detail has 5 manual requirements :: requirement_count=5
+PASS requirement sources/offsets map back to raw JD quotes
+PASS analysis starts as draft
+PASS analysis confirm button visible
+PASS JD analysis confirmed via UI :: confirmed_at=2026-12-21T14:00:53.530663+00:00
+PASS confirmed analysis exposes enter-mapping action
+PASS mapping tab opened from confirmed JD
+PASS mapping context shows the selected job title
+PASS draft mapping set generated via UI :: id=7abc84af-c618-4006-8e92-d23deb0d6ce2
+PASS initial mapping rows: 2 ambiguous, 2 exact mapped, 1 unmapped :: [["Python 开发能力","ambiguous","needs_review"],["PostgreSQL 数据库实践","ambiguous","needs_review"],["FastAPI 框架","mapped","not_required"],["Redis 缓存","mapped","not_required"],["ZXQ-内部规则-演示","unmapped","not_required"]]
+PASS confirm blocked while review rows pending (Chinese hint)
+PASS incomplete confirm leaves mapping set draft
+PASS human select resolved Python row via candidate button
+PASS human select resolved PostgreSQL row via candidate button
+PASS selected candidate action reflects in UI
+PASS mapping set v1 confirmed active via UI
+PASS active mapping summary: 4 matched, unknown requirement preserved unmapped :: {"matched_count":4,"unresolved_count":1,"rejected_count":0,"ambiguous_count":0,"unmapped_count":1,"unresolved_requirement_ids":["6b866c43-074d-41a0-889b-7ff8b0c71533"],"row_counts":{"mapped_effective":4,"mapped_rejected":0,"ambiguous_rows":0,"rejected_rows":0,"unmapped_rows":1,"needs_review_rows":0}}
+PASS active mapping exposes go-to-gap action
+PASS gap tab opened from active mapping
+PASS gap generate enabled once profile revision and JD analysis are confirmed
+PASS gap analysis generated via UI :: id=1efaad25-0192-4201-9f0c-48df1cf2c0f7
+PASS gap summary counts: 5 requirements / 4 matched / 1 unresolved / 5 items :: {"item_total":5,"item_counts":{"no_gap":1,"skill_gap":1,"evidence_gap":1,"info_unknown":1,"requirement_unresolved":1},"schema_version":"m3.summary.v1","unmapped_count":1,"ambiguous_count":0,"requirement_count":5,"rejected_only_count":0,"recommendation_total":4,"recommendation_counts":{"complete_skill_mapping":1,"declare_or_assess_skill":1,"develop_skill_and_evidence":1,"provide_supporting_evidence":1},"matched_requirement_count":4,"unresolved_requirement_count":1,"requirements_with_gap_item_count":3}
+PASS gap summary item_counts: exactly one of each of five kinds :: {"no_gap":1,"skill_gap":1,"evidence_gap":1,"info_unknown":1,"requirement_unresolved":1}
+PASS gap summary recommendation_counts: exactly four actionable recommendations :: {"complete_skill_mapping":1,"declare_or_assess_skill":1,"develop_skill_and_evidence":1,"provide_supporting_evidence":1}
+PASS new gap freshness matches current inputs
+PASS no_gap item: Python theory/practice met + self-declaration supporting evidence :: {"sufficient":true,"evidence_items":[{"support_role":"primary","evidence_kind":"self_declaration","p2_source_type":null,"evidence_channel":"user_declaration","attribution_basis":"self_declaration","support_limit_reason":null,"fact_valid_for_support":true,"engineering_evidence_id":null,"project_contribution_id":null,"career_skill_evidence_id":"5efb4ebe-278e-449d-8f24-b88bfa292ecd","referenced_fact_validity":"not_applicable","user_attribution_qualified":true,"counts_as_capability_support":true,"referenced_fact_verification":"not_applicable"}],"supporting_count":1,"fact_validity_counts":{"stale":0,"valid":0,"unknown":0,"rejected":0,"unverified":0,"not_applicable":1},"total_evidence_count":1,"support_limit_reason_counts":{"context_only":0,"evidence_stale":0,"evidence_rejected":0,"unknown_fact_validity":0,"system_verified_fact_only":0,"unknown_source_not_attributed":0,"git_metadata_no_user_attribution":0,"agent_reported_not_user_attribution":0},"attribution_qualified_counts":{"true":1,"false":0}}
+PASS no_gap evidence shows self_declaration primary + two-axis qualification :: {"support_role":"primary","evidence_kind":"self_declaration","p2_source_type":null,"evidence_channel":"user_declaration","attribution_basis":"self_declaration","support_limit_reason":null,"fact_valid_for_support":true,"engineering_evidence_id":null,"project_contribution_id":null,"career_skill_evidence_id":"5efb4ebe-278e-449d-8f24-b88bfa292ecd","referenced_fact_validity":"not_applicable","user_attribution_qualified":true,"counts_as_capability_support":true,"referenced_fact_verification":"not_applicable"}
+PASS skill_gap item: PostgreSQL theory/practice below required level :: {"theory":{"status":"below","candidates":[{"level":null,"source":"manual_review"},{"level":1,"source":"rule_based"},{"level":1,"source":"self_declared"},{"level":1,"source":"self_assessed"}],"known_level":1,"level_source":"rule_based","required_level":3},"practice":{"status":"below","candidates":[{"level":null,"source":"manual_review"},{"level":1,"source":"rule_based"},{"level":1,"source":"self_declared"},{"level":1,"source":"self_assessed"}],"known_level":1,"level_source":"rule_based","required_level":3},"profile_skill_ref":"28497cb8-1d3a-4622-bcf9-0c14f3406c19"}
+PASS evidence_gap item: FastAPI levels met but no supporting evidence
+PASS info_unknown item: Redis has no declared profile skill
+PASS requirement_unresolved item: ZXQ internal demo rule stays unmapped
+PASS recommendation develop_skill_and_evidence targets PostgreSQL requirement + skill
+PASS recommendation provide_supporting_evidence targets FastAPI requirement + skill
+PASS recommendation declare_or_assess_skill targets Redis requirement + skill
+PASS recommendation complete_skill_mapping targets unresolved ZXQ requirement
+PASS gap UI renders five items in five groups
+PASS five gap groups visible
+PASS four recommendation cards visible
+PASS gap UI text contains requirement name Python :: Python 开发能力
+PASS gap UI text contains requirement name PostgreSQL :: PostgreSQL 数据库实践
+PASS gap UI text contains requirement name FastAPI :: FastAPI 框架
+PASS gap UI text contains requirement name Redis :: Redis 缓存
+PASS gap UI text contains requirement name ZXQ :: ZXQ-内部规则-演示
+PASS gap UI text contains skill name Python :: Python 编程
+PASS gap UI text contains skill name PostgreSQL :: PostgreSQL 数据库
+PASS gap UI text contains evidence kind label self_declaration :: 自我声明
+PASS gap UI text contains support role label primary :: 主要支撑
+PASS gap UI text contains freshness OK notice :: 输入与当前数据一致。
+PASS gap UI text contains user-facing kind label skill_gap :: 技能等级不足
+PASS gap UI text contains recommendation label :: 提升技能并补充证据
+PASS gap detail visible text does not expose raw UUIDs
+PASS gap analysis v1 confirmed via UI
+PASS gap tab restored after reload
+PASS confirmed gap result reopened after reload
+PASS reload re-reads confirmed gap analysis from server
+PASS career pack tab opened from confirmed gap page
+PASS career pack context shows gap freshness ok
+PASS career pack context shows selected job title
+PASS career pack generate enabled for confirmed fresh gap
+PASS career pack draft v1 generated via UI :: id=385ae26a-7ddd-411d-a02d-cc0e754c59a6
+PASS rapid double click creates exactly one career pack draft :: count=1
+PASS career pack detail rendered after generation
+PASS draft hint visible in Chinese UI
+PASS pack v1 persisted as draft with template/rule versions and fresh inputs :: {"status":"draft","version":1,"freshness":{"matches_current_inputs":true,"changed_inputs":[]}}
+PASS four sections with fixed codes and Chinese titles :: resume_focus:简历定向建议, jd_keywords:JD 关键词与覆盖情况, interview_prep:面试准备, improvement_plan:技能与证据提升计划
+PASS each section has one block per gap item (5 blocks) :: [5,5,5,5]
+PASS no_gap -> resume existing_claim quotes the real self-declaration with unverified markers :: 可突出：Python 编程
+PASS no_gap resume block provenance covers gap/item/requirement/skill/profile_skill/profile_evidence :: gap_analysis,gap_item,requirement,skill,profile_skill,profile_evidence
+PASS profile_evidence provenance carries readable label + detail only for internal notes :: {"label":"用户自述（可计入支撑）","detail":"用户自述：合成自述：练习项目使用 Python 编写数据处理脚本。","ref_id":"5efb4ebe-278e-449d-8f24-b88bfa292ecd","ref_type":"profile_evidence"}
+PASS skill_gap -> resume suggestion does not claim the skill; links recommendation :: 暂缓主张：PostgreSQL 数据库（能力差距）
+PASS evidence_gap -> resume pending asks for verifiable evidence :: 待补证据：FastAPI 框架
+PASS info_unknown -> resume pending refuses to invent ability :: 待补充信息：Redis 缓存
+PASS requirement_unresolved -> resume pending points back to mapping without guessing a skill :: 待补充映射：ZXQ-内部规则-演示
+PASS jd_keywords no_gap block shows covered status with skill keyword
+PASS jd_keywords skill_gap block shows below-level coverage
+PASS jd_keywords evidence_gap block marks evidence insufficient
+PASS jd_keywords info_unknown block marks info pending and preserves unknown
+PASS jd_keywords unresolved block keeps ZXQ unmapped keyword
+PASS interview_prep blocks are all generic_example templates (never user claims)
+PASS interview_prep no_gap question anchors the declared skill + asks for a real case
+PASS interview_prep skill_gap states current level honestly + practice plan
+PASS interview_prep evidence_gap asks for attributable real case
+PASS interview_prep info_unknown treats unknown as unknown
+PASS interview_prep unresolved points back to mapping
+PASS improvement_plan blocks are all suggestions
+PASS improvement_plan no_gap suggests keeping advantage with verifiable example
+PASS improvement_plan skill_gap carries priority + learning/practice/evidence steps
+PASS improvement_plan evidence_gap targets supporting evidence
+PASS improvement_plan info_unknown points to profile declaration/self-assessment
+PASS improvement_plan unresolved points back to mapping
+PASS pack summary keeps all five gap kinds distinct (each 1) and zero edits :: {"section_count":4,"block_count":20,"edited_block_count":0,"block_kind_counts":{"existing_claim":2,"suggestion":7,"pending":6,"generic_example":5,"user_edited":0},"item_kind_counts":{"no_gap":1,"skill_gap":1,"evidence_gap":1,"info_unknown":1,"requirement_unresolved":1}}
+PASS every block keeps non-empty content and provenance; generated_content mirrors content
+PASS generated content never asserts system-verified capabilities
+PASS career pack section panel rendered: resume_focus
+PASS career pack section panel rendered: jd_keywords
+PASS career pack section panel rendered: interview_prep
+PASS career pack section panel rendered: improvement_plan
+PASS UI renders 20 structured blocks :: count=20
+PASS UI block kind distribution matches deterministic generator :: {"existing":2,"suggestion":7,"pending":6,"generic":5}
+PASS UI shows provenance summary, evidence label and generic-example badge
+PASS career pack detail visible text does not expose raw UUIDs
+PASS unsaved edit enables save, disables confirm with Chinese hint and marks block dirty :: {"saveEnabled":true,"confirmDisabled":true,"dirty":true,"confirmHint":true}
+PASS discard restores the generated content
+PASS edited block saved to server via UI
+PASS edited block keeps generated_content + origin_kind, becomes user_edited :: user_edited
+PASS provenance references unchanged after manual text edit
+PASS saved draft increments updated_at and summary edit counters :: {"section_count":4,"block_count":20,"edited_block_count":1,"block_kind_counts":{"existing_claim":1,"suggestion":7,"pending":6,"generic_example":5,"user_edited":1},"item_kind_counts":{"no_gap":1,"skill_gap":1,"evidence_gap":1,"info_unknown":1,"requirement_unresolved":1}}
+PASS edited block shows unverified user-edited notice in UI
+PASS saved block marked edited in UI
+PASS save button disabled after save when no further changes
+PASS career pack tab restored after reload
+PASS saved edit restored from server after reload
+PASS reload re-reads saved draft revision from server
+PASS edited notice visible after reload
+PASS confirm enabled for fresh draft with saved edits
+PASS career pack v1 confirmed via UI :: confirmed_at=2026-12-21T14:01:09.113065+00:00
+PASS confirmed pack keeps the user-edited block (marked user_edited)
+PASS confirmed pack becomes read-only (no textarea inputs)
+PASS confirmed pack displays saved content read-only
+PASS export panel visible for confirmed fresh pack
+PASS confirmed hint visible in UI
+PASS career pack tab states internal-prep vs external-resume boundary
+PASS confirmed career pack embeds private interview practice panel
+PASS resume tab opened from confirmed fresh career pack
+PASS resume generate button visible
+PASS resume tab shows boundary note in Chinese
+PASS resume generate enabled for confirmed fresh career pack
+PASS resume draft v1 generated via UI :: id=d4769cb5-af7c-4722-957f-0cdc2fb56503
+PASS rapid double click creates exactly one resume draft :: count=1
+PASS resume detail rendered after generation
+PASS internal materials, editor and external preview rendered
+PASS resume draft persisted with CP source, prefilled target role, empty content and fresh inputs
+PASS candidates only offer no-gap declared skill (Python); blocked gap blocks stay non-selectable; edited CP block stays unverified :: {"skills":["Python 编程:user_edited_unverified"],"blocked":["skill_gap","evidence_gap","info_unknown","requirement_unresolved"],"experiences":["profile_evidence","profile_work"]}
+PASS blocked gap blocks shown as read-only internal warnings
+PASS blocked panel exposes no select/add actions
+PASS materials panel only offers selectable facts with origin labels; blocked blocks have no select button
+PASS external link added to resume basics
+PASS Python declared skill candidate selected into resume
+PASS profile work record and supporting-evidence candidates exist
+PASS self-declared skill added as user-declared entry
+PASS skill rows keep source-linked vs user-declared distinction :: [["false","Python 编程"],["true","Pandas（本人自述）"]]
+PASS self-declared project marked as user-declared entry
+PASS confirmation checklist lists self-declared items before confirm
+PASS external preview shows edited basics, contact, link, headline and summary
+PASS external preview shows selected skill/work/education and self-declared project
+PASS external preview omits unselected and blocked materials
+PASS external preview excludes internal diagnostics and self-declaration notices
+PASS confirm disabled with Chinese hint while resume draft has unsaved edits :: {"confirmDisabled":true,"hint":true}
+PASS resume draft saved to server with source-linked and self-declared entries separated
+PASS resume tab restored after reload
+PASS saved resume restored from server after reload
+PASS self-declared project restored after reload
+PASS reload re-reads saved resume draft from server
+PASS confirm enabled for saved fresh resume draft
+PASS resume v1 confirmed via UI :: confirmed_at=2026-12-21T14:01:18.417789+00:00
+PASS confirmed resume keeps the saved content snapshot
+PASS export panel visible for confirmed fresh resume
+PASS confirmed resume is read-only in UI :: {"nameDisabled":true,"saveGone":true,"confirmGone":true,"addSelfGone":true}
+PASS PATCH on confirmed resume rejected with 409 :: HTTP 409
+PASS re-confirm of already confirmed resume rejected with 409 :: HTTP 409
+PASS resume external Markdown preview rendered in UI
+PASS browser downloaded a real resume .md file :: resume-v1-d4769cb5.md
+PASS downloaded resume bytes equal preview text (UTF-8)
+PASS API export bytes equal resume preview :: len=1168
+PASS export response has UTF-8 markdown media type and safe version-scoped filename :: attachment; filename="resume-v1-d4769cb5.md"
+PASS resume markdown renders selected basics, contact, link, headline and summary
+PASS resume markdown renders selected skills, work, education, self-declared project and target role
+PASS resume markdown excludes unselected candidates and blocked gap skills
+PASS resume markdown excludes raw JD, internal ids and UUIDs
+PASS resume markdown excludes internal diagnostics, career pack and interview materials
+PASS print DTO returns filtered external resume data
+PASS print DTO omits internal source metadata, candidates and diagnostics
+PASS resume print page rendered in real browser
+PASS print view has no workspace navigation, hides toolbar on print and does not overflow horizontally :: {"noNav":true,"hasToolbar":true,"noOverflow":true,"sheetWidth":788}
+PASS print sheet renders full selected content including multi-paragraph long experience without truncation
+PASS print sheet excludes unselected materials and internal diagnostics
+PASS Chrome generated a real PDF file from resume print view :: bytes=147379
+PDF_INFO {"pages":2,"mediaBoxes":[[594.95996,841.91998],[594.95996,841.91998]]}
+PASS long resume PDF flows onto multiple pages instead of shrinking to one page :: pages=2
+PASS PDF pages use A4 dimensions from @page :: [[594.95996,841.91998],[594.95996,841.91998]]
+PASS career pack tab reopened for interview practice
+PASS interview practice panel visible on confirmed career pack
+PASS interview questions rendered from CP interview_prep blocks
+PASS interview question list uses CP blocks (one per gap item) :: count=5
+PASS unpracticed question shows generic framework hint, block kind and unpracticed status
+PASS no record shown before practice
+PASS interview editor opens for selected question
+PASS blank interview answer rejected with Chinese hint
+PASS blank interview answer is not persisted as practiced :: count=0
+PASS interview answer saved to server via UI :: id=53335287-647e-40a9-96c8-295ba8032cbc
+PASS saved interview record rendered in UI
+PASS server re-read keeps STAR/free text/private notes and pack version
+PASS private interview text is not stored in localStorage
+PASS existing practice can be reopened for editing
+PASS practice status updated to needs_improvement via UI
+PASS saved interview record reopened after refresh
+PASS reopened record shows updated status, STAR, free text and notes after refresh
+PASS private interview answers never appear in external resume markdown
+PASS click tab profile
+PASS profile tab reopened for upstream change
+PASS confirmed profile revision loaded as base for a new revision
+PASS profile revision v2 saved via UI :: id=026b04b1-6e16-4129-b11b-f0579b38ebc9
+PASS profile v2 confirm button visible
+PASS profile revision v2 confirmed via UI (real upstream change)
+PASS click tab resume
+PASS resume tab reopened after upstream change
+PASS old confirmed resume displays stale notice after upstream change
+PASS stale resume hides export/confirm actions in UI :: {"exportPanel":false,"exportButton":false,"confirmButton":false}
+PASS stale resume keeps confirmed snapshot intact and reports changed inputs :: {"matches_current_inputs":false,"changed_inputs":["career_pack_freshness"]}
+PASS export of stale confirmed resume rejected with 409 :: HTTP 409
+PASS print data of stale confirmed resume rejected with 409 :: HTTP 409
+PASS print page re-checks freshness and refuses stale resume with visible error
+PASS resume tab restores confirmed stale snapshot for review
+PASS click tab projects
+PASS tab switchable: projects
+PASS click tab skills
+PASS tab switchable: skills
+PASS click tab job
+PASS tab switchable: job
+PASS click tab profile
+PASS tab switchable: profile
+PASS click tab mapping
+PASS tab switchable: mapping
+PASS click tab gap
+PASS tab switchable: gap
+PASS click tab careerPack
+PASS tab switchable: careerPack
+PASS click tab resume
+PASS tab switchable: resume
+PASS no uncaught browser exceptions during full flow :: []
+E2E_DURATION_SECONDS 44.1
+E2E_OBJECTS {"profileId":"933f42d3-a018-434f-9282-8a7b7217b076","profileRevId":"7f010f58-aceb-4efa-8174-8e10156acb46","profileV2Id":"026b04b1-6e16-4129-b11b-f0579b38ebc9","jobId":"e1963128-695e-4f12-bbaf-209843d396f2","jdRevisionId":"30e73d22-997e-4bd3-9921-13841c5746bd","analysisId":"3aa29843-a321-40a6-8b22-7699faa8a47a","mappingSetV1Id":"7abc84af-c618-4006-8e92-d23deb0d6ce2","gapV1Id":"1efaad25-0192-4201-9f0c-48df1cf2c0f7","packV1Id":"385ae26a-7ddd-411d-a02d-cc0e754c59a6","resumeV1Id":"d4769cb5-af7c-4722-957f-0cdc2fb56503","practiceId":"53335287-647e-40a9-96c8-295ba8032cbc"}
+E2E_PASS_COUNT 269
+E2E_RESULT PASS failures=0

@@ -1,0 +1,138 @@
+SEED_SKILLS {"Python 编程":"baf9c7d4-469c-4353-98ca-f1c0a48653d3","PostgreSQL 数据库":"11a83232-651c-444e-8385-f136b72e79b0","FastAPI 框架":"9f04e8aa-47bc-4abe-a255-1fd35f24c6c6","Redis 缓存":"430c2ac0-db9b-4aac-8383-bcb20189b80c"}
+PASS web app loaded
+PASS click tab profile
+PASS profile form visible
+PASS profile blank title shows Chinese validation error
+PASS profile persisted via UI create :: HTTP 201
+PASS rapid double click creates exactly one profile :: count=1
+PASS new profile card rendered
+PASS declared skill card 0
+PASS declared skill card 1
+PASS declared skill card 2
+PASS declared skills in expected order :: ["Python 编程","PostgreSQL 数据库","FastAPI 框架"]
+PASS self declaration note input
+PASS profile draft revision saved via UI :: id=55fb2c33-d798-492b-a2cf-7db56141aef7 status=draft
+PASS saved draft has correct theory/practice levels :: [["11a83232-651c-444e-8385-f136b72e79b0",1,1],["9f04e8aa-47bc-4abe-a255-1fd35f24c6c6",4,4],["baf9c7d4-469c-4353-98ca-f1c0a48653d3",4,4]]
+PASS saved draft keeps self declaration evidence (primary + note)
+PASS confirm draft button visible
+PASS profile draft confirmed via UI :: confirmed_at=2026-12-21T14:02:00.579589+00:00
+PASS confirmed revision exposes use-for-gap action
+PASS profile tab restored after reload
+PASS revision table restored after reload
+PASS reload re-reads confirmed profile revision from server
+PASS profile headline restored in editor after reload
+PASS click tab job
+PASS job form visible
+PASS job blank title shows Chinese validation error
+PASS job created via UI with revision v1 :: job_id=c61eed64-e18f-4aab-b164-8c466fec407a
+PASS job detail does not leak raw_jd :: HTTP 200
+PASS job revision persists raw JD verbatim via API GET :: HTTP 200
+PASS requirement editor ready after job creation
+PASS job create form cleared after creation
+PASS evidence quote input added 0
+PASS requirement row added 1
+PASS evidence quote input added 1
+PASS requirement row added 2
+PASS evidence quote input added 2
+PASS requirement row added 3
+PASS evidence quote input added 3
+PASS requirement row added 4
+PASS evidence quote input added 4
+PASS manual JD analysis draft saved via UI :: id=4e59a63a-a8c4-4624-809b-7fa774af060a
+PASS analysis detail has 5 manual requirements :: requirement_count=5
+PASS requirement sources/offsets map back to raw JD quotes
+PASS analysis starts as draft
+PASS analysis confirm button visible
+PASS JD analysis confirmed via UI :: confirmed_at=2026-12-21T14:02:03.950264+00:00
+PASS confirmed analysis exposes enter-mapping action
+PASS mapping tab opened from confirmed JD
+PASS mapping context shows the selected job title
+PASS draft mapping set generated via UI :: id=9a09cdb8-2fd3-4614-8eaa-25a8ab8a7861
+PASS initial mapping rows: 2 ambiguous, 2 exact mapped, 1 unmapped :: [["Python 开发能力","ambiguous","needs_review"],["PostgreSQL 数据库实践","ambiguous","needs_review"],["FastAPI 框架","mapped","not_required"],["Redis 缓存","mapped","not_required"],["ZXQ-内部规则-演示","unmapped","not_required"]]
+PASS confirm blocked while review rows pending (Chinese hint)
+PASS incomplete confirm leaves mapping set draft
+PASS human select resolved Python row via candidate button
+PASS human select resolved PostgreSQL row via candidate button
+PASS selected candidate action reflects in UI
+PASS mapping set v1 confirmed active via UI
+PASS active mapping summary: 4 matched, unknown requirement preserved unmapped :: {"matched_count":4,"unresolved_count":1,"rejected_count":0,"ambiguous_count":0,"unmapped_count":1,"unresolved_requirement_ids":["7ba0ad40-e8a5-42f8-9ead-0b2fe5703a98"],"row_counts":{"mapped_effective":4,"mapped_rejected":0,"ambiguous_rows":0,"rejected_rows":0,"unmapped_rows":1,"needs_review_rows":0}}
+PASS active mapping exposes go-to-gap action
+PASS gap tab opened from active mapping
+PASS gap generate enabled once profile revision and JD analysis are confirmed
+PASS gap analysis generated via UI :: id=4dc779e6-7cdb-4f4c-981f-b48607e6d9cc
+PASS gap summary counts: 5 requirements / 4 matched / 1 unresolved / 5 items :: {"item_total":5,"item_counts":{"no_gap":1,"skill_gap":1,"evidence_gap":1,"info_unknown":1,"requirement_unresolved":1},"schema_version":"m3.summary.v1","unmapped_count":1,"ambiguous_count":0,"requirement_count":5,"rejected_only_count":0,"recommendation_total":4,"recommendation_counts":{"complete_skill_mapping":1,"declare_or_assess_skill":1,"develop_skill_and_evidence":1,"provide_supporting_evidence":1},"matched_requirement_count":4,"unresolved_requirement_count":1,"requirements_with_gap_item_count":3}
+PASS gap summary item_counts: exactly one of each of five kinds :: {"no_gap":1,"skill_gap":1,"evidence_gap":1,"info_unknown":1,"requirement_unresolved":1}
+PASS gap summary recommendation_counts: exactly four actionable recommendations :: {"complete_skill_mapping":1,"declare_or_assess_skill":1,"develop_skill_and_evidence":1,"provide_supporting_evidence":1}
+PASS new gap freshness matches current inputs
+PASS no_gap item: Python theory/practice met + self-declaration supporting evidence :: {"sufficient":true,"evidence_items":[{"support_role":"primary","evidence_kind":"self_declaration","p2_source_type":null,"evidence_channel":"user_declaration","attribution_basis":"self_declaration","support_limit_reason":null,"fact_valid_for_support":true,"engineering_evidence_id":null,"project_contribution_id":null,"career_skill_evidence_id":"b771e4ff-7aa9-41ba-82b6-1a7fe3881b3b","referenced_fact_validity":"not_applicable","user_attribution_qualified":true,"counts_as_capability_support":true,"referenced_fact_verification":"not_applicable"}],"supporting_count":1,"fact_validity_counts":{"stale":0,"valid":0,"unknown":0,"rejected":0,"unverified":0,"not_applicable":1},"total_evidence_count":1,"support_limit_reason_counts":{"context_only":0,"evidence_stale":0,"evidence_rejected":0,"unknown_fact_validity":0,"system_verified_fact_only":0,"unknown_source_not_attributed":0,"git_metadata_no_user_attribution":0,"agent_reported_not_user_attribution":0},"attribution_qualified_counts":{"true":1,"false":0}}
+PASS no_gap evidence shows self_declaration primary + two-axis qualification :: {"support_role":"primary","evidence_kind":"self_declaration","p2_source_type":null,"evidence_channel":"user_declaration","attribution_basis":"self_declaration","support_limit_reason":null,"fact_valid_for_support":true,"engineering_evidence_id":null,"project_contribution_id":null,"career_skill_evidence_id":"b771e4ff-7aa9-41ba-82b6-1a7fe3881b3b","referenced_fact_validity":"not_applicable","user_attribution_qualified":true,"counts_as_capability_support":true,"referenced_fact_verification":"not_applicable"}
+PASS skill_gap item: PostgreSQL theory/practice below required level :: {"theory":{"status":"below","candidates":[{"level":null,"source":"manual_review"},{"level":1,"source":"rule_based"},{"level":1,"source":"self_declared"},{"level":1,"source":"self_assessed"}],"known_level":1,"level_source":"rule_based","required_level":3},"practice":{"status":"below","candidates":[{"level":null,"source":"manual_review"},{"level":1,"source":"rule_based"},{"level":1,"source":"self_declared"},{"level":1,"source":"self_assessed"}],"known_level":1,"level_source":"rule_based","required_level":3},"profile_skill_ref":"d4d5159d-7732-449a-ad91-18caed5f5979"}
+PASS evidence_gap item: FastAPI levels met but no supporting evidence
+PASS info_unknown item: Redis has no declared profile skill
+PASS requirement_unresolved item: ZXQ internal demo rule stays unmapped
+PASS recommendation develop_skill_and_evidence targets PostgreSQL requirement + skill
+PASS recommendation provide_supporting_evidence targets FastAPI requirement + skill
+PASS recommendation declare_or_assess_skill targets Redis requirement + skill
+PASS recommendation complete_skill_mapping targets unresolved ZXQ requirement
+PASS gap UI renders five items in five groups
+PASS five gap groups visible
+PASS four recommendation cards visible
+PASS gap UI text contains requirement name Python :: Python 开发能力
+PASS gap UI text contains requirement name PostgreSQL :: PostgreSQL 数据库实践
+PASS gap UI text contains requirement name FastAPI :: FastAPI 框架
+PASS gap UI text contains requirement name Redis :: Redis 缓存
+PASS gap UI text contains requirement name ZXQ :: ZXQ-内部规则-演示
+PASS gap UI text contains skill name Python :: Python 编程
+PASS gap UI text contains skill name PostgreSQL :: PostgreSQL 数据库
+PASS gap UI text contains evidence kind label self_declaration :: 自我声明
+PASS gap UI text contains support role label primary :: 主要支撑
+PASS gap UI text contains freshness OK notice :: 输入与当前数据一致。
+PASS gap UI text contains user-facing kind label skill_gap :: 技能等级不足
+PASS gap UI text contains recommendation label :: 提升技能并补充证据
+PASS gap detail visible text does not expose raw UUIDs
+PASS gap analysis v1 confirmed via UI
+PASS gap tab restored after reload
+PASS confirmed gap result reopened after reload
+PASS reload re-reads confirmed gap analysis from server
+PASS click tab mapping
+PASS mapping tab reachable again
+PASS mapping set v2 draft generated via UI :: id=96556519-e4f1-4ec0-af89-5704f0fc2dc4
+PASS mapping v2 draft recomputed again with 2 ambiguous rows :: [["Python 开发能力","ambiguous"],["PostgreSQL 数据库实践","ambiguous"],["FastAPI 框架","mapped"],["Redis 缓存","mapped"],["ZXQ-内部规则-演示","unmapped"]]
+PASS v2 review Python row via candidate
+PASS v2 review PostgreSQL row via candidate
+PASS mapping set v2 confirmed active via UI
+PASS previous active mapping set v1 superseded after v2 active :: status=superseded
+PASS click tab gap
+PASS gap tab reopened after mapping replacement
+PASS old gap freshness=false and changed_inputs includes mapping_version :: {"matches_current_inputs":false,"changed_inputs":["mapping_version"]}
+PASS stale gap warning visible in Chinese UI
+PASS changed input label mapping version visible :: 映射集版本
+PASS stale gap offers regenerate action
+PASS regenerated gap analysis v2 created via UI :: id=8cf7c9cb-84f5-4d71-af56-c307df90e945
+PASS regenerated gap v2 is fresh draft with the same 5 items / 4 recommendations :: {"matches_current_inputs":true,"changed_inputs":[]}
+PASS gap history lists regenerated version 2
+PASS fresh gap v2 confirm enabled
+PASS regenerated gap v2 confirmed via UI
+PASS API created draft gap v3 against current inputs :: HTTP 201
+PASS API generated mapping v3 draft :: HTTP 201
+PASS API review v3 row Python 开发能力 :: HTTP 200
+PASS API review v3 row PostgreSQL 数据库实践 :: HTTP 200
+PASS API mapping v3 confirmed active (replaces v2) :: HTTP 200
+PASS confirming stale draft gap returns 409 analysis_input_stale with mapping_version :: HTTP 409 body={"code":"analysis_input_stale","message":"Inputs changed; regenerate the gap analysis","request_id":"6674cdbed75b4820a744bf25415f1d6c","details":{"changed_inputs":["mapping_version"]}}
+PASS stale draft gap stays draft and freshness=false after failed confirm :: {"matches_current_inputs":false,"changed_inputs":["mapping_version"]}
+PASS click tab projects
+PASS tab switchable: projects
+PASS click tab skills
+PASS tab switchable: skills
+PASS click tab job
+PASS tab switchable: job
+PASS click tab profile
+PASS tab switchable: profile
+PASS click tab mapping
+PASS tab switchable: mapping
+PASS click tab gap
+PASS tab switchable: gap
+PASS no uncaught browser exceptions during flow :: []
+E2E_DURATION_SECONDS 25.2
+E2E_OBJECTS {"profileId":"8476d3a2-f593-43a3-8d07-9d7dde0e0135","profileRevisionId":"55fb2c33-d798-492b-a2cf-7db56141aef7","jobId":"c61eed64-e18f-4aab-b164-8c466fec407a","jdRevisionId":"0ab7c39c-ef4a-4078-924f-e6ee30f265cb","analysisId":"4e59a63a-a8c4-4624-809b-7fa774af060a","mappingSetV1Id":"9a09cdb8-2fd3-4614-8eaa-25a8ab8a7861","mappingSetV2Id":"96556519-e4f1-4ec0-af89-5704f0fc2dc4","mappingSetV3Id":"ab7f6f34-d648-4a80-b7f6-428a08953bba","gapV1Id":"4dc779e6-7cdb-4f4c-981f-b48607e6d9cc","gapV2Id":"8cf7c9cb-84f5-4d71-af56-c307df90e945","gapV3Id":"8b2e9ee4-4d6b-4faf-8788-c0deeae1260e"}
+E2E_RESULT PASS failures=0
