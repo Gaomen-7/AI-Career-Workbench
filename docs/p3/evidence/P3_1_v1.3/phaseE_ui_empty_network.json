@@ -1,0 +1,37 @@
+[
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/health",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"status\":\"ok\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/health/db",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"status\":\"ok\",\"database\":\"ok\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"9949b4f2-c97e-43c2-847b-6c8730a9df5d\",\"name\":\"归档只读校验项目\",\"goal\":null,\"description\":null,\"tech_stack\":[],\"status\":\"archived\",\"created_at\":\"2026-12-21T04:54:13.136260+00:00\",\"updated_at\":\"2026-12-21T04:54:13.156965+00:00\"},{\"id\":\"6a771a78-3e9a-42af-ad68-a0ae82650f12\",\"name\":\"校园二手交易平台\",\"goal\":\"共享仓库的多项目隔离验证\",\"description\":\"第二个合成项目，共享 career-workbench 仓库\",\"tech_stack\":[\"Python\",\"FastAPI\"],\"status\":\"active\",\"created_at\":\"2026-12-21T04:54:11.276741+00:00\",\"updated_at\":\"2026-12-21T04:54:"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[],\"limit\":200,\"offset\":0}"
+  }
+]

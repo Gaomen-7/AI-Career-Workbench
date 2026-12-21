@@ -1,0 +1,11 @@
+{
+  "synthEmail": "synthetic.user@example.invalid",
+  "synthPhone": "13800138000",
+  "request": {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses",
+    "status": 422,
+    "mime": "application/json",
+    "bodyPreview": "{\"code\":\"validation_error\",\"message\":\"Request validation failed\",\"request_id\":\"b5769bf7b3a843859d7982ed208f4326\"}"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "schema_version": "2.0",
+  "run_id": "P3.1-v1.5-FULL-20261221-01",
+  "mode": "persistent",
+  "evidence_dir": "D:\\Project\\AI Career Workbench\\docs\\p3\\evidence\\P3_1_v1.5\\id_logs",
+  "started_at": "2026-12-21T06:58:26.203975+00:00",
+  "pid": 16816,
+  "argv": [
+    "D:\\Project\\AI Career Workbench\\apps\\api\\.venv\\Lib\\site-packages\\pytest\\__main__.py",
+    "-q",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "cwd": "D:\\Project\\AI Career Workbench\\apps\\api",
+  "python": "3.13.16",
+  "pytest": "8.4.2",
+  "attempt_id": "1",
+  "code_identity": {
+    "schema": "p3.1-code-identity-v2",
+    "head": "fc9658be543a212922c4d563d5cc201a580f8dd5",
+    "branch": "main",
+    "tracked_file_count": 550,
+    "tracked_snapshot_sha256": "774f645389720db69a4b3164a76640dc28d9cb8b386e44384d0dedd6451bd609",
+    "canonical_file_count": 551,
+    "canonical_snapshot_sha256": "27dd030bb0444d94df9e32a0787267db4e0403e55341d14fe03911ca687213d0",
+    "canonical_scope": "git ls-files + untracked apps/ source files",
+    "worktree_dirty": true,
+    "worktree_status_sha256": "f0a19026253c4be2122b0fb22eefade0251825f92565843ecfe68ec67d4278f3"
+  }
+}

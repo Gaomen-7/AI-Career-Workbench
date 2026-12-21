@@ -1,0 +1,83 @@
+[
+  {
+    "run_id": "P3.1-v1.4-FULL-20261221-01",
+    "attempt": 1,
+    "group": "full-api-pytest",
+    "command": "cd apps/api && D05_EVIDENCE_DIR=docs/p3/evidence/P3_1_v1.4/id_logs D05_RUN_ID=P3.1-v1.4-FULL-20261221-01 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider",
+    "exit_code": 1,
+    "summary": "767 passed, 1 failed, 2 warnings in 178.71s",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_full_pytest_attempt1.txt",
+    "note": "首次尝试：新增自测未清 D05_RUN_ID；已保留，修复后复跑"
+  },
+  {
+    "run_id": "P3.1-v1.4-FULL-20261221-01",
+    "attempt": 2,
+    "group": "full-api-pytest",
+    "command": "同上",
+    "exit_code": 0,
+    "summary": "768 passed, 3 warnings in 178.85s",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_full_pytest.txt",
+    "id_count": 108
+  },
+  {
+    "run_id": "P3.1-v1.4-D01-20261221-01",
+    "group": "D01-upstream",
+    "command": "pytest tests/test_p3_m1_pure.py tests/test_p3_profiles_api.py",
+    "exit_code": 0,
+    "summary": "76 passed, 1 warning in 3.12s",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_upstream_d01_rerun.txt",
+    "id_count": 63
+  },
+  {
+    "run_id": "P3.1-v1.4-D02-20261221-01",
+    "group": "D02-upstream",
+    "command": "pytest tests/test_p3_skills_api.py",
+    "exit_code": 0,
+    "summary": "11 passed, 1 warning in 4.44s",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_upstream_d02_rerun.txt",
+    "id_count": 69
+  },
+  {
+    "run_id": "P3.1-v1.4-D03-20261221-01",
+    "group": "D03-upstream",
+    "command": "pytest tests/test_p3_gap_api.py tests/test_p3_gap_pure.py",
+    "exit_code": 0,
+    "summary": "14 passed, 1 warning in 8.44s",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_upstream_d03_rerun.txt",
+    "id_count": 94
+  },
+  {
+    "run_id": "P3.1-v1.4-D04-20261221-01",
+    "group": "D04-node-test",
+    "command": "cd apps/web && node --test scripts/check-i18n.test.mjs scripts/i18n-runtime.test.mjs",
+    "exit_code": 0,
+    "summary": "tests 18 pass 18 fail 0",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_d04_node_test.txt"
+  },
+  {
+    "group": "web-gates",
+    "command": "npm run gen:i18n --workspace apps/web; check:i18n; typecheck:web; lint:web; build:web",
+    "exit_code": 0,
+    "summary": "all exit 0",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_web_gate.txt"
+  },
+  {
+    "group": "quality-gate",
+    "command": "ruff check app tests; ruff check .; ruff format --check app; mypy app",
+    "exit_code": 0,
+    "summary": "all exit 0",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_quality_gate.txt"
+  },
+  {
+    "group": "recorder-selftests",
+    "command": "pytest tests/test_d05_evidence_recorder.py",
+    "exit_code": 0,
+    "summary": "8 passed, 1 warning in 0.31s",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_recorder_selftests.txt"
+  },
+  {
+    "group": "archive-compare",
+    "summary": "126 files zero drift",
+    "evidence": "docs/p3/evidence/P3_1_v1.4/remediation_archive_compare.txt"
+  }
+]

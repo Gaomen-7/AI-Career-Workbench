@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import copy
-import hashlib
 import uuid
 from collections.abc import Iterator
 from datetime import date
@@ -72,7 +71,15 @@ def _owner(tag: str = "g06") -> str:
     return f"d05-{tag}-{uuid.uuid4().hex[:12]}"
 
 
-def _edu(ref: str, start: str | None, sp: str | None, end: str | None, ep: str | None, cur: bool, sort: int = 0) -> dict[str, Any]:
+def _edu(
+    ref: str,
+    start: str | None,
+    sp: str | None,
+    end: str | None,
+    ep: str | None,
+    cur: bool,
+    sort: int = 0,
+) -> dict[str, Any]:
     return {
         "client_ref": ref,
         "institution": "Synthetic University",
@@ -85,7 +92,15 @@ def _edu(ref: str, start: str | None, sp: str | None, end: str | None, ep: str |
     }
 
 
-def _work(ref: str, start: str | None, sp: str | None, end: str | None, ep: str | None, cur: bool, sort: int = 0) -> dict[str, Any]:
+def _work(
+    ref: str,
+    start: str | None,
+    sp: str | None,
+    end: str | None,
+    ep: str | None,
+    cur: bool,
+    sort: int = 0,
+) -> dict[str, Any]:
     return {
         "client_ref": ref,
         "organization": "Synthetic Org",
@@ -100,12 +115,16 @@ def _work(ref: str, start: str | None, sp: str | None, end: str | None, ep: str 
 
 
 def _profile(client: TestClient, title: str = "G06 Profile") -> dict[str, Any]:
-    r = client.post("/api/v1/career-profiles", json={"title": title}, headers={"Idempotency-Key": new_key()})
+    r = client.post(
+        "/api/v1/career-profiles", json={"title": title}, headers={"Idempotency-Key": new_key()}
+    )
     assert r.status_code == 201, r.text
     return r.json()
 
 
-def _post_revision(client: TestClient, profile_id: str, body: dict[str, Any], key: str | None = None) -> Any:
+def _post_revision(
+    client: TestClient, profile_id: str, body: dict[str, Any], key: str | None = None
+) -> Any:
     return client.post(
         f"/api/v1/career-profiles/{profile_id}/revisions",
         json=body,
@@ -131,7 +150,13 @@ def test_d05_g06_p01_legal_date_shapes_and_derived_fields(engine: Engine) -> Non
             _work("work-end-unknown", "2021-01-01", "day", None, None, False, 1),
         ],
         "career_goals": [
-            {"client_ref": "goal-1", "title": "Goal", "target_date": "2026-12-01", "target_date_precision": "month", "sort_order": 0}
+            {
+                "client_ref": "goal-1",
+                "title": "Goal",
+                "target_date": "2026-12-01",
+                "target_date_precision": "month",
+                "sort_order": 0,
+            }
         ],
     }
     with d05_client(engine, owner) as client:
@@ -141,14 +166,32 @@ def test_d05_g06_p01_legal_date_shapes_and_derived_fields(engine: Engine) -> Non
         rid = rev.json()["id"]
         d = _detail(client, rid)
         e0, e1 = d["education_records"]
-        assert (e0["start_date"], e0["start_date_precision"], e0["end_date"], e0["end_date_precision"]) == ("2020-09-01", "month", "2024-06-01", "month")
+        assert (
+            e0["start_date"],
+            e0["start_date_precision"],
+            e0["end_date"],
+            e0["end_date_precision"],
+        ) == ("2020-09-01", "month", "2024-06-01", "month")
         assert e0["date_order_status"] == "definite_valid" and e0["date_order_reason"] is None
-        assert e1["date_order_status"] == "open_ended" and e1["date_order_reason"] == "current_no_end"
-        assert e1["is_current"] is True and e1["end_date"] is None and e1["end_date_precision"] is None
+        assert (
+            e1["date_order_status"] == "open_ended" and e1["date_order_reason"] == "current_no_end"
+        )
+        assert (
+            e1["is_current"] is True and e1["end_date"] is None and e1["end_date_precision"] is None
+        )
         w0, w1 = d["work_experience_records"]
-        assert w0["start_date"] is None and w0["start_date_precision"] is None and w0["end_date"] == "2022-01-01"
-        assert w0["date_order_status"] == "not_comparable" and w0["date_order_reason"] == "missing_start"
-        assert w1["date_order_status"] == "not_comparable" and w1["date_order_reason"] == "end_unknown"
+        assert (
+            w0["start_date"] is None
+            and w0["start_date_precision"] is None
+            and w0["end_date"] == "2022-01-01"
+        )
+        assert (
+            w0["date_order_status"] == "not_comparable"
+            and w0["date_order_reason"] == "missing_start"
+        )
+        assert (
+            w1["date_order_status"] == "not_comparable" and w1["date_order_reason"] == "end_unknown"
+        )
         goal = d["career_goals"][0]
         assert goal["target_date"] == "2026-12-01" and goal["target_date_precision"] == "month"
         assert "date_order_status" not in goal and "date_order_reason" not in goal
@@ -161,7 +204,9 @@ def test_d05_g06_p01_legal_date_shapes_and_derived_fields(engine: Engine) -> Non
                 ),
                 {"r": uuid.UUID(rid)},
             ).all()
-            assert rows[0].sd == "2020-09-01" and rows[0].sp == "month" and rows[0].ed == "2024-06-01"
+            assert (
+                rows[0].sd == "2020-09-01" and rows[0].sp == "month" and rows[0].ed == "2024-06-01"
+            )
             assert rows[1].is_current is True and rows[1].ed is None
         note("education", [e0["date_order_status"], e1["date_order_status"]])
         note("work", [w0["date_order_reason"], w1["date_order_reason"]])
@@ -179,7 +224,13 @@ def test_d05_g06_p02_year_1000_and_9999_boundaries(engine: Engine) -> None:
             _work("work-max", "9999-12-31", "day", "9999-12-31", "day", False, 0)
         ],
         "career_goals": [
-            {"client_ref": "goal-max", "title": "Goal Max", "target_date": "9999-12-31", "target_date_precision": "day", "sort_order": 0}
+            {
+                "client_ref": "goal-max",
+                "title": "Goal Max",
+                "target_date": "9999-12-31",
+                "target_date_precision": "day",
+                "sort_order": 0,
+            }
         ],
     }
     with d05_client(engine, owner) as client:
@@ -197,7 +248,8 @@ def test_d05_g06_p02_year_1000_and_9999_boundaries(engine: Engine) -> None:
         assert d["career_goals"][0]["target_date"] == "9999-12-31"
         stored = db_scalar(
             engine,
-            "SELECT to_char(start_date,'YYYY-MM-DD') FROM work_experience_records WHERE revision_id = :r",
+            "SELECT to_char(start_date,'YYYY-MM-DD') FROM work_experience_records WHERE "
+            "revision_id = :r",
             r=uuid.UUID(rid),
         )
         assert stored == "9999-12-31"
@@ -207,7 +259,15 @@ def test_d05_g06_p02_year_1000_and_9999_boundaries(engine: Engine) -> None:
 def test_d05_g06_p03_four_state_case_set_matches_d01(engine: Engine) -> None:
     cases = [
         ("definite_valid", date(2026, 9, 1), "month", date(2026, 10, 1), "month", False, None),
-        ("indeterminate", date(2026, 9, 1), "month", date(2026, 9, 15), "day", False, "precision_overlap"),
+        (
+            "indeterminate",
+            date(2026, 9, 1),
+            "month",
+            date(2026, 9, 15),
+            "day",
+            False,
+            "precision_overlap",
+        ),
         ("open_ended", date(2026, 9, 1), "day", None, None, True, "current_no_end"),
         ("not_comparable", None, None, date(2026, 6, 1), "day", False, "missing_start"),
         ("not_comparable", date(2026, 9, 1), "day", None, None, False, "end_unknown"),
@@ -234,10 +294,9 @@ def test_d05_g06_p03_four_state_case_set_matches_d01(engine: Engine) -> None:
         rev = _post_revision(client, p["id"], body)
         assert rev.status_code == 201, rev.text
         d = _detail(client, rev.json()["id"])
-        got = (
-            [(r["date_order_status"], r["date_order_reason"]) for r in d["education_records"]]
-            + [(r["date_order_status"], r["date_order_reason"]) for r in d["work_experience_records"]]
-        )
+        got = [(r["date_order_status"], r["date_order_reason"]) for r in d["education_records"]] + [
+            (r["date_order_status"], r["date_order_reason"]) for r in d["work_experience_records"]
+        ]
         assert got == [
             ("definite_valid", None),
             ("indeterminate", "precision_overlap"),
@@ -252,11 +311,28 @@ def test_d05_g06_p03_four_state_case_set_matches_d01(engine: Engine) -> None:
 def test_d05_g06_n03_date_precision_and_current_pairs_rejected(engine: Engine) -> None:
     owner = _owner("n03")
     invalid_bodies = {
-        "start_without_precision": {"education_records": [_edu("e", "2020-01-01", None, None, None, True)]},
-        "precision_without_start": {"education_records": [_edu("e", None, "month", None, None, False)]},
-        "end_without_precision": {"education_records": [_edu("e", "2020-01-01", "day", "2021-01-01", None, False)]},
-        "current_with_end": {"education_records": [_edu("e", "2020-01-01", "day", "2021-01-01", "day", True)]},
-        "goal_without_precision": {"career_goals": [{"client_ref": "g", "title": "G", "target_date": "2026-01-01", "target_date_precision": None}]},
+        "start_without_precision": {
+            "education_records": [_edu("e", "2020-01-01", None, None, None, True)]
+        },
+        "precision_without_start": {
+            "education_records": [_edu("e", None, "month", None, None, False)]
+        },
+        "end_without_precision": {
+            "education_records": [_edu("e", "2020-01-01", "day", "2021-01-01", None, False)]
+        },
+        "current_with_end": {
+            "education_records": [_edu("e", "2020-01-01", "day", "2021-01-01", "day", True)]
+        },
+        "goal_without_precision": {
+            "career_goals": [
+                {
+                    "client_ref": "g",
+                    "title": "G",
+                    "target_date": "2026-01-01",
+                    "target_date_precision": None,
+                }
+            ]
+        },
     }
     with d05_client(engine, owner) as client:
         p = _profile(client)
@@ -267,7 +343,14 @@ def test_d05_g06_n03_date_precision_and_current_pairs_rejected(engine: Engine) -
             resp = _post_revision(client, p["id"], body, key=key)
             expect_error(resp, 422, "validation_error")
             note(f"case_{name}", 422)
-        assert db_scalar(engine, "SELECT count(*) FROM career_profile_revisions WHERE profile_id = :p", p=uuid.UUID(p["id"])) == 0
+        assert (
+            db_scalar(
+                engine,
+                "SELECT count(*) FROM career_profile_revisions WHERE profile_id = :p",
+                p=uuid.UUID(p["id"]),
+            )
+            == 0
+        )
         ledger = db_scalar(
             engine,
             "SELECT count(*) FROM idempotency_records WHERE idempotency_key = ANY(:keys)",
@@ -288,26 +371,49 @@ def test_d05_g06_n04_definite_invalid_matrix_api_and_db_check(engine: Engine) ->
     with d05_client(engine, owner) as client:
         p = _profile(client)
         for name, (s, sp, e, ep) in combos.items():
-            resp = _post_revision(client, p["id"], {"education_records": [_edu("e", s, sp, e, ep, False)]})
+            resp = _post_revision(
+                client, p["id"], {"education_records": [_edu("e", s, sp, e, ep, False)]}
+            )
             body = rpc(resp)
-            assert resp.status_code == 422 and body.get("code") == "date_order_invalid", (name, resp.status_code, body)
+            assert resp.status_code == 422 and body.get("code") == "date_order_invalid", (
+                name,
+                resp.status_code,
+                body,
+            )
             note(f"api_{name}", body["code"])
-        assert db_scalar(engine, "SELECT count(*) FROM career_profile_revisions WHERE profile_id = :p", p=uuid.UUID(p["id"])) == 0
+        assert (
+            db_scalar(
+                engine,
+                "SELECT count(*) FROM career_profile_revisions WHERE profile_id = :p",
+                p=uuid.UUID(p["id"]),
+            )
+            == 0
+        )
         # DB CHECK rejects the same definite-invalid direct write bypassing the Service.
-        valid = _post_revision(client, p["id"], {"education_records": [_edu("e", "2021-01-01", "day", "2021-02-01", "day", False)]})
+        valid = _post_revision(
+            client,
+            p["id"],
+            {"education_records": [_edu("e", "2021-01-01", "day", "2021-02-01", "day", False)]},
+        )
         assert valid.status_code == 201, valid.text
         rid = valid.json()["id"]
-        edu_id = db_scalar(engine, "SELECT id FROM education_records WHERE revision_id = :r", r=uuid.UUID(rid))
+        edu_id = db_scalar(
+            engine, "SELECT id FROM education_records WHERE revision_id = :r", r=uuid.UUID(rid)
+        )
         with pytest.raises(IntegrityError) as ei:
             with engine.begin() as conn:
                 conn.execute(
-                    text("UPDATE education_records SET start_date = DATE '2021-02-01', end_date = DATE '2021-01-01' WHERE id = :id"),
+                    text(
+                        "UPDATE education_records SET start_date = DATE '2021-02-01', end_date = "
+                        "DATE '2021-01-01' WHERE id = :id"
+                    ),
                     {"id": edu_id},
                 )
         assert "ck_education_records_dates_order" in str(ei.value)
         unchanged = db_scalar(
             engine,
-            "SELECT to_char(start_date,'YYYY-MM-DD') || '/' || to_char(end_date,'YYYY-MM-DD') FROM education_records WHERE id = :id",
+            "SELECT to_char(start_date,'YYYY-MM-DD') || '/' || to_char(end_date,'YYYY-MM-DD') "
+            "FROM education_records WHERE id = :id",
             id=edu_id,
         )
         assert unchanged == "2021-01-01/2021-02-01"
@@ -343,7 +449,12 @@ def test_d05_g06_n05_m3_snapshot_date_context_tamper_rejected(engine: Engine) ->
             ledger0 = db_scalar(engine, "SELECT count(*) FROM idempotency_records")
             resp = _confirm_gap(client, gid)
             body = expect_error(resp, 422, "analysis_integrity_error")
-            assert db_scalar(engine, "SELECT status FROM gap_analyses WHERE id = :id", id=uuid.UUID(gid)) == "draft"
+            assert (
+                db_scalar(
+                    engine, "SELECT status FROM gap_analyses WHERE id = :id", id=uuid.UUID(gid)
+                )
+                == "draft"
+            )
             assert db_scalar(engine, "SELECT count(*) FROM idempotency_records") == ledger0
             results[name] = body["code"]
         # restore the authentic snapshot and confirm succeeds -> tamper was the cause
@@ -355,15 +466,28 @@ def test_d05_g06_n05_m3_snapshot_date_context_tamper_rejected(engine: Engine) ->
 
 
 def test_d05_g06_b02_leap_year_and_month_end_interval(engine: Engine) -> None:
-    ok = validate_record_dates(start_date="2024-02-29", start_date_precision="day", end_date=None, end_date_precision=None, is_current=True)
+    ok = validate_record_dates(
+        start_date="2024-02-29",
+        start_date_precision="day",
+        end_date=None,
+        end_date_precision=None,
+        is_current=True,
+    )
     assert ok.start_date == date(2024, 2, 29)
     with pytest.raises(DateValidationError) as ei:
-        validate_record_dates(start_date="2025-02-29", start_date_precision="day", end_date=None, end_date_precision=None, is_current=True)
+        validate_record_dates(
+            start_date="2025-02-29",
+            start_date_precision="day",
+            end_date=None,
+            end_date_precision=None,
+            is_current=True,
+        )
     assert ei.value.code == "validation_error"
     assert interval(date(2026, 9, 1), "month") == (date(2026, 9, 1), date(2026, 9, 30))
     assert interval(date(2024, 2, 1), "month") == (date(2024, 2, 1), date(2024, 2, 29))
     assert interval(date(2025, 2, 1), "month") == (date(2025, 2, 1), date(2025, 2, 28))
-    # same month+day boundary: month start to month-end day is definite_valid; to day 1 is indeterminate; backwards is invalid
+    # same month+day boundary: month start to month-end day is definite_valid; to day 1 is
+    # indeterminate; backwards is invalid
     v = derive_date_order(date(2026, 9, 1), "month", date(2026, 9, 30), "day", False)
     assert (v.status, v.reason) == ("definite_valid", None)
     ind = derive_date_order(date(2026, 9, 1), "month", date(2026, 9, 1), "day", False)
@@ -373,15 +497,39 @@ def test_d05_g06_b02_leap_year_and_month_end_interval(engine: Engine) -> None:
     owner = _owner("b02")
     with d05_client(engine, owner) as client:
         p = _profile(client)
-        r1 = _post_revision(client, p["id"], {"education_records": [_edu("leap", "2024-02-29", "day", None, None, True)]})
+        r1 = _post_revision(
+            client,
+            p["id"],
+            {"education_records": [_edu("leap", "2024-02-29", "day", None, None, True)]},
+        )
         assert r1.status_code == 201, r1.text
-        r2 = _post_revision(client, p["id"], {"education_records": [_edu("bad", "2025-02-29", "day", None, None, True)]})
+        r2 = _post_revision(
+            client,
+            p["id"],
+            {"education_records": [_edu("bad", "2025-02-29", "day", None, None, True)]},
+        )
         expect_error(r2, 422, "validation_error")
-        r3 = _post_revision(client, p["id"], {"education_records": [_edu("month-end", "2026-09-01", "month", "2026-09-30", "day", False)]})
+        r3 = _post_revision(
+            client,
+            p["id"],
+            {
+                "education_records": [
+                    _edu("month-end", "2026-09-01", "month", "2026-09-30", "day", False)
+                ]
+            },
+        )
         assert r3.status_code == 201, r3.text
         d = _detail(client, r3.json()["id"])
         assert d["education_records"][0]["date_order_status"] == "definite_valid"
-        r4 = _post_revision(client, p["id"], {"education_records": [_edu("bad-order", "2026-09-01", "month", "2026-08-31", "day", False)]})
+        r4 = _post_revision(
+            client,
+            p["id"],
+            {
+                "education_records": [
+                    _edu("bad-order", "2026-09-01", "month", "2026-08-31", "day", False)
+                ]
+            },
+        )
         expect_error(r4, 422, "date_order_invalid")
         note("leap_2024", "accepted", "leap_2025", "rejected", "interval_sep", "09-01..09-30")
 
@@ -393,7 +541,15 @@ def test_d05_g06_b03_missing_start_priority_and_no_inference(engine: Engine) -> 
         ("nc_nc_current_true", None, None, None, None, True, "missing_start"),
         ("start_end_unknown", date(2026, 9, 1), "day", None, None, False, "end_unknown"),
         ("start_open", date(2026, 9, 1), "day", None, None, True, "current_no_end"),
-        ("nc_end_current_true_pure_priority", None, None, date(2026, 6, 1), "day", True, "missing_start"),
+        (
+            "nc_end_current_true_pure_priority",
+            None,
+            None,
+            date(2026, 6, 1),
+            "day",
+            True,
+            "missing_start",
+        ),
     ]
     for name, s, sp, e, ep, cur, expected in combos:
         if isinstance(s, str):
@@ -425,15 +581,37 @@ def test_d05_g06_b03_missing_start_priority_and_no_inference(engine: Engine) -> 
             assert row["date_order_reason"] == "missing_start"
             assert row["start_date"] is None and row["start_date_precision"] is None
         # start_date missing + is_current=true + end present is rejected at L0 (current/end combo)
-        bad = _post_revision(client, p["id"], {"education_records": [_edu("bad", None, None, "2022-01-01", "day", True)]})
+        bad = _post_revision(
+            client,
+            p["id"],
+            {"education_records": [_edu("bad", None, None, "2022-01-01", "day", True)]},
+        )
         expect_error(bad, 422, "validation_error")
-        stored_missing = db_scalar(engine, "SELECT count(*) FROM education_records WHERE revision_id = :r AND start_date IS NULL", r=uuid.UUID(rid))
+        stored_missing = db_scalar(
+            engine,
+            "SELECT count(*) FROM education_records WHERE revision_id = :r AND start_date IS NULL",
+            r=uuid.UUID(rid),
+        )
         assert stored_missing == 2
-        note("pure_reasons", [c[0] for c in combos], "api_missing_start", True, "no_inferred_start", True)
+        note(
+            "pure_reasons",
+            [c[0] for c in combos],
+            "api_missing_start",
+            True,
+            "no_inferred_start",
+            True,
+        )
 
 
 def test_d05_g06_b06_full_string_match_matrix_api_and_service(engine: Engine) -> None:
-    values = ["2026-01-01", "2026-01-01\n", "2026-01-01\r\n", "\n2026-01-01", " 2026-01-01", "2026-01-01 "]
+    values = [
+        "2026-01-01",
+        "2026-01-01\n",
+        "2026-01-01\r\n",
+        "\n2026-01-01",
+        " 2026-01-01",
+        "2026-01-01 ",
+    ]
     owner = _owner("b06")
     api_results: dict[str, Any] = {}
     service_results: dict[str, Any] = {}
@@ -454,7 +632,8 @@ def test_d05_g06_b06_full_string_match_matrix_api_and_service(engine: Engine) ->
             else:
                 expect_error(resp, 422, "validation_error")
                 api_results[repr(value)] = 422
-            # Service direct path (bypass FastAPI): separate profile, same payload -> same validation outcome
+            # Service direct path (bypass FastAPI): separate profile, same payload -> same
+            # validation outcome
             p_svc = _profile(client, f"B06 svc {index}")
             payload = RevisionCreate(
                 education_records=[
@@ -484,8 +663,11 @@ def test_d05_g06_b06_full_string_match_matrix_api_and_service(engine: Engine) ->
                     service_results[repr(value)] = exc.code
                     assert exc.code == "validation_error", (value, exc.code)
             assert (service_results[repr(value)] == "accepted") == accepted, value
-            # rejected key must not have ledger; accepted must have exactly one ledger for the revision create
-            ledger_for_key = db_scalar(engine, "SELECT count(*) FROM idempotency_records WHERE idempotency_key = :k", k=key)
+            # rejected key must not have ledger; accepted must have exactly one ledger for the
+            # revision create
+            ledger_for_key = db_scalar(
+                engine, "SELECT count(*) FROM idempotency_records WHERE idempotency_key = :k", k=key
+            )
             assert ledger_for_key == (1 if accepted else 0), (value, ledger_for_key)
             api_revs = db_scalar(
                 engine,
@@ -499,11 +681,19 @@ def test_d05_g06_b06_full_string_match_matrix_api_and_service(engine: Engine) ->
             )
             assert api_revs == (1 if accepted else 0), (value, "api", api_revs)
             assert svc_revs == (1 if accepted else 0), (value, "svc", svc_revs)
-            note(f"value_{index}", {"value": value, "api": api_results[repr(value)], "service": service_results[repr(value)]})
+            note(
+                f"value_{index}",
+                {
+                    "value": value,
+                    "api": api_results[repr(value)],
+                    "service": service_results[repr(value)],
+                },
+            )
         # only the single accepted value created a revision per path (api + service = 2)
         total_revs = db_scalar(
             engine,
-            "SELECT count(*) FROM career_profile_revisions r JOIN career_profiles p ON p.id = r.profile_id WHERE p.owner_id = :o",
+            "SELECT count(*) FROM career_profile_revisions r JOIN career_profiles p ON p.id = "
+            "r.profile_id WHERE p.owner_id = :o",
             o=owner,
         )
         assert total_revs == 2, total_revs
@@ -521,9 +711,17 @@ def test_d05_g06_i01_four_state_m1_to_m3_confirm_snapshot_reproducible(engine: E
             _edu("edu-open", "2024-07-01", "day", None, None, True, 2),
             _edu("edu-missing", None, None, "2022-01-01", "day", False, 3),
         ],
-        "work_experience_records": [_work("work-end-unknown", "2021-01-01", "day", None, None, False, 0)],
+        "work_experience_records": [
+            _work("work-end-unknown", "2021-01-01", "day", None, None, False, 0)
+        ],
         "career_goals": [
-            {"client_ref": "goal-1", "title": "Goal", "target_date": "2026-12-01", "target_date_precision": "month", "sort_order": 0}
+            {
+                "client_ref": "goal-1",
+                "title": "Goal",
+                "target_date": "2026-12-01",
+                "target_date_precision": "month",
+                "sort_order": 0,
+            }
         ],
     }
     with d05_client(engine, owner) as client:
@@ -531,7 +729,11 @@ def test_d05_g06_i01_four_state_m1_to_m3_confirm_snapshot_reproducible(engine: E
         rev = _post_revision(client, p["id"], body)
         assert rev.status_code == 201, rev.text
         rid = rev.json()["id"]
-        conf = client.post(f"/api/v1/career-profile-revisions/{rid}/confirm", json={}, headers={"Idempotency-Key": new_key()})
+        conf = client.post(
+            f"/api/v1/career-profile-revisions/{rid}/confirm",
+            json={},
+            headers={"Idempotency-Key": new_key()},
+        )
         assert conf.status_code == 200, conf.text
         analysis_id, _ = _create_active_mapping(client, engine)
         g = _generate_gap(client, rid, analysis_id)
@@ -544,7 +746,9 @@ def test_d05_g06_i01_four_state_m1_to_m3_confirm_snapshot_reproducible(engine: E
         ctx = snapshot["date_context"]
         by_type: dict[str, list[tuple[Any, Any]]] = {}
         for entry in ctx:
-            by_type.setdefault(entry["record_type"], []).append((entry["date_order_status"], entry["date_order_reason"]))
+            by_type.setdefault(entry["record_type"], []).append(
+                (entry["date_order_status"], entry["date_order_reason"])
+            )
         assert by_type["education_record"] == [
             ("definite_valid", None),
             ("indeterminate", "precision_overlap"),
@@ -566,8 +770,18 @@ def test_d05_g06_i01_four_state_m1_to_m3_confirm_snapshot_reproducible(engine: E
         assert snap2.status_code == 200
         assert snap2.json()["input_snapshot_json"] == snapshot
         assert snap2.json()["input_fingerprint"] == fp
-        note("date_context_states", sorted({(c["date_order_status"], c["date_order_reason"]) for c in ctx}, key=str))
-        note("fingerprint_equal", True, "date_context_covers_fingerprint", True, "history_reproducible", True)
+        note(
+            "date_context_states",
+            sorted({(c["date_order_status"], c["date_order_reason"]) for c in ctx}, key=str),
+        )
+        note(
+            "fingerprint_equal",
+            True,
+            "date_context_covers_fingerprint",
+            True,
+            "history_reproducible",
+            True,
+        )
 
 
 def test_d05_g06_i02_d04_web_formatting_for_dates_and_four_states(engine: Engine) -> None:
@@ -614,8 +828,9 @@ def test_d05_g06_i02_d04_web_formatting_for_dates_and_four_states(engine: Engine
     assert e[5] == "开始日期未填写" and e[6] == "至今"
     assert e[7] == "精度重叠"
     d = result["dates"]
-    assert d[0] == "1000/01/01" and d[1] == "9999/12/31" and d[2] == "9999/12" and d[3] == "2024/02/29"
+    assert (
+        d[0] == "1000/01/01" and d[1] == "9999/12/31" and d[2] == "9999/12" and d[3] == "2024/02/29"
+    )
     # indeterminate is shown by its uncertainty label, never as a definite ordering
     assert "顺序确定" not in e[1]
     note("formatted_ranges", r, "enum_labels", e, "formatted_dates", d)
-

@@ -1,0 +1,27 @@
+{
+  "schema_version": "2.0",
+  "run_id": "P3.1-v1.4-FULL-20261221-01",
+  "mode": "persistent",
+  "evidence_dir": "D:\\Project\\AI Career Workbench\\docs\\p3\\evidence\\P3_1_v1.4\\id_logs",
+  "started_at": "2026-12-21T06:07:22.368301+00:00",
+  "pid": 13972,
+  "argv": [
+    "D:\\Project\\AI Career Workbench\\apps\\api\\.venv\\Lib\\site-packages\\pytest\\__main__.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=D:/Project/AI Career Workbench/.scratch/bt_v14_full"
+  ],
+  "cwd": "D:\\Project\\AI Career Workbench\\apps\\api",
+  "python": "3.13.16",
+  "pytest": "8.4.2",
+  "code_identity": {
+    "schema": "p3.1-code-identity-v1",
+    "head": "fc9658be543a212922c4d563d5cc201a580f8dd5",
+    "branch": "main",
+    "tracked_file_count": 550,
+    "tracked_snapshot_sha256": "0ce3d8da5e1784219dbca47da680923f76e082ae89611141a58d295d3938cb63",
+    "worktree_dirty": true,
+    "worktree_status_sha256": "c569efb6d8b9cf0ce3c849022663136dc03391974daaa91eab1475b354bc858c"
+  }
+}

@@ -25,19 +25,31 @@ function load(abs0) {
   if (cache.has(abs)) return cache.get(abs).exports;
   if (abs.endsWith(".json")) return JSON.parse(readFileSync(abs, "utf8"));
   const src = readFileSync(abs, "utf8");
-  const out = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true, resolveJsonModule: true } }).outputText;
+  const out = ts.transpileModule(src, {
+    compilerOptions: {
+      module: ts.ModuleKind.CommonJS,
+      target: ts.ScriptTarget.ES2022,
+      esModuleInterop: true,
+      resolveJsonModule: true,
+    },
+  }).outputText;
   const mod = { exports: {} }; cache.set(abs, mod);
   const localRequire = (spec) => {
     if (spec.startsWith(".") || spec.startsWith("@/")) {
-      const base = spec.startsWith("@/") ? resolve(srcRoot, spec.slice(2)) : resolve(dirname(abs), spec);
-      for (const c of [base, base + ".ts", base + ".tsx", base + ".json", resolve(base, "index.ts")]) {
+      const base = spec.startsWith("@/")
+        ? resolve(srcRoot, spec.slice(2))
+        : resolve(dirname(abs), spec);
+      const cand = [base, base + ".ts", base + ".tsx", base + ".json", resolve(base, "index.ts")];
+      for (const c of cand) {
         try { if (statSync(c).isFile()) return load(c); } catch {}
       }
       throw new Error("cannot resolve " + spec);
     }
     return require(spec);
   };
-  new Function("require", "module", "exports", "__filename", "__dirname", out)(localRequire, mod, mod.exports, abs, dirname(abs));
+  new Function(
+    "require", "module", "exports", "__filename", "__dirname", out
+  )(localRequire, mod, mod.exports, abs, dirname(abs));
   return mod.exports;
 }
 const i18n = load(resolve(srcRoot, "i18n", "index.ts"));
@@ -46,12 +58,22 @@ const out = { ranges: [], errors: [], enums: [], dates: [] };
 for (const item of req.ranges) out.ranges.push(i18n.formatDateRange(...item));
 for (const item of req.errors) {
   const e = new Error("BACKEND_MESSAGE_SENTINEL_NEVER_SHOWN");
-  e.name = "ApiError"; e.code = item.code; e.status = item.status ?? 400; if (item.requestId) e.requestId = item.requestId;
+  e.name = "ApiError";
+  e.code = item.code;
+  e.status = item.status ?? 400;
+  if (item.requestId) e.requestId = item.requestId;
   out.errors.push(i18n.formatApiError(e));
 }
 for (const item of req.errorsExtra ?? []) {
-  if (item.kind === "timeout") { const e = new Error("x"); e.name = item.name; out.errors.push(i18n.formatApiError(e)); }
-  if (item.kind === "network") { const e = new TypeError("x"); out.errors.push(i18n.formatApiError(e)); }
+  if (item.kind === "timeout") {
+    const e = new Error("x");
+    e.name = item.name;
+    out.errors.push(i18n.formatApiError(e));
+  }
+  if (item.kind === "network") {
+    const e = new TypeError("x");
+    out.errors.push(i18n.formatApiError(e));
+  }
   if (item.kind === "unexpected") out.errors.push(i18n.formatApiError({ weird: true }));
 }
 for (const item of req.enums) out.enums.push(i18n.enumLabel(item[0], item[1]));

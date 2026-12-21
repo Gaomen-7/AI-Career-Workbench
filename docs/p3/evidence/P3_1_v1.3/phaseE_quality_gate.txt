@@ -1,0 +1,12 @@
+== ruff check app tests ==
+All checks passed!
+RUFF_CHECK_APP_TESTS_EXIT=0
+== ruff check . ==
+All checks passed!
+RUFF_CHECK_DOT_EXIT=0
+== ruff format --check app ==
+96 files already formatted
+RUFF_FORMAT_CHECK_APP_EXIT=0
+== mypy app ==
+Success: no issues found in 96 source files
+MYPY_APP_EXIT=0

@@ -1,0 +1,10 @@
+P3.1 阶段 C — G07-B03 静态扫描原始输出 / 记录（2026-12-21）
+
+$ grep -rnE 'BackgroundTasks|create_task|threading\.Timer|apscheduler|celery|crontab|scheduler|auto_clean|TTL|purge' apps/api/app
+(no output; 0 matches)
+$ grep -rnE '@(app|router)\.(delete|post|put|patch)' apps/api/app/api | head -30
+  only legacy non-P3 route: apps/api/app/api/projects.py:176 @router.delete('/projects/{project_id}/repositories/{repository_id}') (P1/P2 repository association, not P3 personal-data clear API)
+$ sql: select count(*) from pg_trigger where not tgisinternal -> 0; pg_event_trigger -> 0
+$ sql: select tgname,tgrelid::regclass::text from pg_trigger where not tgisinternal -> []
+
+结论：上层无 BackgroundTasks/create_task/threading.Timer/apscheduler/celery/crontab/scheduler/auto_clean/TTL/purge 清理原语；DB 无用户触发器/事件触发器。无自动清理或定时机制，不需要额外周期测试。

@@ -1,0 +1,196 @@
+✖ positive fixture: approved patterns pass with 0 violations (1.019ms)
+✖ jsx text/attribute/expression literals are rejected (0.2778ms)
+✖ technical strings, local aliases and unapproved calls are rejected (0.1432ms)
+✖ dynamic keys, bad enum groups and placeholder params are rejected (0.1395ms)
+✖ raw enum fields are rejected across access, destructuring, aliases and assignments (0.1655ms)
+✖ import restrictions and dangerouslySetInnerHTML are rejected (0.1301ms)
+✖ catalog structural rules reject duplicate keys, bad enums, error codes, placeholders and unknown namespaces (0.1418ms)
+✖ catalog drift vs generated literal types is rejected (0.1358ms)
+✖ CLI supports default output, --json and exit codes 0/1/2 (0.2265ms)
+✔ real workspace sources pass check-i18n and generated types match catalog (1195.1927ms)
+✔ t() renders static messages and placeholders (0.7997ms)
+✔ enumOptions preserves catalog order and enumLabel falls back safely (0.5974ms)
+✔ formatApiError maps known, unknown, http-pattern and non-API errors without raw messages (0.3713ms)
+✔ formatCalendarDate validates format, calendar dates and year bounds (0.2558ms)
+✔ formatDateRange covers open_ended, definite, indeterminate, end_unknown and missing_start (0.178ms)
+✔ formatInstant is strict, local-timezone based and timezone-independent in tests (12.3799ms)
+✔ formatUnixSeconds validates BigInt range, negative seconds and invalid inputs (1.1856ms)
+✔ formatBytes uses 1024-based B/KiB/MiB with frozen fraction digits (2.9465ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 9
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1417.8244
+
+✖ failing tests:
+
+test at scripts\check-i18n.test.mjs:66:1
+✖ positive fixture: approved patterns pass with 0 violations (1.019ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-positive-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at withFixture (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:44:16)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:67:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.start (node:internal/test_runner/test:1307:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-positive-XXXXXX'
+  }
+
+test at scripts\check-i18n.test.mjs:74:1
+✖ jsx text/attribute/expression literals are rejected (0.2778ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-jsx-text-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at withFixture (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:44:16)
+      at expectRules (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:53:10)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:75:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-jsx-text-XXXXXX'
+  }
+
+test at scripts\check-i18n.test.mjs:78:1
+✖ technical strings, local aliases and unapproved calls are rejected (0.1432ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-tech-vars-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at withFixture (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:44:16)
+      at expectRules (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:53:10)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:79:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-tech-vars-XXXXXX'
+  }
+
+test at scripts\check-i18n.test.mjs:82:1
+✖ dynamic keys, bad enum groups and placeholder params are rejected (0.1395ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-key-params-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at withFixture (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:44:16)
+      at expectRules (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:53:10)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:83:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-key-params-XXXXXX'
+  }
+
+test at scripts\check-i18n.test.mjs:86:1
+✖ raw enum fields are rejected across access, destructuring, aliases and assignments (0.1655ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-enum-raw-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at withFixture (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:44:16)
+      at expectRules (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:53:10)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:87:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-enum-raw-XXXXXX'
+  }
+
+test at scripts\check-i18n.test.mjs:92:1
+✖ import restrictions and dangerouslySetInnerHTML are rejected (0.1301ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-import-bad-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at withFixture (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:44:16)
+      at expectRules (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:53:10)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:93:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-import-bad-XXXXXX'
+  }
+
+test at scripts\check-i18n.test.mjs:96:1
+✖ catalog structural rules reject duplicate keys, bad enums, error codes, placeholders and unknown namespaces (0.1418ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-catalog-bad-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at withFixture (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:44:16)
+      at expectRules (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:53:10)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:97:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-catalog-bad-XXXXXX'
+  }
+
+test at scripts\check-i18n.test.mjs:100:1
+✖ catalog drift vs generated literal types is rejected (0.1358ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-catalog-drift-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at withFixture (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:44:16)
+      at expectRules (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:53:10)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:101:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-catalog-drift-XXXXXX'
+  }
+
+test at scripts\check-i18n.test.mjs:104:1
+✖ CLI supports default output, --json and exit codes 0/1/2 (0.2265ms)
+  Error: EPERM: operation not permitted, mkdtemp 'C:\Users\admin\AppData\Local\Temp\acw-i18n-positive-XXXXXX'
+      at mkdtempSync (node:fs:3798:18)
+      at makeRoot (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:17:16)
+      at TestContext.<anonymous> (file:///D:/Project/AI%20Career%20Workbench/apps/web/scripts/check-i18n.test.mjs:105:18)
+      at Test.runInAsyncScope (node:internal/test_runner/test:897:14)
+      at Test.run (node:internal/test_runner/test:1447:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1019:18)
+      at Test.postRun (node:internal/test_runner/test:1587:19)
+      at Test.run (node:internal/test_runner/test:1512:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1019:7) {
+    errno: -4048,
+    code: 'EPERM',
+    syscall: 'mkdtemp',
+    path: 'C:\\Users\\admin\\AppData\\Local\\Temp\\acw-i18n-positive-XXXXXX'
+  }

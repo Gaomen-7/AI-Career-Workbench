@@ -1,0 +1,8 @@
+All checks passed!
+EXIT=0
+All checks passed!
+DOT_EXIT=0
+96 files already formatted
+FMT_EXIT=0
+Success: no issues found in 96 source files
+MYPY_EXIT=0

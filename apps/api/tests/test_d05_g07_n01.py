@@ -1,4 +1,7 @@
-"""D05 G07-N01: full Service/generator <-> DB CHECK/UNIQUE consistency matrix (migrations 0007-0009)."""
+"""D05 G07-N01: full Service/generator <-> DB CHECK/UNIQUE consistency matrix.
+
+Migrations 0007-0009.
+"""
 
 from __future__ import annotations
 
@@ -11,7 +14,6 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -23,7 +25,6 @@ from tests.d05_support import (
     ROOT,
     d05_client,
     db_scalar,
-    expect_error,
     make_d05_evidence,
     new_key,
     note,
@@ -86,7 +87,11 @@ def _d05_evidence(request: pytest.FixtureRequest) -> Iterator[None]:
 
 
 def _qrow(conn: Any, table: str, where: str, **params: Any) -> dict[str, Any]:
-    row = conn.execute(text(f"SELECT * FROM {table} WHERE {where} LIMIT 1"), params).mappings().first()
+    row = (
+        conn.execute(text(f"SELECT * FROM {table} WHERE {where} LIMIT 1"), params)
+        .mappings()
+        .first()
+    )
     assert row is not None, (table, where, params)
     return dict(row)
 
@@ -96,7 +101,8 @@ def _insert_stmt(conn: Any, table: str, values: dict[str, Any]) -> tuple[Any, di
         r[0]
         for r in conn.execute(
             text(
-                "SELECT column_name FROM information_schema.columns WHERE table_name = :t AND data_type = 'jsonb'"
+                "SELECT column_name FROM information_schema.columns WHERE table_name = :t AND "
+                "data_type = 'jsonb'"
             ),
             {"t": table},
         )
@@ -223,7 +229,8 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             edu = _qrow(
                 conn,
                 "education_records",
-                "revision_id = :r AND start_date IS NOT NULL AND end_date IS NOT NULL ORDER BY sort_order, id",
+                "revision_id = :r AND start_date IS NOT NULL AND end_date IS NOT NULL ORDER BY "
+                "sort_order, id",
                 r=uuid.UUID(revision_id),
             )
             work = _qrow(
@@ -232,13 +239,20 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                 "revision_id = :r ORDER BY sort_order, id",
                 r=uuid.UUID(revision_id),
             )
-            goal = _qrow(conn, "career_goals", "revision_id = :r ORDER BY sort_order, id", r=uuid.UUID(revision_id))
+            goal = _qrow(
+                conn,
+                "career_goals",
+                "revision_id = :r ORDER BY sort_order, id",
+                r=uuid.UUID(revision_id),
+            )
             skill = _qrow(
                 conn,
                 "skill_catalog",
                 "status = 'active' AND aliases_json = '[]'::jsonb ORDER BY id",
             )
-            ps = _qrow(conn, "profile_skills", "revision_id = :r ORDER BY id", r=uuid.UUID(revision_id))
+            ps = _qrow(
+                conn, "profile_skills", "revision_id = :r ORDER BY id", r=uuid.UUID(revision_id)
+            )
             ass_self = _qrow(
                 conn,
                 "skill_assessments",
@@ -273,13 +287,16 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             null_reqs = {r["requirement_id"] for r in mrows if r["skill_id"] is None}
             mapped_reqs: list[uuid.UUID] = []
             for row in mapped_rows:
-                if row["requirement_id"] not in null_reqs and row["requirement_id"] not in mapped_reqs:
+                if (
+                    row["requirement_id"] not in null_reqs
+                    and row["requirement_id"] not in mapped_reqs
+                ):
                     mapped_reqs.append(row["requirement_id"])
             assert len(mapped_reqs) >= 4, mapped_reqs
             req0 = mrow_mapped["requirement_id"]
             if req0 not in mapped_reqs:
                 mapped_reqs.insert(0, req0)
-            req0, req1, req2, req3 = mapped_reqs[0], mapped_reqs[1], mapped_reqs[2], mapped_reqs[3]
+            req0, req1, req2, _req3 = mapped_reqs[0], mapped_reqs[1], mapped_reqs[2], mapped_reqs[3]
             gap = _qrow(conn, "gap_analyses", "id = :id", id=uuid.UUID(gap_id))
             item_matched = _qrow(
                 conn,
@@ -294,7 +311,9 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                 a=uuid.UUID(gap_id),
             )
             assert item_unresolved is not None
-            rec_row = _qrow(conn, "gap_recommendations", "analysis_id = :a ORDER BY id", a=uuid.UUID(gap_id))
+            rec_row = _qrow(
+                conn, "gap_recommendations", "analysis_id = :a ORDER BY id", a=uuid.UUID(gap_id)
+            )
 
             def max_version(sql: str, **params: Any) -> int:
                 return int(conn.execute(text(sql), params).scalar_one())
@@ -304,7 +323,8 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                 p=uuid.UUID(profile_id),
             )
             gap_next = max_version(
-                "SELECT max(version) + 1 FROM gap_analyses WHERE career_profile_revision_id = :r AND jd_analysis_id = :a",
+                "SELECT max(version) + 1 FROM gap_analyses WHERE career_profile_revision_id = :r "
+                "AND jd_analysis_id = :a",
                 r=uuid.UUID(revision_id),
                 a=uuid.UUID(analysis_id),
             )
@@ -326,7 +346,7 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             )
             _support(conn, "career_profile_revisions", fresh_rev)
             fresh_skills: list[dict[str, Any]] = []
-            for i in range(6):
+            for _i in range(6):
                 sk = _clone(
                     skill,
                     skill_key=f"n01.matrix.{uuid.uuid4().hex[:16]}",
@@ -356,8 +376,16 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             # --- career_profiles
             cases += [
                 ("ck_career_profiles_status", "career_profiles", [_clone(prof, status="bogus")]),
-                ("ck_career_profiles_owner_nonempty", "career_profiles", [_clone(prof, owner_id="   ")]),
-                ("ck_career_profiles_title_nonempty", "career_profiles", [_clone(prof, title="   ")]),
+                (
+                    "ck_career_profiles_owner_nonempty",
+                    "career_profiles",
+                    [_clone(prof, owner_id="   ")],
+                ),
+                (
+                    "ck_career_profiles_title_nonempty",
+                    "career_profiles",
+                    [_clone(prof, title="   ")],
+                ),
             ]
             # --- career_profile_revisions
             cases += [
@@ -401,7 +429,11 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             )
             self_parent["parent_revision_id"] = self_parent["id"]
             cases += [
-                ("ck_career_profile_revisions_parent_not_self", "career_profile_revisions", [self_parent]),
+                (
+                    "ck_career_profile_revisions_parent_not_self",
+                    "career_profile_revisions",
+                    [self_parent],
+                ),
                 (
                     "ck_career_profile_revisions_schema_version_nonempty",
                     "career_profile_revisions",
@@ -631,19 +663,41 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             }
             for cname, overrides in sk_cases.items():
                 cases.append((cname, "skill_catalog", [dict(sk_base, **overrides)]))
-            cases.append(("uq_skill_catalog_skill_key", "skill_catalog", [_clone(skill, skill_key=skill["skill_key"])]))
+            cases.append(
+                (
+                    "uq_skill_catalog_skill_key",
+                    "skill_catalog",
+                    [_clone(skill, skill_key=skill["skill_key"])],
+                )
+            )
             # --- profile_skills
             ps_base = _clone(ps, revision_id=uuid.UUID(revision_id), skill_id=fresh_skills[3]["id"])
             cases += [
-                ("ck_profile_skills_practice_level", "profile_skills", [_d(ps_base, self_assessed_practice_level=5)]),
-                ("ck_profile_skills_theory_level", "profile_skills", [_d(ps_base, self_assessed_theory_level=-1)]),
-                ("uq_profile_skills_revision_skill", "profile_skills", [_d(ps_base), _dup(ps_base)]),
+                (
+                    "ck_profile_skills_practice_level",
+                    "profile_skills",
+                    [_d(ps_base, self_assessed_practice_level=5)],
+                ),
+                (
+                    "ck_profile_skills_theory_level",
+                    "profile_skills",
+                    [_d(ps_base, self_assessed_theory_level=-1)],
+                ),
+                (
+                    "uq_profile_skills_revision_skill",
+                    "profile_skills",
+                    [_d(ps_base), _dup(ps_base)],
+                ),
             ]
             # --- skill_assessments
             ass_self_base = _clone(ass_self, profile_skill_id=fresh_ps[0]["id"])
             ass_rule_base = _clone(ass_rule, profile_skill_id=fresh_ps[1]["id"])
             cases += [
-                ("ck_skill_assessments_origin", "skill_assessments", [_d(ass_self_base, assessment_origin="bogus")]),
+                (
+                    "ck_skill_assessments_origin",
+                    "skill_assessments",
+                    [_d(ass_self_base, assessment_origin="bogus")],
+                ),
                 (
                     "ck_skill_assessments_practice_level",
                     "skill_assessments",
@@ -659,13 +713,21 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                     "skill_assessments",
                     [_d(ass_self_base, assessment_origin="self_declared", rule_version="r1")],
                 ),
-                ("ck_skill_assessments_rule_version_required", "skill_assessments", [_d(ass_rule_base, rule_version=None)]),
+                (
+                    "ck_skill_assessments_rule_version_required",
+                    "skill_assessments",
+                    [_d(ass_rule_base, rule_version=None)],
+                ),
                 (
                     "ck_skill_assessments_rule_version_required",
                     "skill_assessments",
                     [_d(ass_rule_base, rule_version="   ")],
                 ),
-                ("uq_skill_assessments_skill_origin", "skill_assessments", [_d(ass_self_base), _dup(ass_self_base)]),
+                (
+                    "uq_skill_assessments_skill_origin",
+                    "skill_assessments",
+                    [_d(ass_self_base), _dup(ass_self_base)],
+                ),
             ]
             # --- career_skill_evidence
             ev_base = _clone(ev_self, profile_skill_id=ps["id"], revision_id=uuid.UUID(revision_id))
@@ -673,7 +735,14 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                 (
                     "ck_career_skill_evidence_external_reference",
                     "career_skill_evidence",
-                    [_d(ev_base, evidence_kind="external_material", note=None, source_reference="   ")],
+                    [
+                        _d(
+                            ev_base,
+                            evidence_kind="external_material",
+                            note=None,
+                            source_reference="   ",
+                        )
+                    ],
                 ),
                 (
                     "ck_career_skill_evidence_kind",
@@ -685,7 +754,11 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                     "career_skill_evidence",
                     [_d(ev_base, note=None)],
                 ),
-                ("ck_career_skill_evidence_support_role", "career_skill_evidence", [_d(ev_base, support_role="bogus")]),
+                (
+                    "ck_career_skill_evidence_support_role",
+                    "career_skill_evidence",
+                    [_d(ev_base, support_role="bogus")],
+                ),
                 (
                     "ck_career_skill_evidence_target",
                     "career_skill_evidence",
@@ -694,10 +767,18 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             ]
             # --- jd_skill_mapping_sets
             mset_fresh = _clone(
-                mset, analysis_id=uuid.UUID(fresh_analysis_id), version=1, status="draft", confirmed_at=None
+                mset,
+                analysis_id=uuid.UUID(fresh_analysis_id),
+                version=1,
+                status="draft",
+                confirmed_at=None,
             )
             mset_next_row = _clone(
-                mset, analysis_id=uuid.UUID(analysis_id), version=mset_next, status="draft", confirmed_at=None
+                mset,
+                analysis_id=uuid.UUID(analysis_id),
+                version=mset_next,
+                status="draft",
+                confirmed_at=None,
             )
             cases += [
                 (
@@ -725,7 +806,11 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                     "jd_skill_mapping_sets",
                     [_d(mset_next_row, requirement_count=-1)],
                 ),
-                ("ck_jd_skill_mapping_sets_status", "jd_skill_mapping_sets", [_d(mset_next_row, status="bogus")]),
+                (
+                    "ck_jd_skill_mapping_sets_status",
+                    "jd_skill_mapping_sets",
+                    [_d(mset_next_row, status="bogus")],
+                ),
                 (
                     "ck_jd_skill_mapping_sets_version_positive",
                     "jd_skill_mapping_sets",
@@ -744,7 +829,9 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                     "jd_skill_mapping_sets",
                     [
                         _d(mset_fresh, status="active", confirmed_at=datetime.now(UTC)),
-                        _dup(mset_fresh, status="active", version=2, confirmed_at=datetime.now(UTC)),
+                        _dup(
+                            mset_fresh, status="active", version=2, confirmed_at=datetime.now(UTC)
+                        ),
                     ],
                 ),
                 (
@@ -917,16 +1004,36 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                     "gap_analyses",
                     [_d(gap_super, status="confirmed", confirmed_at=None)],
                 ),
-                ("ck_gap_analyses_fingerprint", "gap_analyses", [_d(gap_super, input_fingerprint="xyz")]),
+                (
+                    "ck_gap_analyses_fingerprint",
+                    "gap_analyses",
+                    [_d(gap_super, input_fingerprint="xyz")],
+                ),
                 (
                     "ck_gap_analyses_input_snapshot_object",
                     "gap_analyses",
                     [_d(gap_super, input_snapshot_json={"schema_version": "x"})],
                 ),
-                ("ck_gap_analyses_nonempty_versions", "gap_analyses", [_d(gap_super, gap_consumer_version="  ")]),
-                ("ck_gap_analyses_requirement_count", "gap_analyses", [_d(gap_super, requirement_count=-1)]),
-                ("ck_gap_analyses_status", "gap_analyses", [_d(gap_super, status="bogus", confirmed_at=None)]),
-                ("ck_gap_analyses_summary_object", "gap_analyses", [_d(gap_super, summary_json=[1, 2])]),
+                (
+                    "ck_gap_analyses_nonempty_versions",
+                    "gap_analyses",
+                    [_d(gap_super, gap_consumer_version="  ")],
+                ),
+                (
+                    "ck_gap_analyses_requirement_count",
+                    "gap_analyses",
+                    [_d(gap_super, requirement_count=-1)],
+                ),
+                (
+                    "ck_gap_analyses_status",
+                    "gap_analyses",
+                    [_d(gap_super, status="bogus", confirmed_at=None)],
+                ),
+                (
+                    "ck_gap_analyses_summary_object",
+                    "gap_analyses",
+                    [_d(gap_super, summary_json=[1, 2])],
+                ),
                 ("ck_gap_analyses_version_positive", "gap_analyses", [_d(gap_super, version=0)]),
                 (
                     "uq_gap_analyses_scope_version",
@@ -938,7 +1045,12 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                     "gap_analyses",
                     [
                         _d(gap_super, status="confirmed", confirmed_at=datetime.now(UTC)),
-                        _dup(gap_super, version=gap_next + 1, status="confirmed", confirmed_at=datetime.now(UTC)),
+                        _dup(
+                            gap_super,
+                            version=gap_next + 1,
+                            status="confirmed",
+                            confirmed_at=datetime.now(UTC),
+                        ),
                     ],
                 ),
                 (
@@ -973,15 +1085,42 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                 ("ck_gap_analysis_items_importance", [_d(base_match, importance="bogus")]),
                 ("ck_gap_analysis_items_json_objects", [_d(base_match, level_evaluation_json=[1])]),
                 ("ck_gap_analysis_items_kind", [_d(base_match, item_kind="bogus")]),
-                ("ck_gap_analysis_items_required_levels", [_d(base_match, required_theory_level=0)]),
-                ("ck_gap_analysis_items_required_levels", [_d(base_match, required_theory_level=5)]),
-                ("ck_gap_analysis_items_required_levels", [_d(base_match, required_practice_level=5)]),
-                ("ck_gap_analysis_items_required_levels", [_d(base_match, required_theory_level=None)]),
-                ("ck_gap_analysis_items_required_levels", [_d(base_match, required_practice_level=None)]),
-                ("ck_gap_analysis_items_required_levels", [_d(base_unres, required_theory_level=1)]),
-                ("ck_gap_analysis_items_required_levels", [_d(base_unres, required_practice_level=2)]),
-                ("ck_gap_analysis_items_requirement_type", [_d(base_match, requirement_type="bogus")]),
-                ("ck_gap_analysis_items_resolution", [_d(base_match, mapping_resolution_status="bogus")]),
+                (
+                    "ck_gap_analysis_items_required_levels",
+                    [_d(base_match, required_theory_level=0)],
+                ),
+                (
+                    "ck_gap_analysis_items_required_levels",
+                    [_d(base_match, required_theory_level=5)],
+                ),
+                (
+                    "ck_gap_analysis_items_required_levels",
+                    [_d(base_match, required_practice_level=5)],
+                ),
+                (
+                    "ck_gap_analysis_items_required_levels",
+                    [_d(base_match, required_theory_level=None)],
+                ),
+                (
+                    "ck_gap_analysis_items_required_levels",
+                    [_d(base_match, required_practice_level=None)],
+                ),
+                (
+                    "ck_gap_analysis_items_required_levels",
+                    [_d(base_unres, required_theory_level=1)],
+                ),
+                (
+                    "ck_gap_analysis_items_required_levels",
+                    [_d(base_unres, required_practice_level=2)],
+                ),
+                (
+                    "ck_gap_analysis_items_requirement_type",
+                    [_d(base_match, requirement_type="bogus")],
+                ),
+                (
+                    "ck_gap_analysis_items_resolution",
+                    [_d(base_match, mapping_resolution_status="bogus")],
+                ),
                 (
                     "ck_gap_analysis_items_resolution_by_kind",
                     [_d(base_match, mapping_resolution_status="unmapped")],
@@ -990,7 +1129,10 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                     "ck_gap_analysis_items_resolution_by_kind",
                     [_d(base_unres, mapping_resolution_status="matched")],
                 ),
-                ("ck_gap_analysis_items_rule_version_nonempty", [_d(base_match, rule_version="  ")]),
+                (
+                    "ck_gap_analysis_items_rule_version_nonempty",
+                    [_d(base_match, rule_version="  ")],
+                ),
                 (
                     "ck_gap_analysis_items_target_by_kind",
                     [_d(base_unres, target_skill_id=fresh_skills[4]["id"])],
@@ -1028,11 +1170,29 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                 (
                     "ck_gap_recommendations_kind_reason_tuple",
                     "gap_recommendations",
-                    [_d(base_rec, recommendation_kind="provide_supporting_evidence", reason_code="skill_gap")],
+                    [
+                        _d(
+                            base_rec,
+                            recommendation_kind="provide_supporting_evidence",
+                            reason_code="skill_gap",
+                        )
+                    ],
                 ),
-                ("ck_gap_recommendations_priority", "gap_recommendations", [_d(base_rec, priority="urgent")]),
-                ("ck_gap_recommendations_reason", "gap_recommendations", [_d(base_rec, reason_code="bogus")]),
-                ("ck_gap_recommendations_rule_version_nonempty", "gap_recommendations", [_d(base_rec, rule_version="  ")]),
+                (
+                    "ck_gap_recommendations_priority",
+                    "gap_recommendations",
+                    [_d(base_rec, priority="urgent")],
+                ),
+                (
+                    "ck_gap_recommendations_reason",
+                    "gap_recommendations",
+                    [_d(base_rec, reason_code="bogus")],
+                ),
+                (
+                    "ck_gap_recommendations_rule_version_nonempty",
+                    "gap_recommendations",
+                    [_d(base_rec, rule_version="  ")],
+                ),
                 (
                     "uq_gap_recommendations_analysis_item",
                     "gap_recommendations",
@@ -1052,14 +1212,18 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
                 if rep == conname:
                     continue
                 if err is None:
-                    problems.append({"target": conname, "table": table, "result": "NO_ERROR_LAST_SUCCEEDED"})
+                    problems.append(
+                        {"target": conname, "table": table, "result": "NO_ERROR_LAST_SUCCEEDED"}
+                    )
                 elif not last_ok and err.startswith("VALID_STEP_FAILED"):
                     problems.append({"target": conname, "table": table, "result": err[:200]})
                 elif rep in db_constraints:
                     # different constraint reported (usually implied by another CHECK)
                     pass
                 else:
-                    problems.append({"target": conname, "table": table, "result": (err or "")[:300]})
+                    problems.append(
+                        {"target": conname, "table": table, "result": (err or "")[:300]}
+                    )
 
         finally:
             trans.rollback()
@@ -1072,11 +1236,17 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
         for m, reps in subsumed.items():
             assert reps, f"constraint never attempted: {m}"
             for r in reps:
-                assert r in direct, {"constraint": m, "blocked_by": r, "known_direct": sorted(direct)[:5]}
+                assert r in direct, {
+                    "constraint": m,
+                    "blocked_by": r,
+                    "known_direct": sorted(direct)[:5],
+                }
 
         # ---------------------------------------------------- Service / API matrix
         svc_profile = client.post(
-            "/api/v1/career-profiles", json={"title": "N01 svc"}, headers={"Idempotency-Key": new_key()}
+            "/api/v1/career-profiles",
+            json={"title": "N01 svc"},
+            headers={"Idempotency-Key": new_key()},
         )
         assert svc_profile.status_code == 201, svc_profile.text
         svc_profile_id = svc_profile.json()["id"]
@@ -1106,7 +1276,14 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             ), rbody
             assert db_scalar(engine, "SELECT count(*) FROM career_profile_revisions") == rev_before
             assert db_scalar(engine, "SELECT count(*) FROM idempotency_records") == led_before
-            assert db_scalar(engine, "SELECT count(*) FROM idempotency_records WHERE idempotency_key = :k", k=key) == 0
+            assert (
+                db_scalar(
+                    engine,
+                    "SELECT count(*) FROM idempotency_records WHERE idempotency_key = :k",
+                    k=key,
+                )
+                == 0
+            )
             return {"status": resp.status_code, "code": rbody.get("code")}
 
         def _case(name: str, mutate: Any) -> None:
@@ -1140,7 +1317,11 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
 
         def _m_month_day(b: dict[str, Any]) -> None:
             b["education_records"][0].update(
-                start_date="2020-09-02", start_date_precision="month", end_date=None, end_date_precision=None, is_current=False
+                start_date="2020-09-02",
+                start_date_precision="month",
+                end_date=None,
+                end_date_precision=None,
+                is_current=False,
             )
 
         def _m_precision_pair(b: dict[str, Any]) -> None:
@@ -1165,12 +1346,30 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
         _case("organization_blank", _mut("work_experience_records.0.organization", "  "))
         _case("role_blank", _mut("work_experience_records.0.role_title", "  "))
         _case("goal_title_blank", _mut("career_goals.0.title", "  "))
+        _case("goal_sort_order_negative", _mut("career_goals.0.sort_order", -1))
+        _case(
+            "goal_target_month_not_first_day",
+            _mut("career_goals.0.target_date", "2026-12-02"),
+        )
+        _case(
+            "goal_target_precision_pair_mismatch",
+            _mut("career_goals.0.target_date_precision", None),
+        )
+        _case(
+            "goal_target_precision_values_invalid",
+            _mut("career_goals.0.target_date_precision", "year"),
+        )
         _case("employment_type_invalid", _mut("work_experience_records.0.employment_type", "bogus"))
         _case("self_theory_5", _mut("profile_skills.0.self_assessed_theory_level", 5))
         _case("self_practice_neg", _mut("profile_skills.0.self_assessed_practice_level", -1))
         _case("manual_theory_5", _mut("profile_skills.0.manual_review.assessed_theory_level", 5))
-        _case("manual_practice_neg", _mut("profile_skills.0.manual_review.assessed_practice_level", -1))
-        _case("manual_rule_version_extra", _mut("profile_skills.0.manual_review.rule_version", "r1"))
+        _case(
+            "manual_practice_neg",
+            _mut("profile_skills.0.manual_review.assessed_practice_level", -1),
+        )
+        _case(
+            "manual_rule_version_extra", _mut("profile_skills.0.manual_review.rule_version", "r1")
+        )
 
         def _m_self_no_note(b: dict[str, Any]) -> None:
             b["profile_skills"][0]["evidence"][0].pop("note", None)
@@ -1236,7 +1435,14 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             headers={"Idempotency-Key": ok_key},
         )
         assert ok_resp.status_code == 201, ok_resp.text
-        assert db_scalar(engine, "SELECT count(*) FROM idempotency_records WHERE idempotency_key = :k", k=ok_key) == 1
+        assert (
+            db_scalar(
+                engine,
+                "SELECT count(*) FROM idempotency_records WHERE idempotency_key = :k",
+                k=ok_key,
+            )
+            == 1
+        )
         note("service_valid_boundary_201", True)
 
         # M2 review invalid input matrix (service validation, no ledger, no row change)
@@ -1252,7 +1458,8 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             set_id2 = gen.json()["id"]
             row = db_scalar(
                 engine,
-                "SELECT id FROM jd_requirement_skill_mappings WHERE mapping_set_id = :s AND mapping_status = 'mapped' LIMIT 1",
+                "SELECT id FROM jd_requirement_skill_mappings WHERE mapping_set_id = :s AND "
+                "mapping_status = 'mapped' LIMIT 1",
                 s=uuid.UUID(set_id2),
             )
             assert row is not None
@@ -1275,17 +1482,25 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             assert (
                 db_scalar(
                     engine,
-                    "SELECT row_to_json(x)::text FROM jd_requirement_skill_mappings x WHERE id = :id",
+                    "SELECT row_to_json(x)::text FROM jd_requirement_skill_mappings x WHERE id = "
+                    ":id",
                     id=row,
                 )
                 == row_before
             )
-            svc_results.append({"case": f"m2_review_{name}", "status": resp.status_code, "code": rb.get("code")})
+            svc_results.append(
+                {"case": f"m2_review_{name}", "status": resp.status_code, "code": rb.get("code")}
+            )
 
         _m2_review_case("action_bogus", _mut("action", "bogus"))
         _m2_review_case("note_too_long", _mut("note", "x" * 501))
-        _m2_review_case("select_empty_skills", lambda b: b.update({"action": "select", "skill_ids": []}))
-        _m2_review_case("select_invalid_uuid", lambda b: b.update({"action": "select", "skill_ids": ["not-a-uuid"]}))
+        _m2_review_case(
+            "select_empty_skills", lambda b: b.update({"action": "select", "skill_ids": []})
+        )
+        _m2_review_case(
+            "select_invalid_uuid",
+            lambda b: b.update({"action": "select", "skill_ids": ["not-a-uuid"]}),
+        )
 
         # M3 generator self-checks: required levels 0/5/NULL/incomplete + unresolved NULL,NULL legal
         def _item(kind: str, t: Any, p: Any) -> dict[str, Any]:
@@ -1316,14 +1531,18 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             assert ei.value.status_code == 422 and ei.value.code == "analysis_integrity_error"
             gen_bad.append([kind, t, p, ei.value.code])
 
-        # service confirm integrity: tamper a non-unresolved item to another valid-within-CHECK level
+        # service confirm integrity: tamper a non-unresolved item to another valid-within-CHECK
+        # level
         item_id = db_scalar(
             engine,
-            "SELECT id FROM gap_analysis_items WHERE analysis_id = :a AND item_kind <> 'requirement_unresolved' ORDER BY id LIMIT 1",
+            "SELECT id FROM gap_analysis_items WHERE analysis_id = :a AND item_kind <> "
+            "'requirement_unresolved' ORDER BY id LIMIT 1",
             a=uuid.UUID(gap_id),
         )
         orig_theory = db_scalar(
-            engine, "SELECT required_theory_level FROM gap_analysis_items WHERE id = :id", id=item_id
+            engine,
+            "SELECT required_theory_level FROM gap_analysis_items WHERE id = :id",
+            id=item_id,
         )
         tampered = 4 if orig_theory != 4 else 1
         with engine.begin() as conn:
@@ -1338,7 +1557,12 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
         )
         tb = rpc(tamper_resp)
         assert tamper_resp.status_code == 422 and tb.get("code") == "analysis_integrity_error", tb
-        assert db_scalar(engine, "SELECT status FROM gap_analyses WHERE id = :id", id=uuid.UUID(gap_id)) == "draft"
+        assert (
+            db_scalar(
+                engine, "SELECT status FROM gap_analyses WHERE id = :id", id=uuid.UUID(gap_id)
+            )
+            == "draft"
+        )
         with engine.begin() as conn:
             conn.execute(
                 text("UPDATE gap_analysis_items SET required_theory_level = :l WHERE id = :id"),
@@ -1350,21 +1574,31 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             try:
                 with engine.begin() as conn:
                     conn.execute(
-                        text("UPDATE gap_analysis_items SET required_theory_level = :l WHERE id = :id"),
+                        text(
+                            "UPDATE gap_analysis_items SET required_theory_level = :l WHERE id = "
+                            ":id"
+                        ),
                         {"l": bad_level, "id": item_id},
                     )
                 db_direct_rejections.append(f"{bad_level}:ACCEPTED")
             except IntegrityError as exc:
                 assert "ck_gap_analysis_items_required_levels" in str(exc.orig)
                 db_direct_rejections.append(f"{bad_level}:ck_gap_analysis_items_required_levels")
-        assert db_scalar(
-            engine, "SELECT required_theory_level FROM gap_analysis_items WHERE id = :id", id=item_id
-        ) == orig_theory
+        assert (
+            db_scalar(
+                engine,
+                "SELECT required_theory_level FROM gap_analysis_items WHERE id = :id",
+                id=item_id,
+            )
+            == orig_theory
+        )
 
         # legal requirement_unresolved (NULL,NULL) path: confirm base gap that has such an item
         unres_row = db_scalar(
             engine,
-            "SELECT count(*) FROM gap_analysis_items WHERE analysis_id = :a AND item_kind = 'requirement_unresolved' AND required_theory_level IS NULL AND required_practice_level IS NULL",
+            "SELECT count(*) FROM gap_analysis_items WHERE analysis_id = :a AND item_kind = "
+            "'requirement_unresolved' AND required_theory_level IS NULL AND "
+            "required_practice_level IS NULL",
             a=uuid.UUID(gap_id),
         )
         assert unres_row and unres_row >= 1
@@ -1374,7 +1608,12 @@ def test_d05_g07_n01_service_and_db_check_consistency_matrix(engine: Engine) -> 
             headers={"Idempotency-Key": new_key()},
         )
         assert conf_resp.status_code == 200, conf_resp.text
-        assert db_scalar(engine, "SELECT status FROM gap_analyses WHERE id = :id", id=uuid.UUID(gap_id)) == "confirmed"
+        assert (
+            db_scalar(
+                engine, "SELECT status FROM gap_analyses WHERE id = :id", id=uuid.UUID(gap_id)
+            )
+            == "confirmed"
+        )
 
     note(
         "db_inventory_total",

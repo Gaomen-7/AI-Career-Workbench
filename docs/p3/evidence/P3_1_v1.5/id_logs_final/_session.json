@@ -1,0 +1,46 @@
+{
+  "schema_version": "2.1",
+  "run_id": "P3.1-v1.5-FINAL-20261221-01",
+  "attempt_id": "1",
+  "mode": "persistent",
+  "evidence_dir": "D:\\Project\\AI Career Workbench\\docs\\p3\\evidence\\P3_1_v1.5\\id_logs_final",
+  "started_at": "2026-12-21T07:51:38.558655+00:00",
+  "pid": 26868,
+  "argv": [
+    "D:\\Project\\AI Career Workbench\\apps\\api\\.venv\\Lib\\site-packages\\pytest\\__main__.py",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=D:/Project/AI Career Workbench/.scratch/bt_v15_final"
+  ],
+  "cwd": "D:\\Project\\AI Career Workbench\\apps\\api",
+  "python": "3.13.16",
+  "pytest": "8.4.2",
+  "code_identity": {
+    "schema": "p3.1-code-identity-v2",
+    "head": "fc9658be543a212922c4d563d5cc201a580f8dd5",
+    "branch": "main",
+    "tracked_file_count": 550,
+    "tracked_snapshot_sha256": "8a373e8095bb74d1745ccb980c23a97671755a21f7152495ab0da6d209190f0e",
+    "canonical_file_count": 553,
+    "canonical_snapshot_sha256": "77ccf2b082b81488080aa15f4e72f6645e589a35ca0af1cb47c5a61a8d9b0da6",
+    "canonical_scope": "git ls-files + untracked apps/ source files + lock files (content SHA-256)",
+    "worktree_dirty": true,
+    "worktree_status_sha256": "ebf6c91827a33d23ea21ac9cd6e1b94d256231f07a99aebaefc11e95db54f6fd"
+  },
+  "code_identity_files": "_code_identity_files.json",
+  "code_identity_end": {
+    "schema": "p3.1-code-identity-v2",
+    "head": "fc9658be543a212922c4d563d5cc201a580f8dd5",
+    "branch": "main",
+    "tracked_file_count": 550,
+    "tracked_snapshot_sha256": "8a373e8095bb74d1745ccb980c23a97671755a21f7152495ab0da6d209190f0e",
+    "canonical_file_count": 553,
+    "canonical_snapshot_sha256": "f38aca24b8854b9ea4d6ec83e8f4ebd1348503a9cfa871b4b8c2da089dd2bc5f",
+    "canonical_scope": "git ls-files + untracked apps/ source files + lock files (content SHA-256)",
+    "worktree_dirty": true,
+    "worktree_status_sha256": "c87541dcaee71e46403fe4900f67857ecdaa82717aea36c097ea40ba4c5e58c3"
+  },
+  "code_identity_consistent": false,
+  "finished_at": "2026-12-21T08:01:08.526489+00:00"
+}

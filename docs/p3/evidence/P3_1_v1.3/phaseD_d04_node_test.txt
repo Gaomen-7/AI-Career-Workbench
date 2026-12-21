@@ -1,0 +1,26 @@
+✔ positive fixture: approved patterns pass with 0 violations (696.5607ms)
+✔ jsx text/attribute/expression literals are rejected (404.9117ms)
+✔ technical strings, local aliases and unapproved calls are rejected (442.0558ms)
+✔ dynamic keys, bad enum groups and placeholder params are rejected (377.0346ms)
+✔ raw enum fields are rejected across access, destructuring, aliases and assignments (421.753ms)
+✔ import restrictions and dangerouslySetInnerHTML are rejected (413.4453ms)
+✔ catalog structural rules reject duplicate keys, bad enums, error codes, placeholders and unknown namespaces (385.9668ms)
+✔ catalog drift vs generated literal types is rejected (382.5746ms)
+✔ CLI supports default output, --json and exit codes 0/1/2 (2574.8188ms)
+✔ real workspace sources pass check-i18n and generated types match catalog (995.6524ms)
+✔ t() renders static messages and placeholders (0.6257ms)
+✔ enumOptions preserves catalog order and enumLabel falls back safely (0.4445ms)
+✔ formatApiError maps known, unknown, http-pattern and non-API errors without raw messages (0.2742ms)
+✔ formatCalendarDate validates format, calendar dates and year bounds (0.1967ms)
+✔ formatDateRange covers open_ended, definite, indeterminate, end_unknown and missing_start (0.1306ms)
+✔ formatInstant is strict, local-timezone based and timezone-independent in tests (12.0475ms)
+✔ formatUnixSeconds validates BigInt range, negative seconds and invalid inputs (0.7985ms)
+✔ formatBytes uses 1024-based B/KiB/MiB with frozen fraction digits (3.3729ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7314.0142

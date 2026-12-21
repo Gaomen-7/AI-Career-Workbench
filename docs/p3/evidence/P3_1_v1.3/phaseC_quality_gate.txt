@@ -1,0 +1,6 @@
+All checks passed!
+RUFF_CHECK_EXIT=0
+96 files already formatted
+RUFF_FORMAT_EXIT=0
+Success: no issues found in 96 source files
+MYPY_EXIT=0

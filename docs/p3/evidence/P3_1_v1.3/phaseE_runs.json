@@ -1,0 +1,65 @@
+[
+  {
+    "run_id": "P3.1-v1.3-FINAL-20261221-01",
+    "group": "E-full-pytest",
+    "command": "cd apps/api && D05_EVIDENCE_DIR=.../phaseE_id_logs D05_RUN_ID=P3.1-v1.3-FINAL-20261221-01 D05_CODE_IDENTITY=fc9658be...+worktree-p3.1-v1.3 .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --basetemp=.../bt_phaseE_full tests",
+    "exit_code": 0,
+    "summary": "760 passed, 2 warnings in 160.33s (0:02:40)",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseE_full_pytest.txt",
+    "id_count": 108
+  },
+  {
+    "run_id": "P3.1-v1.3-E-QUALITY-20261221-01",
+    "group": "E-quality-gate",
+    "command": "cd apps/api && ruff check app tests; ruff check .; ruff format --check app; mypy app",
+    "exit_code": 0,
+    "summary": "all exit 0: All checks passed! / All checks passed! / 96 files already formatted / Success: no issues found in 96 source files",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseE_quality_gate.txt",
+    "id_count": null
+  },
+  {
+    "run_id": "P3.1-v1.3-E-WEBGATE-20261221-01",
+    "group": "E-web-gate",
+    "command": "npm run gen:i18n --workspace apps/web; npm run check:i18n --workspace apps/web; npm run typecheck:web; npm run lint:web; npm run build:web",
+    "exit_code": 0,
+    "summary": "all exit 0; check:i18n scanned 16 files, 0 violations",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseE_web_gate.txt",
+    "id_count": null
+  },
+  {
+    "run_id": "P3.1-v1.3-E-WEBGATE-20261221-01",
+    "group": "E-web-node-test",
+    "command": "cd apps/web && node --test scripts/check-i18n.test.mjs scripts/i18n-runtime.test.mjs",
+    "exit_code": 0,
+    "summary": "tests 18 pass 18 fail 0 (7136.9ms)",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseE_web_node_test.txt",
+    "id_count": null
+  },
+  {
+    "run_id": "P3.1-v1.3-E2E-MAIN-20261221-01",
+    "group": "E-e2e-main",
+    "command": "cd <repo> && node .scratch/phaseE_ui_e2e.mjs main",
+    "exit_code": 0,
+    "summary": "97 PASS / 0 FAIL, 104 API requests (attempt 2; attempt1 95 PASS /1 FAIL retained)",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseE_ui_e2e.log",
+    "id_count": null
+  },
+  {
+    "run_id": "P3.1-v1.3-E2E-EMPTY-20261221-01",
+    "group": "E-e2e-empty",
+    "command": "cd <repo> && node .scratch/phaseE_ui_e2e.mjs empty",
+    "exit_code": 0,
+    "summary": "6 PASS / 0 FAIL, 5 API requests",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseE_ui_empty.log",
+    "id_count": null
+  },
+  {
+    "run_id": "P3.1-v1.3-E-SEMANTIC-20261221-01",
+    "group": "E-semantic-fix-probe",
+    "command": "cd apps/api && .venv/Scripts/python.exe ../../docs/p3/evidence/P3_1_v1.3/phaseE_semantic_fix_probe.py",
+    "exit_code": 0,
+    "summary": "10 PASS / 0 FAIL",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseE_semantic_fix_probe.txt",
+    "id_count": null
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "run_id": "P3.1-v1.3-D01-20261221-01",
+    "group": "D01",
+    "command": "cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_p3_m1_pure.py tests/test_p3_profiles_api.py",
+    "exit_code": 0,
+    "summary": "76 passed, 1 warning in 2.84s",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseD_d01_rerun.txt",
+    "id_count": 63
+  },
+  {
+    "run_id": "P3.1-v1.3-D02-20261221-01",
+    "group": "D02",
+    "command": "cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_p3_skills_api.py",
+    "exit_code": 0,
+    "summary": "11 passed, 1 warning in 4.49s",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseD_d02_rerun.txt",
+    "id_count": 69
+  },
+  {
+    "run_id": "P3.1-v1.3-D03-20261221-01",
+    "group": "D03",
+    "command": "cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider tests/test_p3_gap_api.py tests/test_p3_gap_pure.py",
+    "exit_code": 0,
+    "summary": "14 passed, 2 warnings in 8.13s",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseD_d03_rerun.txt",
+    "id_count": 94
+  },
+  {
+    "run_id": "P3.1-v1.3-D04-20261221-01",
+    "group": "D04-node",
+    "command": "cd apps/web && node --test scripts/check-i18n.test.mjs scripts/i18n-runtime.test.mjs",
+    "exit_code": 0,
+    "summary": "tests 18 pass 18 fail 0",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseD_d04_node_test.txt",
+    "id_count": 53
+  },
+  {
+    "run_id": "P3.1-v1.3-D04-20261221-01",
+    "group": "D04-web-gate",
+    "command": "npm run gen:i18n --workspace apps/web; npm run check:i18n --workspace apps/web; npm run typecheck:web; npm run lint:web; npm run build:web",
+    "exit_code": 0,
+    "summary": "all exit 0; check:i18n scanned 16 files, 0 violations",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseD_d04_web_gate.txt",
+    "id_count": null
+  },
+  {
+    "run_id": "P3.1-v1.3-P1P2-20261221-01",
+    "group": "P1/P2",
+    "command": "cd apps/api && .venv/Scripts/python.exe -m pytest -q -p no:cacheprovider --ignore=<9 d05 files> tests",
+    "exit_code": 0,
+    "summary": "652 passed, 1 warning in 114.90s",
+    "evidence": "docs/p3/evidence/P3_1_v1.3/phaseD_p1p2_rerun.txt",
+    "id_count": null
+  }
+]

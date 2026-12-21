@@ -1,0 +1,958 @@
+[
+ {
+  "seq": 1,
+  "table": "career_goals",
+  "name": "ck_career_goals_sort_order",
+  "type": "c",
+  "definition": "CHECK ((sort_order >= 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 2,
+  "table": "career_goals",
+  "name": "ck_career_goals_target_month_first_day",
+  "type": "c",
+  "definition": "CHECK ((((target_date_precision)::text IS DISTINCT FROM 'month'::text) OR (EXTRACT(day FROM target_date) = (1)::numeric)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 3,
+  "table": "career_goals",
+  "name": "ck_career_goals_target_precision_pair",
+  "type": "c",
+  "definition": "CHECK ((((target_date IS NULL) AND (target_date_precision IS NULL)) OR ((target_date IS NOT NULL) AND (target_date_precision IS NOT NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 4,
+  "table": "career_goals",
+  "name": "ck_career_goals_target_precision_values",
+  "type": "c",
+  "definition": "CHECK (((target_date_precision IS NULL) OR ((target_date_precision)::text = ANY ((ARRAY['day'::character varying, 'month'::character varying])::text[]))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 5,
+  "table": "career_goals",
+  "name": "ck_career_goals_target_year_range",
+  "type": "c",
+  "definition": "CHECK (((target_date IS NULL) OR ((target_date >= '1000-01-01'::date) AND (target_date <= '9999-12-31'::date))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 6,
+  "table": "career_goals",
+  "name": "ck_career_goals_title_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((title)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 7,
+  "table": "career_profile_revisions",
+  "name": "ck_career_profile_revisions_confirmed_at",
+  "type": "c",
+  "definition": "CHECK (((((status)::text = 'confirmed'::text) AND (confirmed_at IS NOT NULL)) OR (((status)::text = 'draft'::text) AND (confirmed_at IS NULL)) OR ((status)::text = 'superseded'::text)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 8,
+  "table": "career_profile_revisions",
+  "name": "ck_career_profile_revisions_fingerprint",
+  "type": "c",
+  "definition": "CHECK (((content_fingerprint)::text ~ '^[0-9a-f]{64}$'::text))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 9,
+  "table": "career_profile_revisions",
+  "name": "ck_career_profile_revisions_parent_not_self",
+  "type": "c",
+  "definition": "CHECK (((parent_revision_id IS NULL) OR (parent_revision_id <> id)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 10,
+  "table": "career_profile_revisions",
+  "name": "ck_career_profile_revisions_schema_version_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((schema_version)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 11,
+  "table": "career_profile_revisions",
+  "name": "ck_career_profile_revisions_status",
+  "type": "c",
+  "definition": "CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'confirmed'::character varying, 'superseded'::character varying])::text[])))",
+  "subsumed_by": [
+   "ck_career_profile_revisions_confirmed_at"
+  ]
+ },
+ {
+  "seq": 12,
+  "table": "career_profile_revisions",
+  "name": "ck_career_profile_revisions_version_positive",
+  "type": "c",
+  "definition": "CHECK ((version > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 13,
+  "table": "career_profile_revisions",
+  "name": "uq_career_profile_revisions_active_confirmed",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_career_profile_revisions_active_confirmed ON public.career_profile_revisions USING btree (profile_id) WHERE ((status)::text = 'confirmed'::text)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 14,
+  "table": "career_profile_revisions",
+  "name": "uq_career_profile_revisions_active_draft",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_career_profile_revisions_active_draft ON public.career_profile_revisions USING btree (profile_id) WHERE ((status)::text = 'draft'::text)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 15,
+  "table": "career_profile_revisions",
+  "name": "uq_career_profile_revisions_profile_version",
+  "type": "u",
+  "definition": "UNIQUE (profile_id, version)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 16,
+  "table": "career_profiles",
+  "name": "ck_career_profiles_owner_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((owner_id)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 17,
+  "table": "career_profiles",
+  "name": "ck_career_profiles_status",
+  "type": "c",
+  "definition": "CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'archived'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 18,
+  "table": "career_profiles",
+  "name": "ck_career_profiles_title_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((title)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 19,
+  "table": "career_skill_evidence",
+  "name": "ck_career_skill_evidence_external_reference",
+  "type": "c",
+  "definition": "CHECK ((((evidence_kind)::text <> 'external_material'::text) OR ((source_reference IS NOT NULL) AND (length(btrim((source_reference)::text)) > 0))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 20,
+  "table": "career_skill_evidence",
+  "name": "ck_career_skill_evidence_kind",
+  "type": "c",
+  "definition": "CHECK (((evidence_kind)::text = ANY ((ARRAY['self_declaration'::character varying, 'education_record'::character varying, 'work_experience_record'::character varying, 'external_material'::character varying, 'engineering_evidence'::character varying, 'project_contribution'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 21,
+  "table": "career_skill_evidence",
+  "name": "ck_career_skill_evidence_self_declaration_note",
+  "type": "c",
+  "definition": "CHECK ((((evidence_kind)::text <> 'self_declaration'::text) OR ((note IS NOT NULL) AND (length(btrim(note)) > 0))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 22,
+  "table": "career_skill_evidence",
+  "name": "ck_career_skill_evidence_support_role",
+  "type": "c",
+  "definition": "CHECK (((support_role)::text = ANY ((ARRAY['primary'::character varying, 'supporting'::character varying, 'context'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 23,
+  "table": "career_skill_evidence",
+  "name": "ck_career_skill_evidence_target",
+  "type": "c",
+  "definition": "CHECK (((((evidence_kind)::text = 'self_declaration'::text) AND (education_record_id IS NULL) AND (work_experience_record_id IS NULL) AND (engineering_evidence_id IS NULL) AND (project_contribution_id IS NULL) AND (source_reference IS NULL)) OR (((evidence_kind)::text = 'education_record'::text) AND (education_record_id IS NOT NULL) AND (work_experience_record_id IS NULL) AND (engineering_evidence_id IS NULL) AND (project_contribution_id IS NULL) AND (source_reference IS NULL)) OR (((evidence_kind)::text = 'work_experience_record'::text) AND (education_record_id IS NULL) AND (work_experience_record_id IS NOT NULL) AND (engineering_evidence_id IS NULL) AND (project_contribution_id IS NULL) AND (source_reference IS NULL)) OR (((evidence_kind)::text = 'external_material'::text) AND (education_record_id IS NULL) AND (work_experience_record_id IS NULL) AND (engineering_evidence_id IS NULL) AND (project_contribution_id IS NULL) AND (source_reference IS NOT NULL)) OR (((evidence_kind)::text = 'engineering_evidence'::text) AND (education_record_id IS NULL) AND (work_experience_record_id IS NULL) AND (engineering_evidence_id IS NOT NULL) AND (project_contribution_id IS NULL) AND (source_reference IS NULL)) OR (((evidence_kind)::text = 'project_contribution'::text) AND (education_record_id IS NULL) AND (work_experience_record_id IS NULL) AND (engineering_evidence_id IS NULL) AND (project_contribution_id IS NOT NULL) AND (source_reference IS NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 24,
+  "table": "education_records",
+  "name": "ck_education_records_current",
+  "type": "c",
+  "definition": "CHECK (((NOT is_current) OR ((end_date IS NULL) AND (end_date_precision IS NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 25,
+  "table": "education_records",
+  "name": "ck_education_records_date_year_range",
+  "type": "c",
+  "definition": "CHECK ((((start_date IS NULL) OR ((start_date >= '1000-01-01'::date) AND (start_date <= '9999-12-31'::date))) AND ((end_date IS NULL) OR ((end_date >= '1000-01-01'::date) AND (end_date <= '9999-12-31'::date)))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 26,
+  "table": "education_records",
+  "name": "ck_education_records_dates_order",
+  "type": "c",
+  "definition": "CHECK (((end_date IS NULL) OR (start_date IS NULL) OR (start_date <=\nCASE end_date_precision\n    WHEN 'month'::text THEN (((end_date + '1 mon'::interval) - '1 day'::interval))::date\n    ELSE end_date\nEND)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 27,
+  "table": "education_records",
+  "name": "ck_education_records_end_precision_pair",
+  "type": "c",
+  "definition": "CHECK ((((end_date IS NULL) AND (end_date_precision IS NULL)) OR ((end_date IS NOT NULL) AND (end_date_precision IS NOT NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 28,
+  "table": "education_records",
+  "name": "ck_education_records_end_precision_values",
+  "type": "c",
+  "definition": "CHECK (((end_date_precision IS NULL) OR ((end_date_precision)::text = ANY ((ARRAY['day'::character varying, 'month'::character varying])::text[]))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 29,
+  "table": "education_records",
+  "name": "ck_education_records_highlights_array",
+  "type": "c",
+  "definition": "CHECK ((jsonb_typeof(highlights_json) = 'array'::text))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 30,
+  "table": "education_records",
+  "name": "ck_education_records_institution_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((institution)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 31,
+  "table": "education_records",
+  "name": "ck_education_records_month_first_day",
+  "type": "c",
+  "definition": "CHECK (((((start_date_precision)::text IS DISTINCT FROM 'month'::text) OR (EXTRACT(day FROM start_date) = (1)::numeric)) AND (((end_date_precision)::text IS DISTINCT FROM 'month'::text) OR (EXTRACT(day FROM end_date) = (1)::numeric))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 32,
+  "table": "education_records",
+  "name": "ck_education_records_sort_order",
+  "type": "c",
+  "definition": "CHECK ((sort_order >= 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 33,
+  "table": "education_records",
+  "name": "ck_education_records_start_precision_pair",
+  "type": "c",
+  "definition": "CHECK ((((start_date IS NULL) AND (start_date_precision IS NULL)) OR ((start_date IS NOT NULL) AND (start_date_precision IS NOT NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 34,
+  "table": "education_records",
+  "name": "ck_education_records_start_precision_values",
+  "type": "c",
+  "definition": "CHECK (((start_date_precision IS NULL) OR ((start_date_precision)::text = ANY ((ARRAY['day'::character varying, 'month'::character varying])::text[]))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 35,
+  "table": "gap_analyses",
+  "name": "ck_gap_analyses_confirmed_at",
+  "type": "c",
+  "definition": "CHECK (((((status)::text = 'confirmed'::text) AND (confirmed_at IS NOT NULL)) OR (((status)::text = 'draft'::text) AND (confirmed_at IS NULL)) OR ((status)::text = 'superseded'::text)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 36,
+  "table": "gap_analyses",
+  "name": "ck_gap_analyses_fingerprint",
+  "type": "c",
+  "definition": "CHECK (((input_fingerprint)::text ~ '^[0-9a-f]{64}$'::text))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 37,
+  "table": "gap_analyses",
+  "name": "ck_gap_analyses_input_snapshot_object",
+  "type": "c",
+  "definition": "CHECK (((jsonb_typeof(input_snapshot_json) = 'object'::text) AND (input_snapshot_json ? 'schema_version'::text) AND (input_snapshot_json ? 'career_profile'::text) AND (input_snapshot_json ? 'jd'::text) AND (input_snapshot_json ? 'mapping'::text) AND (input_snapshot_json ? 'p2_reference_states'::text) AND (input_snapshot_json ? 'date_context'::text)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 38,
+  "table": "gap_analyses",
+  "name": "ck_gap_analyses_nonempty_versions",
+  "type": "c",
+  "definition": "CHECK (((length(btrim((rule_version)::text)) > 0) AND (length(btrim((gap_consumer_version)::text)) > 0)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 39,
+  "table": "gap_analyses",
+  "name": "ck_gap_analyses_requirement_count",
+  "type": "c",
+  "definition": "CHECK ((requirement_count >= 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 40,
+  "table": "gap_analyses",
+  "name": "ck_gap_analyses_status",
+  "type": "c",
+  "definition": "CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'confirmed'::character varying, 'superseded'::character varying])::text[])))",
+  "subsumed_by": [
+   "ck_gap_analyses_confirmed_at"
+  ]
+ },
+ {
+  "seq": 41,
+  "table": "gap_analyses",
+  "name": "ck_gap_analyses_summary_object",
+  "type": "c",
+  "definition": "CHECK ((jsonb_typeof(summary_json) = 'object'::text))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 42,
+  "table": "gap_analyses",
+  "name": "ck_gap_analyses_version_positive",
+  "type": "c",
+  "definition": "CHECK ((version > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 43,
+  "table": "gap_analyses",
+  "name": "uq_gap_analyses_active_confirmed",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_gap_analyses_active_confirmed ON public.gap_analyses USING btree (career_profile_revision_id, jd_analysis_id) WHERE ((status)::text = 'confirmed'::text)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 44,
+  "table": "gap_analyses",
+  "name": "uq_gap_analyses_active_draft",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_gap_analyses_active_draft ON public.gap_analyses USING btree (career_profile_revision_id, jd_analysis_id) WHERE ((status)::text = 'draft'::text)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 45,
+  "table": "gap_analyses",
+  "name": "uq_gap_analyses_scope_version",
+  "type": "u",
+  "definition": "UNIQUE (career_profile_revision_id, jd_analysis_id, version)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 46,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_importance",
+  "type": "c",
+  "definition": "CHECK (((importance)::text = ANY ((ARRAY['critical'::character varying, 'high'::character varying, 'medium'::character varying, 'low'::character varying, 'unknown'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 47,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_json_objects",
+  "type": "c",
+  "definition": "CHECK (((jsonb_typeof(level_evaluation_json) = 'object'::text) AND (jsonb_typeof(evidence_summary_json) = 'object'::text) AND (jsonb_typeof(detail_json) = 'object'::text)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 48,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_kind",
+  "type": "c",
+  "definition": "CHECK (((item_kind)::text = ANY ((ARRAY['no_gap'::character varying, 'skill_gap'::character varying, 'evidence_gap'::character varying, 'info_unknown'::character varying, 'requirement_unresolved'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 49,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_required_levels",
+  "type": "c",
+  "definition": "CHECK (((((item_kind)::text = 'requirement_unresolved'::text) AND (required_theory_level IS NULL) AND (required_practice_level IS NULL)) OR (((item_kind)::text <> 'requirement_unresolved'::text) AND (required_theory_level IS NOT NULL) AND ((required_theory_level >= 1) AND (required_theory_level <= 4)) AND (required_practice_level IS NOT NULL) AND ((required_practice_level >= 1) AND (required_practice_level <= 4)))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 50,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_requirement_type",
+  "type": "c",
+  "definition": "CHECK (((requirement_type)::text = ANY ((ARRAY['required'::character varying, 'preferred'::character varying, 'unspecified'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 51,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_resolution",
+  "type": "c",
+  "definition": "CHECK (((mapping_resolution_status)::text = ANY ((ARRAY['matched'::character varying, 'rejected_only'::character varying, 'ambiguous'::character varying, 'unmapped'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 52,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_resolution_by_kind",
+  "type": "c",
+  "definition": "CHECK (((((item_kind)::text = 'requirement_unresolved'::text) AND ((mapping_resolution_status)::text = ANY ((ARRAY['rejected_only'::character varying, 'ambiguous'::character varying, 'unmapped'::character varying])::text[]))) OR (((item_kind)::text <> 'requirement_unresolved'::text) AND ((mapping_resolution_status)::text = 'matched'::text))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 53,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_rule_version_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((rule_version)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 54,
+  "table": "gap_analysis_items",
+  "name": "ck_gap_analysis_items_target_by_kind",
+  "type": "c",
+  "definition": "CHECK (((((item_kind)::text = 'requirement_unresolved'::text) AND (target_skill_id IS NULL)) OR (((item_kind)::text = ANY ((ARRAY['no_gap'::character varying, 'skill_gap'::character varying, 'evidence_gap'::character varying, 'info_unknown'::character varying])::text[])) AND (target_skill_id IS NOT NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 55,
+  "table": "gap_analysis_items",
+  "name": "uq_gap_analysis_items_analysis_req_skill",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_gap_analysis_items_analysis_req_skill ON public.gap_analysis_items USING btree (analysis_id, requirement_id, target_skill_id) WHERE (target_skill_id IS NOT NULL)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 56,
+  "table": "gap_analysis_items",
+  "name": "uq_gap_analysis_items_analysis_req_unresolved",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_gap_analysis_items_analysis_req_unresolved ON public.gap_analysis_items USING btree (analysis_id, requirement_id) WHERE (target_skill_id IS NULL)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 57,
+  "table": "gap_recommendations",
+  "name": "ck_gap_recommendations_kind",
+  "type": "c",
+  "definition": "CHECK (((recommendation_kind)::text = ANY ((ARRAY['develop_skill_and_evidence'::character varying, 'provide_supporting_evidence'::character varying, 'declare_or_assess_skill'::character varying, 'complete_skill_mapping'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 58,
+  "table": "gap_recommendations",
+  "name": "ck_gap_recommendations_kind_reason_tuple",
+  "type": "c",
+  "definition": "CHECK (((((((reason_code)::text = 'skill_gap'::text) AND ((recommendation_kind)::text = 'develop_skill_and_evidence'::text)) OR (((reason_code)::text = 'evidence_gap'::text) AND ((recommendation_kind)::text = 'provide_supporting_evidence'::text))) OR (((reason_code)::text = 'info_unknown'::text) AND ((recommendation_kind)::text = 'declare_or_assess_skill'::text))) OR (((reason_code)::text = 'requirement_unresolved'::text) AND ((recommendation_kind)::text = 'complete_skill_mapping'::text))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 59,
+  "table": "gap_recommendations",
+  "name": "ck_gap_recommendations_priority",
+  "type": "c",
+  "definition": "CHECK (((priority)::text = ANY ((ARRAY['high'::character varying, 'medium'::character varying, 'low'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 60,
+  "table": "gap_recommendations",
+  "name": "ck_gap_recommendations_reason",
+  "type": "c",
+  "definition": "CHECK (((reason_code)::text = ANY ((ARRAY['skill_gap'::character varying, 'evidence_gap'::character varying, 'info_unknown'::character varying, 'requirement_unresolved'::character varying])::text[])))",
+  "subsumed_by": [
+   "ck_gap_recommendations_kind_reason_tuple"
+  ]
+ },
+ {
+  "seq": 61,
+  "table": "gap_recommendations",
+  "name": "ck_gap_recommendations_rule_version_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((rule_version)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 62,
+  "table": "gap_recommendations",
+  "name": "uq_gap_recommendations_analysis_item",
+  "type": "u",
+  "definition": "UNIQUE (analysis_id, item_id)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 63,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_ambiguous_shape",
+  "type": "c",
+  "definition": "CHECK ((((mapping_status)::text <> 'ambiguous'::text) OR ((skill_id IS NULL) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = ANY ((ARRAY['needs_review'::character varying, 'rejected'::character varying])::text[])) AND (jsonb_typeof(candidates_json) = 'array'::text) AND (candidates_json <> '[]'::jsonb))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 64,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_candidates_array",
+  "type": "c",
+  "definition": "CHECK (((jsonb_typeof(candidates_json) = 'array'::text) AND (jsonb_typeof(match_basis_json) = 'object'::text)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 65,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_confidence",
+  "type": "c",
+  "definition": "CHECK (((confidence)::text = ANY ((ARRAY['high'::character varying, 'medium'::character varying, 'low'::character varying, 'none'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 66,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_mapped_shape",
+  "type": "c",
+  "definition": "CHECK ((((mapping_status)::text <> 'mapped'::text) OR ((skill_id IS NOT NULL) AND ((match_method)::text <> 'none'::text) AND ((confidence)::text = ANY ((ARRAY['high'::character varying, 'medium'::character varying])::text[])) AND ((review_status)::text = ANY ((ARRAY['not_required'::character varying, 'needs_review'::character varying, 'approved'::character varying, 'rejected'::character varying])::text[])))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 67,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_medium_review",
+  "type": "c",
+  "definition": "CHECK ((((mapping_status)::text <> 'mapped'::text) OR ((confidence)::text <> 'medium'::text) OR ((review_status)::text = ANY ((ARRAY['needs_review'::character varying, 'approved'::character varying, 'rejected'::character varying])::text[]))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 68,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_method",
+  "type": "c",
+  "definition": "CHECK (((match_method)::text = ANY ((ARRAY['exact_key'::character varying, 'exact_name'::character varying, 'exact_alias'::character varying, 'normalized_name'::character varying, 'normalized_alias'::character varying, 'technology_candidate'::character varying, 'manual_selection'::character varying, 'none'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 69,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_nonempty_versions",
+  "type": "c",
+  "definition": "CHECK (((length(btrim((taxonomy_version)::text)) > 0) AND (length(btrim((mapping_rule_version)::text)) > 0)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 70,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_review",
+  "type": "c",
+  "definition": "CHECK (((review_status)::text = ANY ((ARRAY['not_required'::character varying, 'needs_review'::character varying, 'approved'::character varying, 'rejected'::character varying])::text[])))",
+  "subsumed_by": [
+   "ck_jd_req_skill_map_mapped_shape"
+  ]
+ },
+ {
+  "seq": 71,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_review_consistency",
+  "type": "c",
+  "definition": "CHECK (((((review_status)::text <> 'needs_review'::text) OR ((mapping_status)::text = ANY ((ARRAY['mapped'::character varying, 'ambiguous'::character varying])::text[]))) AND (((review_status)::text <> 'approved'::text) OR ((mapping_status)::text = 'mapped'::text)) AND (((mapping_status)::text <> 'mapped'::text) OR ((confidence)::text <> 'low'::text))))",
+  "subsumed_by": [
+   "ck_jd_req_skill_map_rule_tuple"
+  ]
+ },
+ {
+  "seq": 72,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_reviewed_at",
+  "type": "c",
+  "definition": "CHECK (((((review_status)::text = ANY ((ARRAY['approved'::character varying, 'rejected'::character varying])::text[])) AND (reviewed_at IS NOT NULL)) OR (((review_status)::text = ANY ((ARRAY['not_required'::character varying, 'needs_review'::character varying])::text[])) AND (reviewed_at IS NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 73,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_rule_tuple",
+  "type": "c",
+  "definition": "CHECK ((((((((((((((((((((((((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'exact_key'::text) AND ((confidence)::text = 'high'::text) AND ((review_status)::text = 'not_required'::text)) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'exact_name'::text) AND ((confidence)::text = 'high'::text) AND ((review_status)::text = 'not_required'::text))) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'exact_alias'::text) AND ((confidence)::text = 'high'::text) AND ((review_status)::text = 'not_required'::text))) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'normalized_name'::text) AND ((confidence)::text = 'medium'::text) AND ((review_status)::text = 'needs_review'::text))) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'normalized_name'::text) AND ((confidence)::text = 'medium'::text) AND ((review_status)::text = 'approved'::text))) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'normalized_name'::text) AND ((confidence)::text = 'medium'::text) AND ((review_status)::text = 'rejected'::text))) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'normalized_alias'::text) AND ((confidence)::text = 'medium'::text) AND ((review_status)::text = 'needs_review'::text))) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'normalized_alias'::text) AND ((confidence)::text = 'medium'::text) AND ((review_status)::text = 'approved'::text))) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'normalized_alias'::text) AND ((confidence)::text = 'medium'::text) AND ((review_status)::text = 'rejected'::text))) OR (((mapping_status)::text = 'mapped'::text) AND ((match_method)::text = 'manual_selection'::text) AND ((confidence)::text = 'high'::text) AND ((review_status)::text = 'approved'::text))) OR (((mapping_status)::text = 'unmapped'::text) AND ((match_method)::text = 'none'::text) AND ((confidence)::text = 'none'::text) AND ((review_status)::text = 'not_required'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'exact_name'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'needs_review'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'exact_alias'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'needs_review'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'normalized_name'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'needs_review'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'normalized_alias'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'needs_review'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'technology_candidate'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'needs_review'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'exact_name'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'rejected'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'exact_alias'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'rejected'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'normalized_name'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'rejected'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'normalized_alias'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'rejected'::text))) OR (((mapping_status)::text = 'ambiguous'::text) AND ((match_method)::text = 'technology_candidate'::text) AND ((confidence)::text = 'low'::text) AND ((review_status)::text = 'rejected'::text))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 74,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_skill_id_by_status",
+  "type": "c",
+  "definition": "CHECK (((((mapping_status)::text = 'mapped'::text) AND (skill_id IS NOT NULL)) OR (((mapping_status)::text = ANY ((ARRAY['unmapped'::character varying, 'ambiguous'::character varying])::text[])) AND (skill_id IS NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 75,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_status",
+  "type": "c",
+  "definition": "CHECK (((mapping_status)::text = ANY ((ARRAY['mapped'::character varying, 'unmapped'::character varying, 'ambiguous'::character varying])::text[])))",
+  "subsumed_by": [
+   "ck_jd_req_skill_map_rule_tuple"
+  ]
+ },
+ {
+  "seq": 76,
+  "table": "jd_requirement_skill_mappings",
+  "name": "ck_jd_req_skill_map_unmapped_shape",
+  "type": "c",
+  "definition": "CHECK ((((mapping_status)::text <> 'unmapped'::text) OR (((match_method)::text = 'none'::text) AND ((confidence)::text = 'none'::text) AND ((review_status)::text = 'not_required'::text) AND (candidates_json = '[]'::jsonb))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 77,
+  "table": "jd_requirement_skill_mappings",
+  "name": "uq_jd_req_skill_map_set_req_skill",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_jd_req_skill_map_set_req_skill ON public.jd_requirement_skill_mappings USING btree (mapping_set_id, requirement_id, skill_id) WHERE (skill_id IS NOT NULL)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 78,
+  "table": "jd_requirement_skill_mappings",
+  "name": "uq_jd_req_skill_map_set_req_unresolved",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_jd_req_skill_map_set_req_unresolved ON public.jd_requirement_skill_mappings USING btree (mapping_set_id, requirement_id) WHERE (skill_id IS NULL)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 79,
+  "table": "jd_skill_mapping_sets",
+  "name": "ck_jd_skill_mapping_sets_active_confirmed",
+  "type": "c",
+  "definition": "CHECK ((((status)::text <> 'active'::text) OR (confirmed_at IS NOT NULL)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 80,
+  "table": "jd_skill_mapping_sets",
+  "name": "ck_jd_skill_mapping_sets_catalog_snapshot_object",
+  "type": "c",
+  "definition": "CHECK (((jsonb_typeof(catalog_snapshot_json) = 'object'::text) AND (catalog_snapshot_json ? 'schema_version'::text) AND (catalog_snapshot_json ? 'skills'::text)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 81,
+  "table": "jd_skill_mapping_sets",
+  "name": "ck_jd_skill_mapping_sets_hashes",
+  "type": "c",
+  "definition": "CHECK ((((catalog_snapshot_hash)::text ~ '^[0-9a-f]{64}$'::text) AND ((input_fingerprint)::text ~ '^[0-9a-f]{64}$'::text) AND ((content_fingerprint)::text ~ '^[0-9a-f]{64}$'::text)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 82,
+  "table": "jd_skill_mapping_sets",
+  "name": "ck_jd_skill_mapping_sets_nonempty_versions",
+  "type": "c",
+  "definition": "CHECK (((length(btrim((mapping_rule_version)::text)) > 0) AND (length(btrim((taxonomy_version)::text)) > 0)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 83,
+  "table": "jd_skill_mapping_sets",
+  "name": "ck_jd_skill_mapping_sets_requirement_count",
+  "type": "c",
+  "definition": "CHECK ((requirement_count >= 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 84,
+  "table": "jd_skill_mapping_sets",
+  "name": "ck_jd_skill_mapping_sets_status",
+  "type": "c",
+  "definition": "CHECK (((status)::text = ANY ((ARRAY['draft'::character varying, 'active'::character varying, 'superseded'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 85,
+  "table": "jd_skill_mapping_sets",
+  "name": "ck_jd_skill_mapping_sets_version_positive",
+  "type": "c",
+  "definition": "CHECK ((version > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 86,
+  "table": "jd_skill_mapping_sets",
+  "name": "uq_jd_skill_mapping_sets_active_per_analysis",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_jd_skill_mapping_sets_active_per_analysis ON public.jd_skill_mapping_sets USING btree (analysis_id) WHERE ((status)::text = 'active'::text)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 87,
+  "table": "jd_skill_mapping_sets",
+  "name": "uq_jd_skill_mapping_sets_analysis_version",
+  "type": "u",
+  "definition": "UNIQUE (analysis_id, version)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 88,
+  "table": "jd_skill_mapping_sets",
+  "name": "uq_jd_skill_mapping_sets_draft_per_analysis",
+  "type": "u",
+  "definition": "CREATE UNIQUE INDEX uq_jd_skill_mapping_sets_draft_per_analysis ON public.jd_skill_mapping_sets USING btree (analysis_id) WHERE ((status)::text = 'draft'::text)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 89,
+  "table": "profile_skills",
+  "name": "ck_profile_skills_practice_level",
+  "type": "c",
+  "definition": "CHECK (((self_assessed_practice_level IS NULL) OR ((self_assessed_practice_level >= 0) AND (self_assessed_practice_level <= 4))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 90,
+  "table": "profile_skills",
+  "name": "ck_profile_skills_theory_level",
+  "type": "c",
+  "definition": "CHECK (((self_assessed_theory_level IS NULL) OR ((self_assessed_theory_level >= 0) AND (self_assessed_theory_level <= 4))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 91,
+  "table": "profile_skills",
+  "name": "uq_profile_skills_revision_skill",
+  "type": "u",
+  "definition": "UNIQUE (revision_id, skill_id)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 92,
+  "table": "skill_assessments",
+  "name": "ck_skill_assessments_origin",
+  "type": "c",
+  "definition": "CHECK (((assessment_origin)::text = ANY ((ARRAY['self_declared'::character varying, 'rule_based'::character varying, 'manual_review'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 93,
+  "table": "skill_assessments",
+  "name": "ck_skill_assessments_practice_level",
+  "type": "c",
+  "definition": "CHECK (((assessed_practice_level IS NULL) OR ((assessed_practice_level >= 0) AND (assessed_practice_level <= 4))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 94,
+  "table": "skill_assessments",
+  "name": "ck_skill_assessments_rule_version_forbidden",
+  "type": "c",
+  "definition": "CHECK ((((assessment_origin)::text = 'rule_based'::text) OR (rule_version IS NULL)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 95,
+  "table": "skill_assessments",
+  "name": "ck_skill_assessments_rule_version_required",
+  "type": "c",
+  "definition": "CHECK ((((assessment_origin)::text <> 'rule_based'::text) OR ((rule_version IS NOT NULL) AND (length(btrim((rule_version)::text)) > 0))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 96,
+  "table": "skill_assessments",
+  "name": "ck_skill_assessments_theory_level",
+  "type": "c",
+  "definition": "CHECK (((assessed_theory_level IS NULL) OR ((assessed_theory_level >= 0) AND (assessed_theory_level <= 4))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 97,
+  "table": "skill_assessments",
+  "name": "uq_skill_assessments_skill_origin",
+  "type": "u",
+  "definition": "UNIQUE (profile_skill_id, assessment_origin)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 98,
+  "table": "skill_catalog",
+  "name": "ck_skill_catalog_aliases_array",
+  "type": "c",
+  "definition": "CHECK ((jsonb_typeof(aliases_json) = 'array'::text))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 99,
+  "table": "skill_catalog",
+  "name": "ck_skill_catalog_category",
+  "type": "c",
+  "definition": "CHECK (((category)::text = ANY ((ARRAY['programming'::character varying, 'llm_application'::character varying, 'agent_engineering'::character varying, 'retrieval'::character varying, 'backend'::character varying, 'data_engineering'::character varying, 'infrastructure'::character varying, 'quality_assurance'::character varying, 'observability'::character varying, 'system_design'::character varying, 'professional'::character varying, 'other'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 100,
+  "table": "skill_catalog",
+  "name": "ck_skill_catalog_name_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((name)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 101,
+  "table": "skill_catalog",
+  "name": "ck_skill_catalog_origin",
+  "type": "c",
+  "definition": "CHECK (((origin)::text = ANY ((ARRAY['seed'::character varying, 'user_created'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 102,
+  "table": "skill_catalog",
+  "name": "ck_skill_catalog_skill_key_format",
+  "type": "c",
+  "definition": "CHECK (((skill_key)::text ~ '^[a-z0-9][a-z0-9_.+-]{0,149}$'::text))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 103,
+  "table": "skill_catalog",
+  "name": "ck_skill_catalog_status",
+  "type": "c",
+  "definition": "CHECK (((status)::text = ANY ((ARRAY['active'::character varying, 'deprecated'::character varying])::text[])))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 104,
+  "table": "skill_catalog",
+  "name": "ck_skill_catalog_taxonomy_version_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((taxonomy_version)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 105,
+  "table": "skill_catalog",
+  "name": "uq_skill_catalog_skill_key",
+  "type": "u",
+  "definition": "UNIQUE (skill_key)",
+  "subsumed_by": null
+ },
+ {
+  "seq": 106,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_current",
+  "type": "c",
+  "definition": "CHECK (((NOT is_current) OR ((end_date IS NULL) AND (end_date_precision IS NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 107,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_date_year_range",
+  "type": "c",
+  "definition": "CHECK ((((start_date IS NULL) OR ((start_date >= '1000-01-01'::date) AND (start_date <= '9999-12-31'::date))) AND ((end_date IS NULL) OR ((end_date >= '1000-01-01'::date) AND (end_date <= '9999-12-31'::date)))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 108,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_dates_order",
+  "type": "c",
+  "definition": "CHECK (((end_date IS NULL) OR (start_date IS NULL) OR (start_date <=\nCASE end_date_precision\n    WHEN 'month'::text THEN (((end_date + '1 mon'::interval) - '1 day'::interval))::date\n    ELSE end_date\nEND)))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 109,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_employment_type",
+  "type": "c",
+  "definition": "CHECK (((employment_type IS NULL) OR ((employment_type)::text = ANY ((ARRAY['full_time'::character varying, 'part_time'::character varying, 'internship'::character varying, 'contract'::character varying, 'freelance'::character varying, 'volunteer'::character varying, 'other'::character varying])::text[]))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 110,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_end_precision_pair",
+  "type": "c",
+  "definition": "CHECK ((((end_date IS NULL) AND (end_date_precision IS NULL)) OR ((end_date IS NOT NULL) AND (end_date_precision IS NOT NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 111,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_end_precision_values",
+  "type": "c",
+  "definition": "CHECK (((end_date_precision IS NULL) OR ((end_date_precision)::text = ANY ((ARRAY['day'::character varying, 'month'::character varying])::text[]))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 112,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_highlights_array",
+  "type": "c",
+  "definition": "CHECK ((jsonb_typeof(highlights_json) = 'array'::text))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 113,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_month_first_day",
+  "type": "c",
+  "definition": "CHECK (((((start_date_precision)::text IS DISTINCT FROM 'month'::text) OR (EXTRACT(day FROM start_date) = (1)::numeric)) AND (((end_date_precision)::text IS DISTINCT FROM 'month'::text) OR (EXTRACT(day FROM end_date) = (1)::numeric))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 114,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_organization_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((organization)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 115,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_role_nonempty",
+  "type": "c",
+  "definition": "CHECK ((length(btrim((role_title)::text)) > 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 116,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_sort_order",
+  "type": "c",
+  "definition": "CHECK ((sort_order >= 0))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 117,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_start_precision_pair",
+  "type": "c",
+  "definition": "CHECK ((((start_date IS NULL) AND (start_date_precision IS NULL)) OR ((start_date IS NOT NULL) AND (start_date_precision IS NOT NULL))))",
+  "subsumed_by": null
+ },
+ {
+  "seq": 118,
+  "table": "work_experience_records",
+  "name": "ck_work_experience_records_start_precision_values",
+  "type": "c",
+  "definition": "CHECK (((start_date_precision IS NULL) OR ((start_date_precision)::text = ANY ((ARRAY['day'::character varying, 'month'::character varying])::text[]))))",
+  "subsumed_by": null
+ }
+]

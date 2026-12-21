@@ -1,0 +1,667 @@
+[
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/health",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"status\":\"ok\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"43683643-0a44-4352-b733-0ca5b8bb6fe3\",\"name\":\"归档只读校验项目\",\"goal\":null,\"description\":null,\"tech_stack\":[],\"status\":\"archived\",\"created_at\":\"2026-12-21T04:50:48.142499+00:00\",\"updated_at\":\"2026-12-21T04:50:48.161598+00:00\"},{\"id\":\"2d01271e-adde-4602-91fd-b842ee62b097\",\"name\":\"校园二手交易平台\",\"goal\":\"共享仓库的多项目隔离验证\",\"description\":\"第二个合成项目，共享 career-workbench 仓库\",\"tech_stack\":[\"Python\",\"FastAPI\"],\"status\":\"active\",\"created_at\":\"2026-12-21T04:50:46.373280+00:00\",\"updated_at\":\"2026-12-21T04:50:"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/health/db",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"status\":\"ok\",\"database\":\"ok\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"28b91640-4c28-4d6c-ae10-427702448755\",\"title\":\"P3.1 联调档案\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:50:48.227554+00:00\",\"updated_at\":\"2026-12-21T04:50:48.310076+00:00\"}],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles/28b91640-4c28-4d6c-ae10-427702448755/revisions?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"profile_id\":\"28b91640-4c28-4d6c-ae10-427702448755\",\"version\":1,\"parent_revision_id\":null,\"status\":\"confirmed\",\"schema_version\":\"1.0\",\"content_fingerprint\":\"294469cec9b59fb9f66fa9becc792b1a65213a89331b595dc9bd1cb5b03a1d8f\",\"headline\":\"P3.1 合成画像\",\"created_at\":\"2026-12-21T04:50:48.258023+00:00\",\"updated_at\":\"2026-12-21T04:50:48.310037+00:00\",\"confirmed_at\":\"2026-12-21T04:50:48.310037+00:00\",\"counts\":{\"education_records\":1,\"work_experience_reco"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/career-profile-revisions/67d68174-b7f0-4120-b34b-8fa46a1a1e65",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"profile_id\":\"28b91640-4c28-4d6c-ae10-427702448755\",\"version\":1,\"parent_revision_id\":null,\"status\":\"confirmed\",\"schema_version\":\"1.0\",\"headline\":\"P3.1 合成画像\",\"summary\":\"用于真实 Web/API 联调的合成数据\",\"change_summary\":\"初始版本\",\"content_fingerprint\":\"294469cec9b59fb9f66fa9becc792b1a65213a89331b595dc9bd1cb5b03a1d8f\",\"created_at\":\"2026-12-21T04:50:48.258023+00:00\",\"updated_at\":\"2026-12-21T04:50:48.310037+00:00\",\"confirmed_at\":\"2026-12-21T04:50:48.310037+00:00\",\"educa"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles",
+    "status": 201,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"3bd45b99-c9a4-4455-bc4f-23a43e79eca0\",\"title\":\"P3.1 UI 新建画像\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:51:33.146996+00:00\",\"updated_at\":\"2026-12-21T04:51:33.146996+00:00\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"3bd45b99-c9a4-4455-bc4f-23a43e79eca0\",\"title\":\"P3.1 UI 新建画像\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:51:33.146996+00:00\",\"updated_at\":\"2026-12-21T04:51:33.146996+00:00\"},{\"id\":\"28b91640-4c28-4d6c-ae10-427702448755\",\"title\":\"P3.1 联调档案\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:50:48.227554+00:00\",\"updated_at\":\"2026-12-21T04:50:48.310076+00:00\"}],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles/3bd45b99-c9a4-4455-bc4f-23a43e79eca0/revisions?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"f8fab55b-09be-4d25-be08-8fdd964bb36d\",\"skill_key\":\"agent_engineering.tool_use\",\"name\":\"工具调用\",\"description\":\"为模型设计工具接口与可靠的工具调用流程\",\"category\":\"agent_engineering\",\"aliases\":[\"Tool Use\",\"Function Calling\"],\"taxonomy_version\":\"1.0\",\"origin\":\"seed\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:45:42.513206+00:00\",\"updated_at\":\"2026-12-21T04:45:42.513206+00:00\"},{\"id\":\"cea11343-71b9-4e87-85d1-21be3d842d49\",\"skill_key\":\"agent_engineering.workflow_design\",\"name\":\"Agent 工作流设计\",\"descriptio"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200&q=Python",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"0ed6d926-5554-4fa0-be51-1b29beafd65e\",\"skill_key\":\"programming.python\",\"name\":\"Python 编程\",\"description\":\"updated seed description\",\"category\":\"programming\",\"aliases\":[\"Python\"],\"taxonomy_version\":\"1.0\",\"origin\":\"seed\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:45:42.513206+00:00\",\"updated_at\":\"2026-12-21T04:45:42.585924+00:00\"}],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/skills",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/skills",
+    "status": 201,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"5ee38a00-47bb-46bc-b314-370215442788\",\"skill_key\":\"e2e.p31.skill_mxwssakq\",\"origin\":\"user_created\",\"status\":\"active\",\"updated_at\":\"2026-12-21T04:51:34.190345+00:00\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200&q=Python",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"0ed6d926-5554-4fa0-be51-1b29beafd65e\",\"skill_key\":\"programming.python\",\"name\":\"Python 编程\",\"description\":\"updated seed description\",\"category\":\"programming\",\"aliases\":[\"Python\"],\"taxonomy_version\":\"1.0\",\"origin\":\"seed\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:45:42.513206+00:00\",\"updated_at\":\"2026-12-21T04:45:42.585924+00:00\"}],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"f8fab55b-09be-4d25-be08-8fdd964bb36d\",\"skill_key\":\"agent_engineering.tool_use\",\"name\":\"工具调用\",\"description\":\"为模型设计工具接口与可靠的工具调用流程\",\"category\":\"agent_engineering\",\"aliases\":[\"Tool Use\",\"Function Calling\"],\"taxonomy_version\":\"1.0\",\"origin\":\"seed\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:45:42.513206+00:00\",\"updated_at\":\"2026-12-21T04:45:42.513206+00:00\"},{\"id\":\"cea11343-71b9-4e87-85d1-21be3d842d49\",\"skill_key\":\"agent_engineering.workflow_design\",\"name\":\"Agent 工作流设计\",\"descriptio"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/skills/5ee38a00-47bb-46bc-b314-370215442788/deprecate",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/skills/5ee38a00-47bb-46bc-b314-370215442788/deprecate",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"5ee38a00-47bb-46bc-b314-370215442788\",\"skill_key\":\"e2e.p31.skill_mxwssakq\",\"origin\":\"user_created\",\"status\":\"deprecated\",\"updated_at\":\"2026-12-21T04:51:34.518861+00:00\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"f8fab55b-09be-4d25-be08-8fdd964bb36d\",\"skill_key\":\"agent_engineering.tool_use\",\"name\":\"工具调用\",\"description\":\"为模型设计工具接口与可靠的工具调用流程\",\"category\":\"agent_engineering\",\"aliases\":[\"Tool Use\",\"Function Calling\"],\"taxonomy_version\":\"1.0\",\"origin\":\"seed\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:45:42.513206+00:00\",\"updated_at\":\"2026-12-21T04:45:42.513206+00:00\"},{\"id\":\"cea11343-71b9-4e87-85d1-21be3d842d49\",\"skill_key\":\"agent_engineering.workflow_design\",\"name\":\"Agent 工作流设计\",\"descriptio"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200&status=deprecated",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"5ee38a00-47bb-46bc-b314-370215442788\",\"skill_key\":\"e2e.p31.skill_mxwssakq\",\"name\":\"P3.1 联调技能 mxwssakq\",\"description\":\"UI 联调创建\",\"category\":\"programming\",\"aliases\":[],\"taxonomy_version\":\"1.0\",\"origin\":\"user_created\",\"status\":\"deprecated\",\"created_at\":\"2026-12-21T04:51:34.190345+00:00\",\"updated_at\":\"2026-12-21T04:51:34.518861+00:00\"},{\"id\":\"10f80507-5891-4833-b33a-14219c5bf2ac\",\"skill_key\":\"skill_10f80507\",\"name\":\"Skill 10f805\",\"description\":null,\"category\":\"programming\",\"aliases\":"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/skills/5ee38a00-47bb-46bc-b314-370215442788/restore",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/skills/5ee38a00-47bb-46bc-b314-370215442788/restore",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"5ee38a00-47bb-46bc-b314-370215442788\",\"skill_key\":\"e2e.p31.skill_mxwssakq\",\"origin\":\"user_created\",\"status\":\"active\",\"updated_at\":\"2026-12-21T04:51:34.852686+00:00\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200&status=deprecated",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"10f80507-5891-4833-b33a-14219c5bf2ac\",\"skill_key\":\"skill_10f80507\",\"name\":\"Skill 10f805\",\"description\":null,\"category\":\"programming\",\"aliases\":[],\"taxonomy_version\":\"1.0\",\"origin\":\"seed\",\"status\":\"deprecated\",\"created_at\":\"2026-12-21T04:45:41.327737+00:00\",\"updated_at\":\"2026-12-21T04:45:41.327737+00:00\"},{\"id\":\"5a874276-27ca-4642-849e-9f1451997d57\",\"skill_key\":\"skill_5a874276\",\"name\":\"Skill 5a8742\",\"description\":null,\"category\":\"programming\",\"aliases\":[],\"taxonomy_version\":\"1.0\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"f8fab55b-09be-4d25-be08-8fdd964bb36d\",\"skill_key\":\"agent_engineering.tool_use\",\"name\":\"工具调用\",\"description\":\"为模型设计工具接口与可靠的工具调用流程\",\"category\":\"agent_engineering\",\"aliases\":[\"Tool Use\",\"Function Calling\"],\"taxonomy_version\":\"1.0\",\"origin\":\"seed\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:45:42.513206+00:00\",\"updated_at\":\"2026-12-21T04:45:42.513206+00:00\"},{\"id\":\"cea11343-71b9-4e87-85d1-21be3d842d49\",\"skill_key\":\"agent_engineering.workflow_design\",\"name\":\"Agent 工作流设计\",\"descriptio"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/jd-analyses/not-a-uuid/skill-mappings",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/jd-analyses/not-a-uuid/skill-mappings",
+    "status": 422,
+    "mime": "application/json",
+    "bodyPreview": "{\"code\":\"validation_error\",\"message\":\"Request validation failed\",\"request_id\":\"433a95b8e4db458292909a989acc3635\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/jd-analyses/bde870e9-1697-4390-bb7e-ed814539e504/skill-mappings?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"36d90aef-4546-45e0-a187-b3593690deae\",\"analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"version\":2,\"status\":\"draft\",\"mapping_rule_version\":\"m2-rules-1.0\",\"taxonomy_version\":\"1.0\",\"catalog_snapshot_hash\":\"ccafdb24551983911ec2eea230be5fcfbaf1ed15e67545e39547488d794ac328\",\"input_fingerprint\":\"351e06ca1e975badc2f05ec081a94b5f7acaf5414e44077a3bafd106acca766d\",\"content_fingerprint\":\"5302c224922141513e2f84ab04f9d1f7e4afd334dd"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/36d90aef-4546-45e0-a187-b3593690deae",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"36d90aef-4546-45e0-a187-b3593690deae\",\"analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"version\":2,\"status\":\"draft\",\"mapping_rule_version\":\"m2-rules-1.0\",\"taxonomy_version\":\"1.0\",\"catalog_snapshot_hash\":\"ccafdb24551983911ec2eea230be5fcfbaf1ed15e67545e39547488d794ac328\",\"input_fingerprint\":\"351e06ca1e975badc2f05ec081a94b5f7acaf5414e44077a3bafd106acca766d\",\"content_fingerprint\":\"5302c224922141513e2f84ab04f9d1f7e4afd334dd78571e1726"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/36d90aef-4546-45e0-a187-b3593690deae/rows/84db2a59-c133-427a-ada1-baeb99c2bf31/review",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/36d90aef-4546-45e0-a187-b3593690deae/rows/84db2a59-c133-427a-ada1-baeb99c2bf31/review",
+    "status": 409,
+    "mime": "application/json",
+    "bodyPreview": "{\"code\":\"invalid_state_transition\",\"message\":\"Current state does not allow this operation\",\"request_id\":\"2cb169cb47d14ae19427fa05255818ac\"}"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/36d90aef-4546-45e0-a187-b3593690deae/confirm",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/36d90aef-4546-45e0-a187-b3593690deae/confirm",
+    "status": 409,
+    "mime": "application/json",
+    "bodyPreview": "{\"code\":\"catalog_snapshot_stale\",\"message\":\"Skill catalog changed; regenerate the mapping\",\"request_id\":\"788490f8e7d241d4ae64ebe4c5966a29\",\"details\":{\"expected_catalog_snapshot_hash\":\"ccafdb24551983911ec2eea230be5fcfbaf1ed15e67545e39547488d794ac328\",\"current_catalog_snapshot_hash\":\"8274baae7f531991bbdaf5a14a98f727357d72a7d1e93e380bfb07359a05b696\"}}"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/jd-analyses/bde870e9-1697-4390-bb7e-ed814539e504/skill-mappings",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/jd-analyses/bde870e9-1697-4390-bb7e-ed814539e504/skill-mappings",
+    "status": 201,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"version\":3,\"status\":\"draft\",\"mapping_rule_version\":\"m2-rules-1.0\",\"taxonomy_version\":\"1.0\",\"catalog_snapshot_hash\":\"8274baae7f531991bbdaf5a14a98f727357d72a7d1e93e380bfb07359a05b696\",\"input_fingerprint\":\"ff5c24e005a74d4958d1181c13554c055dd6a2d6436cfcecf35d63fbe8bf222d\",\"content_fingerprint\":\"fd715cfe634f9ae8fe1668c9919c9a4f67413e20aac38320ab89"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/jd-analyses/bde870e9-1697-4390-bb7e-ed814539e504/skill-mappings?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"version\":3,\"status\":\"draft\",\"mapping_rule_version\":\"m2-rules-1.0\",\"taxonomy_version\":\"1.0\",\"catalog_snapshot_hash\":\"8274baae7f531991bbdaf5a14a98f727357d72a7d1e93e380bfb07359a05b696\",\"input_fingerprint\":\"ff5c24e005a74d4958d1181c13554c055dd6a2d6436cfcecf35d63fbe8bf222d\",\"content_fingerprint\":\"fd715cfe634f9ae8fe1668c9919c9a4f67413e20aa"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/79dfe534-4208-4c28-9bbe-5f23d86e13bb",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"version\":3,\"status\":\"draft\",\"mapping_rule_version\":\"m2-rules-1.0\",\"taxonomy_version\":\"1.0\",\"catalog_snapshot_hash\":\"8274baae7f531991bbdaf5a14a98f727357d72a7d1e93e380bfb07359a05b696\",\"input_fingerprint\":\"ff5c24e005a74d4958d1181c13554c055dd6a2d6436cfcecf35d63fbe8bf222d\",\"content_fingerprint\":\"fd715cfe634f9ae8fe1668c9919c9a4f67413e20aac38320ab89"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/79dfe534-4208-4c28-9bbe-5f23d86e13bb/confirm",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/79dfe534-4208-4c28-9bbe-5f23d86e13bb/confirm",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"version\":3,\"status\":\"active\",\"mapping_rule_version\":\"m2-rules-1.0\",\"taxonomy_version\":\"1.0\",\"catalog_snapshot_hash\":\"8274baae7f531991bbdaf5a14a98f727357d72a7d1e93e380bfb07359a05b696\",\"input_fingerprint\":\"ff5c24e005a74d4958d1181c13554c055dd6a2d6436cfcecf35d63fbe8bf222d\",\"content_fingerprint\":\"fd715cfe634f9ae8fe1668c9919c9a4f67413e20aac38320ab8"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skill-mapping-sets/79dfe534-4208-4c28-9bbe-5f23d86e13bb",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"version\":3,\"status\":\"active\",\"mapping_rule_version\":\"m2-rules-1.0\",\"taxonomy_version\":\"1.0\",\"catalog_snapshot_hash\":\"8274baae7f531991bbdaf5a14a98f727357d72a7d1e93e380bfb07359a05b696\",\"input_fingerprint\":\"ff5c24e005a74d4958d1181c13554c055dd6a2d6436cfcecf35d63fbe8bf222d\",\"content_fingerprint\":\"fd715cfe634f9ae8fe1668c9919c9a4f67413e20aac38320ab8"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/jd-analyses/bde870e9-1697-4390-bb7e-ed814539e504/skill-mappings?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"version\":3,\"status\":\"active\",\"mapping_rule_version\":\"m2-rules-1.0\",\"taxonomy_version\":\"1.0\",\"catalog_snapshot_hash\":\"8274baae7f531991bbdaf5a14a98f727357d72a7d1e93e380bfb07359a05b696\",\"input_fingerprint\":\"ff5c24e005a74d4958d1181c13554c055dd6a2d6436cfcecf35d63fbe8bf222d\",\"content_fingerprint\":\"fd715cfe634f9ae8fe1668c9919c9a4f67413e20a"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"710bb944-712d-48bd-bf22-231796a86bc6\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"9ac1c43f-3c50-4b77-942b-0aafd48487ac\",\"version\":2,\"status\":\"draft\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"c6d05d165aa74b2f4860cc8c4661647dd18228d96eaac53772e9e2ce135e92c2\",\"su"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/710bb944-712d-48bd-bf22-231796a86bc6/items?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"c46afffa-887e-47f6-a499-302b7da6d6cd\",\"requirement_id\":\"df5bddfa-6299-4c32-987a-f110210a4e8a\",\"target_skill_id\":\"0ed6d926-5554-4fa0-be51-1b29beafd65e\",\"item_kind\":\"no_gap\",\"requirement_type\":\"required\",\"importance\":\"high\",\"required_theory_level\":3,\"required_practice_level\":3,\"profile_skill_id\":\"1bf8f7a0-a8a1-432a-b68f-4e555a3bce34\",\"mapping_resolution_status\":\"matched\",\"level_evaluation\":{\"theory\":{\"status\":\"met\",\"candidates\":[{\"level\":null,\"source\":\"manual_review\"},{\"level\":3,\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/710bb944-712d-48bd-bf22-231796a86bc6?include_freshness=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"analysis\":{\"id\":\"710bb944-712d-48bd-bf22-231796a86bc6\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"9ac1c43f-3c50-4b77-942b-0aafd48487ac\",\"version\":2,\"status\":\"draft\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"c6d05d165aa74b2f4860cc8c4661647dd18228d96eaac53772e9e2ce135e92c2\",\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/710bb944-712d-48bd-bf22-231796a86bc6/recommendations?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"0ce827a6-a025-4539-813a-3dff842caadb\",\"item_id\":\"5b1a252b-5705-4d9b-b8a2-a2361861988a\",\"requirement_id\":\"e691d2d8-b600-48f3-9bfd-c16c6d851a85\",\"target_skill_id\":null,\"recommendation_kind\":\"complete_skill_mapping\",\"reason_code\":\"requirement_unresolved\",\"priority\":\"low\",\"rule_version\":\"m3-rules-1.0\"},{\"id\":\"7eec8277-da5d-4d56-858a-e7dd07c9a10f\",\"item_id\":\"d38e3f23-8ac5-42c5-901a-4f2e1dc1a313\",\"requirement_id\":\"248a405e-1f95-4f40-8daf-147cb58b2de5\",\"target_skill_id\":null,\"recommend"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/710bb944-712d-48bd-bf22-231796a86bc6/items?limit=200&include_rejected_history=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"c46afffa-887e-47f6-a499-302b7da6d6cd\",\"requirement_id\":\"df5bddfa-6299-4c32-987a-f110210a4e8a\",\"target_skill_id\":\"0ed6d926-5554-4fa0-be51-1b29beafd65e\",\"item_kind\":\"no_gap\",\"requirement_type\":\"required\",\"importance\":\"high\",\"required_theory_level\":3,\"required_practice_level\":3,\"profile_skill_id\":\"1bf8f7a0-a8a1-432a-b68f-4e555a3bce34\",\"mapping_resolution_status\":\"matched\",\"level_evaluation\":{\"theory\":{\"status\":\"met\",\"candidates\":[{\"level\":null,\"source\":\"manual_review\"},{\"level\":3,\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/710bb944-712d-48bd-bf22-231796a86bc6/recommendations?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"0ce827a6-a025-4539-813a-3dff842caadb\",\"item_id\":\"5b1a252b-5705-4d9b-b8a2-a2361861988a\",\"requirement_id\":\"e691d2d8-b600-48f3-9bfd-c16c6d851a85\",\"target_skill_id\":null,\"recommendation_kind\":\"complete_skill_mapping\",\"reason_code\":\"requirement_unresolved\",\"priority\":\"low\",\"rule_version\":\"m3-rules-1.0\"},{\"id\":\"7eec8277-da5d-4d56-858a-e7dd07c9a10f\",\"item_id\":\"d38e3f23-8ac5-42c5-901a-4f2e1dc1a313\",\"requirement_id\":\"248a405e-1f95-4f40-8daf-147cb58b2de5\",\"target_skill_id\":null,\"recommend"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/710bb944-712d-48bd-bf22-231796a86bc6?include_freshness=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"analysis\":{\"id\":\"710bb944-712d-48bd-bf22-231796a86bc6\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"9ac1c43f-3c50-4b77-942b-0aafd48487ac\",\"version\":2,\"status\":\"draft\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"c6d05d165aa74b2f4860cc8c4661647dd18228d96eaac53772e9e2ce135e92c2\",\""
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/710bb944-712d-48bd-bf22-231796a86bc6/confirm",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/710bb944-712d-48bd-bf22-231796a86bc6/confirm",
+    "status": 409,
+    "mime": "application/json",
+    "bodyPreview": "{\"code\":\"analysis_input_stale\",\"message\":\"Inputs changed; regenerate the gap analysis\",\"request_id\":\"1164fb2757604463929bd6e94c706c51\",\"details\":{\"changed_inputs\":[\"mapping_version\"]}}"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses",
+    "status": 201,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"draft\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d3\",\"summary\":{\"s"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"draft\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d3\",\"su"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/items?limit=200&include_rejected_history=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"e566a243-6dd0-42b6-ba51-5f18b471d9a4\",\"requirement_id\":\"df5bddfa-6299-4c32-987a-f110210a4e8a\",\"target_skill_id\":\"0ed6d926-5554-4fa0-be51-1b29beafd65e\",\"item_kind\":\"no_gap\",\"requirement_type\":\"required\",\"importance\":\"high\",\"required_theory_level\":3,\"required_practice_level\":3,\"profile_skill_id\":\"1bf8f7a0-a8a1-432a-b68f-4e555a3bce34\",\"mapping_resolution_status\":\"matched\",\"level_evaluation\":{\"theory\":{\"status\":\"met\",\"candidates\":[{\"level\":null,\"source\":\"manual_review\"},{\"level\":3,\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/recommendations?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"92a994d0-c2e3-4500-9654-57c4c5da487f\",\"item_id\":\"307e3576-3996-419f-9bed-a58ed18d0fed\",\"requirement_id\":\"e691d2d8-b600-48f3-9bfd-c16c6d851a85\",\"target_skill_id\":null,\"recommendation_kind\":\"complete_skill_mapping\",\"reason_code\":\"requirement_unresolved\",\"priority\":\"low\",\"rule_version\":\"m3-rules-1.0\"},{\"id\":\"a751880d-084e-4b03-9533-81a092c13069\",\"item_id\":\"efde7c0a-55d1-4c03-a34f-8aebe733e48d\",\"requirement_id\":\"248a405e-1f95-4f40-8daf-147cb58b2de5\",\"target_skill_id\":null,\"recommend"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/recommendations?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"92a994d0-c2e3-4500-9654-57c4c5da487f\",\"item_id\":\"307e3576-3996-419f-9bed-a58ed18d0fed\",\"requirement_id\":\"e691d2d8-b600-48f3-9bfd-c16c6d851a85\",\"target_skill_id\":null,\"recommendation_kind\":\"complete_skill_mapping\",\"reason_code\":\"requirement_unresolved\",\"priority\":\"low\",\"rule_version\":\"m3-rules-1.0\"},{\"id\":\"a751880d-084e-4b03-9533-81a092c13069\",\"item_id\":\"efde7c0a-55d1-4c03-a34f-8aebe733e48d\",\"requirement_id\":\"248a405e-1f95-4f40-8daf-147cb58b2de5\",\"target_skill_id\":null,\"recommend"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded?include_freshness=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"analysis\":{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"draft\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d3\",\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/items?limit=200&include_rejected_history=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"e566a243-6dd0-42b6-ba51-5f18b471d9a4\",\"requirement_id\":\"df5bddfa-6299-4c32-987a-f110210a4e8a\",\"target_skill_id\":\"0ed6d926-5554-4fa0-be51-1b29beafd65e\",\"item_kind\":\"no_gap\",\"requirement_type\":\"required\",\"importance\":\"high\",\"required_theory_level\":3,\"required_practice_level\":3,\"profile_skill_id\":\"1bf8f7a0-a8a1-432a-b68f-4e555a3bce34\",\"mapping_resolution_status\":\"matched\",\"level_evaluation\":{\"theory\":{\"status\":\"met\",\"candidates\":[{\"level\":null,\"source\":\"manual_review\"},{\"level\":3,\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded?include_freshness=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"analysis\":{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"draft\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d3\",\""
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/confirm",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/confirm",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"confirmed\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d3\",\"summary\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"confirmed\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d3\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/items?limit=200&include_rejected_history=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"e566a243-6dd0-42b6-ba51-5f18b471d9a4\",\"requirement_id\":\"df5bddfa-6299-4c32-987a-f110210a4e8a\",\"target_skill_id\":\"0ed6d926-5554-4fa0-be51-1b29beafd65e\",\"item_kind\":\"no_gap\",\"requirement_type\":\"required\",\"importance\":\"high\",\"required_theory_level\":3,\"required_practice_level\":3,\"profile_skill_id\":\"1bf8f7a0-a8a1-432a-b68f-4e555a3bce34\",\"mapping_resolution_status\":\"matched\",\"level_evaluation\":{\"theory\":{\"status\":\"met\",\"candidates\":[{\"level\":null,\"source\":\"manual_review\"},{\"level\":3,\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/recommendations?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"92a994d0-c2e3-4500-9654-57c4c5da487f\",\"item_id\":\"307e3576-3996-419f-9bed-a58ed18d0fed\",\"requirement_id\":\"e691d2d8-b600-48f3-9bfd-c16c6d851a85\",\"target_skill_id\":null,\"recommendation_kind\":\"complete_skill_mapping\",\"reason_code\":\"requirement_unresolved\",\"priority\":\"low\",\"rule_version\":\"m3-rules-1.0\"},{\"id\":\"a751880d-084e-4b03-9533-81a092c13069\",\"item_id\":\"efde7c0a-55d1-4c03-a34f-8aebe733e48d\",\"requirement_id\":\"248a405e-1f95-4f40-8daf-147cb58b2de5\",\"target_skill_id\":null,\"recommend"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded?include_freshness=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"analysis\":{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"confirmed\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/snapshot",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"gap_analysis_id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d3\",\"input_snapshot_json\":{\"jd\":{\"requirements\":[{\"id\":\"df5bddfa-6299-4c32-987a-f110210a4e8a\",\"name\":\"Python 工程要求 24ac0a\",\"category\":\"programming\",\"evidence\":[],\"importance\":\"high\",\"sort_order\":0,\"description\":\"synthetic requirement\",\"source_type\":\"explicit\",\"technologies\":[],\"capability_key\":\"programming.python\",\"requirement_type\":\"required\",\"reasoning_sum"
+  },
+  {
+    "method": "OPTIONS",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses",
+    "status": 200,
+    "mime": "text/plain",
+    "bodyPreview": ""
+  },
+  {
+    "method": "POST",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses",
+    "status": 422,
+    "mime": "application/json",
+    "bodyPreview": "{\"code\":\"validation_error\",\"message\":\"Request validation failed\",\"request_id\":\"4f6749ee61934b2e969c3f75605a7846\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/repositories?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"832260a9-28f3-47b9-ab12-8c39a04ebb0e\",\"name\":\"campus-market-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\campus-market-p31-dbb373\",\"availability_status\":\"available\",\"created_at\":\"2026-12-21T04:50:46.420531+00:00\",\"updated_at\":\"2026-12-21T04:50:46.420535+00:00\"},{\"id\":\"553d926e-6f7f-4087-a512-b7c601b08490\",\"name\":\"career-workbench-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\career-workbench-p31-dbb373\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/repositories/832260a9-28f3-47b9-ab12-8c39a04ebb0e/snapshots?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"8c56ad68-09e8-4d32-a75d-949bf1b65082\",\"repository_id\":\"832260a9-28f3-47b9-ab12-8c39a04ebb0e\",\"commit_sha\":\"8b86f82a8f64e1870b1ba53ba669b6143514e84a\",\"tree_sha\":\"525cf70e5ec7ecadc179da310efffde252985367\",\"parent_commit_shas\":[],\"author_name\":\"Demo Author\",\"author_email\":\"demo@example.test\",\"author_timestamp\":1797828646,\"author_tz\":\"+0800\",\"committer_name\":\"Demo Author\",\"committer_email\":\"demo@example.test\",\"committer_timestamp\":1797828646,\"committer_tz\":\"+0800\",\"commit_message\":\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/repositories/832260a9-28f3-47b9-ab12-8c39a04ebb0e/snapshots?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"8c56ad68-09e8-4d32-a75d-949bf1b65082\",\"repository_id\":\"832260a9-28f3-47b9-ab12-8c39a04ebb0e\",\"commit_sha\":\"8b86f82a8f64e1870b1ba53ba669b6143514e84a\",\"tree_sha\":\"525cf70e5ec7ecadc179da310efffde252985367\",\"parent_commit_shas\":[],\"author_name\":\"Demo Author\",\"author_email\":\"demo@example.test\",\"author_timestamp\":1797828646,\"author_tz\":\"+0800\",\"committer_name\":\"Demo Author\",\"committer_email\":\"demo@example.test\",\"committer_timestamp\":1797828646,\"committer_tz\":\"+0800\",\"commit_message\":\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/snapshots/8c56ad68-09e8-4d32-a75d-949bf1b65082/files?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"382139b4-497e-4e24-b392-a8e1c7813a36\",\"snapshot_id\":\"8c56ad68-09e8-4d32-a75d-949bf1b65082\",\"path_display\":\"README.md\",\"path_raw_b64\":\"UkVBRE1FLm1k\",\"mode\":\"100644\",\"object_type\":\"blob\",\"object_sha\":\"3333a2d5f91b1a5a74d5276bfc5f09fd08f9d022\",\"size_bytes\":49,\"is_symlink\":false,\"is_submodule\":false,\"content_inspection_status\":\"not_inspected\",\"created_at\":\"2026-12-21T04:50:46.961224+00:00\",\"updated_at\":\"2026-12-21T04:50:46.961224+00:00\"},{\"id\":\"ddc7e270-e87f-4d49-9d5b-521ba77f1034\","
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/repositories/553d926e-6f7f-4087-a512-b7c601b08490/snapshots?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"3a098a98-375e-4333-9e3b-7e5a1df5ace1\",\"repository_id\":\"553d926e-6f7f-4087-a512-b7c601b08490\",\"commit_sha\":\"1b1ec1590c9c747c3f10d2ce77a6c93d0604d5e7\",\"tree_sha\":\"563c4a8473a90c8d6949e35d8f1c09c2b92daa81\",\"parent_commit_shas\":[],\"author_name\":\"Demo Author\",\"author_email\":\"demo@example.test\",\"author_timestamp\":1797828645,\"author_tz\":\"+0800\",\"committer_name\":\"Demo Author\",\"committer_email\":\"demo@example.test\",\"committer_timestamp\":1797828645,\"committer_tz\":\"+0800\",\"commit_message\":\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/snapshots/3a098a98-375e-4333-9e3b-7e5a1df5ace1/files?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"24cba0ce-2ceb-4a9f-bceb-538a9605b8ee\",\"snapshot_id\":\"3a098a98-375e-4333-9e3b-7e5a1df5ace1\",\"path_display\":\"README.md\",\"path_raw_b64\":\"UkVBRE1FLm1k\",\"mode\":\"100644\",\"object_type\":\"blob\",\"object_sha\":\"0ef30b0629e8c75b238e35f509f3d42f8843c145\",\"size_bytes\":61,\"is_symlink\":false,\"is_submodule\":false,\"content_inspection_status\":\"not_inspected\",\"created_at\":\"2026-12-21T04:50:46.726239+00:00\",\"updated_at\":\"2026-12-21T04:50:46.726239+00:00\"},{\"id\":\"4d9fc77f-cee9-4e91-8fa6-0ba78c90f891\","
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/repositories?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"832260a9-28f3-47b9-ab12-8c39a04ebb0e\",\"name\":\"campus-market-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\campus-market-p31-dbb373\",\"availability_status\":\"available\",\"created_at\":\"2026-12-21T04:50:46.420531+00:00\",\"updated_at\":\"2026-12-21T04:50:46.420535+00:00\"},{\"id\":\"553d926e-6f7f-4087-a512-b7c601b08490\",\"name\":\"career-workbench-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\career-workbench-p31-dbb373\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/evidence?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"24c60e3b-0d6d-4314-9f97-2996d2e1f9b4\",\"project_id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"repository_id\":null,\"snapshot_id\":null,\"commit_sha\":null,\"source_type\":\"agent_reported\",\"evidence_type\":\"review\",\"title\":\"Agent 静态检查报告\",\"description\":\"内部 Agent 通道（无公开 HTTP 端点）\",\"source_reference\":\"8fd4c91b-60cd-4dba-9905-a9efc16b5376\",\"locator_json\":{\"agent_name\":\"fixture-agent\",\"size_bytes\":86,\"storage_id\":\"8fd4c91b-60cd-4dba-9905-a9efc16b5376\",\"agent_run_id\":\"e2e-run-001\",\"content_hash\":"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/evidence?limit=200&source_type=git_metadata",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"21127497-4af0-4673-8575-60fd6a183e00\",\"project_id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"repository_id\":\"553d926e-6f7f-4087-a512-b7c601b08490\",\"snapshot_id\":\"3a098a98-375e-4333-9e3b-7e5a1df5ace1\",\"commit_sha\":\"1b1ec1590c9c747c3f10d2ce77a6c93d0604d5e7\",\"source_type\":\"git_metadata\",\"evidence_type\":\"implementation\",\"title\":\"Git 元数据：设计文档已读取\",\"description\":\"系统读取 Commit Tree 中的 docs/design.md 元数据\",\"source_reference\":\"snapshot/docs/design.md\",\"locator_json\":{\"path\":\"docs/design.md\",\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/repositories?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"832260a9-28f3-47b9-ab12-8c39a04ebb0e\",\"name\":\"campus-market-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\campus-market-p31-dbb373\",\"availability_status\":\"available\",\"created_at\":\"2026-12-21T04:50:46.420531+00:00\",\"updated_at\":\"2026-12-21T04:50:46.420535+00:00\"},{\"id\":\"553d926e-6f7f-4087-a512-b7c601b08490\",\"name\":\"career-workbench-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\career-workbench-p31-dbb373\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/evidence?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"24c60e3b-0d6d-4314-9f97-2996d2e1f9b4\",\"project_id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"repository_id\":null,\"snapshot_id\":null,\"commit_sha\":null,\"source_type\":\"agent_reported\",\"evidence_type\":\"review\",\"title\":\"Agent 静态检查报告\",\"description\":\"内部 Agent 通道（无公开 HTTP 端点）\",\"source_reference\":\"8fd4c91b-60cd-4dba-9905-a9efc16b5376\",\"locator_json\":{\"agent_name\":\"fixture-agent\",\"size_bytes\":86,\"storage_id\":\"8fd4c91b-60cd-4dba-9905-a9efc16b5376\",\"agent_run_id\":\"e2e-run-001\",\"content_hash\":"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/repositories?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"832260a9-28f3-47b9-ab12-8c39a04ebb0e\",\"name\":\"campus-market-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\campus-market-p31-dbb373\",\"availability_status\":\"available\",\"created_at\":\"2026-12-21T04:50:46.420531+00:00\",\"updated_at\":\"2026-12-21T04:50:46.420535+00:00\"},{\"id\":\"553d926e-6f7f-4087-a512-b7c601b08490\",\"name\":\"career-workbench-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\career-workbench-p31-dbb373\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/evidence?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"24c60e3b-0d6d-4314-9f97-2996d2e1f9b4\",\"project_id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"repository_id\":null,\"snapshot_id\":null,\"commit_sha\":null,\"source_type\":\"agent_reported\",\"evidence_type\":\"review\",\"title\":\"Agent 静态检查报告\",\"description\":\"内部 Agent 通道（无公开 HTTP 端点）\",\"source_reference\":\"8fd4c91b-60cd-4dba-9905-a9efc16b5376\",\"locator_json\":{\"agent_name\":\"fixture-agent\",\"size_bytes\":86,\"storage_id\":\"8fd4c91b-60cd-4dba-9905-a9efc16b5376\",\"agent_run_id\":\"e2e-run-001\",\"content_hash\":"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/audits?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"bcb8d3d4-0ca9-4933-bc3b-9bdcbe4825a5\",\"project_id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"version_number\":3,\"parent_audit_id\":\"dca38f0d-7728-4a6d-a8a8-60f13b6ed4db\",\"status\":\"review_required\",\"provider_name\":\"fixture\",\"provider_version\":\"fixture-1.0.0\",\"template_version\":\"p2-audit-template-1.0.0\",\"input_manifest_json\":{\"project_id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"evidence_ids\":[\"048b9e75-39cc-4a4a-b8cc-701c64c30603\",\"21127497-4af0-4673-8575-60fd6a183e00\",\"24c60e3b-0d6d-"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/contributions?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"41861b58-188a-405b-9f7d-010498ac4dd5\",\"project_id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"version_number\":2,\"parent_contribution_id\":\"935fb09d-db1d-4d28-a936-0fa15e7d7363\",\"responsibility_area\":\"后端 API 与证据存储（最终版）\",\"claimed_tasks\":[\"实现 P2-T2..T5 API\",\"编写集成测试\",\"完成端到端验收\"],\"claimed_design_decisions\":[\"选择元数据快照与派生配额\",\"Dossier 确定性截断\"],\"claimed_implementation\":[\"FastAPI 端点与受控上传存储\",\"Workspace UI\"],\"claimed_testing\":[\"pytest 全量回归\",\"E2E 验收脚本\"],\"claimed_reviews\":[\"代码评审与修复\"],\"ai_assistance_"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/evidence?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"24c60e3b-0d6d-4314-9f97-2996d2e1f9b4\",\"project_id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"repository_id\":null,\"snapshot_id\":null,\"commit_sha\":null,\"source_type\":\"agent_reported\",\"evidence_type\":\"review\",\"title\":\"Agent 静态检查报告\",\"description\":\"内部 Agent 通道（无公开 HTTP 端点）\",\"source_reference\":\"8fd4c91b-60cd-4dba-9905-a9efc16b5376\",\"locator_json\":{\"agent_name\":\"fixture-agent\",\"size_bytes\":86,\"storage_id\":\"8fd4c91b-60cd-4dba-9905-a9efc16b5376\",\"agent_run_id\":\"e2e-run-001\",\"content_hash\":"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects/c9527b1a-00f8-45e3-aef8-41c7328d370e/dossier",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"project\":{\"id\":\"c9527b1a-00f8-45e3-aef8-41c7328d370e\",\"name\":\"求职竞争力工作台 · P2 演示\",\"goal\":\"以可追溯证据构建工程实践档案\",\"description\":\"合成数据 P2-T2..T6 端到端验收项目\",\"tech_stack\":[\"TypeScript\",\"FastAPI\",\"PostgreSQL\"],\"status\":\"active\",\"created_at\":\"2026-12-21T04:50:46.352235+00:00\",\"updated_at\":\"2026-12-21T04:50:46.352241+00:00\"},\"repositories\":[{\"id\":\"553d926e-6f7f-4087-a512-b7c601b08490\",\"name\":\"career-workbench-p31-dbb373\",\"path_normalized\":\"D:\\\\Project\\\\AI Career Workbench\\\\.scratch\\\\e2e_ws3\\\\career-workbench-p3"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/health",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"status\":\"ok\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/projects?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"43683643-0a44-4352-b733-0ca5b8bb6fe3\",\"name\":\"归档只读校验项目\",\"goal\":null,\"description\":null,\"tech_stack\":[],\"status\":\"archived\",\"created_at\":\"2026-12-21T04:50:48.142499+00:00\",\"updated_at\":\"2026-12-21T04:50:48.161598+00:00\"},{\"id\":\"2d01271e-adde-4602-91fd-b842ee62b097\",\"name\":\"校园二手交易平台\",\"goal\":\"共享仓库的多项目隔离验证\",\"description\":\"第二个合成项目，共享 career-workbench 仓库\",\"tech_stack\":[\"Python\",\"FastAPI\"],\"status\":\"active\",\"created_at\":\"2026-12-21T04:50:46.373280+00:00\",\"updated_at\":\"2026-12-21T04:50:"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/health/db",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"status\":\"ok\",\"database\":\"ok\"}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"3bd45b99-c9a4-4455-bc4f-23a43e79eca0\",\"title\":\"P3.1 UI 新建画像\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:51:33.146996+00:00\",\"updated_at\":\"2026-12-21T04:51:33.146996+00:00\"},{\"id\":\"28b91640-4c28-4d6c-ae10-427702448755\",\"title\":\"P3.1 联调档案\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:50:48.227554+00:00\",\"updated_at\":\"2026-12-21T04:50:48.310076+00:00\"}],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/career-profiles/3bd45b99-c9a4-4455-bc4f-23a43e79eca0/revisions?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"f8fab55b-09be-4d25-be08-8fdd964bb36d\",\"skill_key\":\"agent_engineering.tool_use\",\"name\":\"工具调用\",\"description\":\"为模型设计工具接口与可靠的工具调用流程\",\"category\":\"agent_engineering\",\"aliases\":[\"Tool Use\",\"Function Calling\"],\"taxonomy_version\":\"1.0\",\"origin\":\"seed\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:45:42.513206+00:00\",\"updated_at\":\"2026-12-21T04:45:42.513206+00:00\"},{\"id\":\"cea11343-71b9-4e87-85d1-21be3d842d49\",\"skill_key\":\"agent_engineering.workflow_design\",\"name\":\"Agent 工作流设计\",\"descriptio"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/skills?limit=200&q=e2e.p31.skill_mxwssakq",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"5ee38a00-47bb-46bc-b314-370215442788\",\"skill_key\":\"e2e.p31.skill_mxwssakq\",\"name\":\"P3.1 联调技能 mxwssakq\",\"description\":\"UI 联调创建\",\"category\":\"programming\",\"aliases\":[],\"taxonomy_version\":\"1.0\",\"origin\":\"user_created\",\"status\":\"active\",\"created_at\":\"2026-12-21T04:51:34.190345+00:00\",\"updated_at\":\"2026-12-21T04:51:34.852686+00:00\"}],\"limit\":200,\"offset\":0}"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"confirmed\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d3\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/recommendations?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"92a994d0-c2e3-4500-9654-57c4c5da487f\",\"item_id\":\"307e3576-3996-419f-9bed-a58ed18d0fed\",\"requirement_id\":\"e691d2d8-b600-48f3-9bfd-c16c6d851a85\",\"target_skill_id\":null,\"recommendation_kind\":\"complete_skill_mapping\",\"reason_code\":\"requirement_unresolved\",\"priority\":\"low\",\"rule_version\":\"m3-rules-1.0\"},{\"id\":\"a751880d-084e-4b03-9533-81a092c13069\",\"item_id\":\"efde7c0a-55d1-4c03-a34f-8aebe733e48d\",\"requirement_id\":\"248a405e-1f95-4f40-8daf-147cb58b2de5\",\"target_skill_id\":null,\"recommend"
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded/items?limit=200",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"items\":[{\"id\":\"e566a243-6dd0-42b6-ba51-5f18b471d9a4\",\"requirement_id\":\"df5bddfa-6299-4c32-987a-f110210a4e8a\",\"target_skill_id\":\"0ed6d926-5554-4fa0-be51-1b29beafd65e\",\"item_kind\":\"no_gap\",\"requirement_type\":\"required\",\"importance\":\"high\",\"required_theory_level\":3,\"required_practice_level\":3,\"profile_skill_id\":\"1bf8f7a0-a8a1-432a-b68f-4e555a3bce34\",\"mapping_resolution_status\":\"matched\",\"level_evaluation\":{\"theory\":{\"status\":\"met\",\"candidates\":[{\"level\":null,\"source\":\"manual_review\"},{\"level\":3,\""
+  },
+  {
+    "method": "GET",
+    "url": "http://127.0.0.1:8000/api/v1/gap-analyses/9ef355eb-0428-42a4-9b24-6c55e55d1ded?include_freshness=true",
+    "status": 200,
+    "mime": "application/json",
+    "bodyPreview": "{\"analysis\":{\"id\":\"9ef355eb-0428-42a4-9b24-6c55e55d1ded\",\"career_profile_revision_id\":\"67d68174-b7f0-4120-b34b-8fa46a1a1e65\",\"job_revision_id\":\"3873528c-bfe0-4eef-9fb3-59d64e80cb96\",\"jd_analysis_id\":\"bde870e9-1697-4390-bb7e-ed814539e504\",\"mapping_set_id\":\"79dfe534-4208-4c28-9bbe-5f23d86e13bb\",\"version\":3,\"status\":\"confirmed\",\"rule_version\":\"m3-rules-1.0\",\"gap_consumer_version\":\"m3-input.v1\",\"requirement_count\":6,\"input_fingerprint\":\"b31d8c1e5c4fe120fda4abcddf5aa6ac68285a05ef444c31ccdf520a0afda4d"
+  }
+]

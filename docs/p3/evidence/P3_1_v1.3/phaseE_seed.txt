@@ -1,0 +1,17 @@
+[2026-12-21T04:54:11.187293+00:00] PASS discover: 20 candidates, truncated=False, scan_complete=True
+[2026-12-21T04:54:11.434792+00:00] PASS multiple projects + shared repository association (project1: 2 repos, project2: 1 shared repo)
+[2026-12-21T04:54:11.919945+00:00] PASS snapshot import: repo1 commit=68a67c79d6e6 entries=7 metadata_bytes=683 status=available/verified; repo2 commit=433b3c8a13b1 entries=2
+[2026-12-21T04:54:12.393243+00:00] PASS HEAD advance: new HEAD=cf032f7a0474; snapshot1 unchanged (commit=68a67c79d6e6, entries=7, bytes=683); re-import -> 200 same id
+[2026-12-21T04:54:12.623764+00:00] PASS evidence public: 9 declarations + upload stored_id=a4e202a2-b2a1-40d6-9f28-4735cbe71c2b bytes=71
+[2026-12-21T04:54:12.752316+00:00] PASS evidence provenance: total=13 counts={'agent_reported': 1, 'system_verified': 1, 'git_metadata': 1, 'user_uploaded': 1, 'user_declared': 9}
+[2026-12-21T04:54:12.958547+00:00] PASS audit: v1=superseded v2=confirmed (latest confirmed) v3=review_required(unconfirmed); output fields=12 links=14 roles=['context', 'supports'] fingerprint=a556d3e5dd31
+[2026-12-21T04:54:13.011413+00:00] PASS contribution: v1=6002b472-3451-40c4-ab5e-46cbd2a0f324 v2=fe05f267-0a9f-4c9e-90bf-188fdf20e26b related=4
+[2026-12-21T04:54:13.053777+00:00] PASS dossier: partitions=project,repositories,snapshots,evidence,audit,contributions,truncation evidence_total=13 source_counts={'git_metadata': 1, 'user_uploaded': 1, 'user_declared': 9, 'agent_reported': 1, 'system_verified': 1} repos=2 audit_history=3 contribution_history=2
+[2026-12-21T04:54:13.129300+00:00] PASS unlink: project2 unlinked; repository + snapshot history preserved; project1 intact; re-linked for demo
+[2026-12-21T04:54:13.204230+00:00] PASS security/negative: archived write 409; no public agent-reports route; rejected_binary; missing key 400
+[2026-12-21T04:54:13.345590+00:00] PASS P3 M1: profile=82622bee-c2c0-42be-840b-251fdc20bd25 revision=547da20d-0379-432e-873c-2dba0c4b899b status=confirmed
+[2026-12-21T04:54:13.374309+00:00] PASS P3 synthetic JD analysis: 4a35eb28-ab11-4dcf-8ada-06aacc9cacbd
+[2026-12-21T04:54:13.527354+00:00] PASS P3 M2: set=c4276e6d-75bc-4a41-9edc-ef38794257f8 confirmed_status=active draft=050e6404-0195-4caa-a064-27926526d359
+[2026-12-21T04:54:13.757986+00:00] PASS P3 M3: gap=53391467-516a-4f34-ba59-71bad918694b confirmed=confirmed draft=6d7083be-4dcd-45b2-94a8-9a5e72ab369c
+E2E ALL PASSED
+EXIT=0

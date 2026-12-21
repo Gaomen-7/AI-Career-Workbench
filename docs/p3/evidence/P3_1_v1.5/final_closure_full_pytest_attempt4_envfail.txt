@@ -1,0 +1,90 @@
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 55%]
+........................................................................ [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 83%]
+................................................................F....... [ 92%]
+.......................................................                  [100%]
+================================== FAILURES ===================================
+_ TestOrphanTempQuotaAndCrossProcess.test_killed_process_releases_reservation_and_capacity _
+
+self = <tests.test_remediation_uploads.TestOrphanTempQuotaAndCrossProcess object at 0x000001F5BD36ED70>
+workspace = WindowsPath('D:/Project/AI Career Workbench/.scratch/bt_v15_final4/test_killed_process_releases_r0/workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/.scratch/bt_v15_final4/test_killed_process_releases_r0/uploads')
+
+    def test_killed_process_releases_reservation_and_capacity(
+        self, workspace: Path, upload_root: Path
+    ) -> None:
+        max_file = 1024
+        settings = Settings(
+            _env_file=None,
+            p2_workspace_root=str(workspace),
+            p2_upload_root=str(upload_root),
+            p2_upload_max_file_bytes=max_file,
+            p2_upload_max_total_bytes=max_file,
+        )
+        proc = subprocess.Popen(
+            [sys.executable, "-c", CRASH_WORKER, str(workspace), str(upload_root)],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+        )
+        assert proc.stdout is not None
+        line = proc.stdout.readline()
+        assert "READY" in line, line
+        proc.kill()
+        proc.wait(timeout=30)
+>       reservation = reserve_capacity(settings, upload_root, str(uuid4()), str(uuid4()))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_remediation_uploads.py:632: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+settings = Settings(database_url='postgresql+psycopg://workbench:change_me_local_only@127.0.0.1:5432/workbench', test_database_ur...pload_max_file_bytes=1024, p2_upload_max_total_bytes=1024, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/.scratch/bt_v15_final4/test_killed_process_releases_r0/uploads')
+upload_id = '22b07cd0-dc98-4bf0-82a6-576b636ea983'
+storage_id = '4d2b28c4-70ae-4eef-8d4a-d8224c1b2b5b'
+
+    def reserve_capacity(
+        settings: Settings, upload_root: Path, upload_id: str, storage_id: str
+    ) -> Reservation:
+        """Atomic admission under quota.lock using filesystem-derived usage."""
+        state = ensure_state_dirs(upload_root)
+        quota_path = state / "quota.lock"
+        _assert_safe_under(upload_root, quota_path)
+        quota = OSFileLock(quota_path)
+        if not quota.acquire(blocking=True):
+            raise UploadStorageUnavailableError()
+        try:
+            committed, reserved = _derive_usage_locked(upload_root, settings.p2_upload_max_file_bytes)
+            _write_usage_best_effort(state, committed)
+            if (
+                committed + reserved + settings.p2_upload_max_file_bytes
+                > settings.p2_upload_max_total_bytes
+            ):
+>               raise UploadStorageFullError()
+E               app.services.upload_storage.UploadStorageFullError: Upload storage quota exceeded
+
+app\services\upload_storage.py:493: UploadStorageFullError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\Project\AI Career Workbench\apps\api\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_d05_g02.py::test_d05_g02_c01_concurrent_generate_and_confirm_no_half_products
+  D:\Project\AI Career Workbench\apps\api\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'Idempotency-Key' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+    warnings.warn(
+
+tests/test_p3_profiles_api.py::test_m1_concurrent_same_key_create_and_confirm
+  D:\Project\AI Career Workbench\apps\api\.venv\Lib\site-packages\pydantic\_internal\_generate_schema.py:2422: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'limit' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: D:\Project\AI Career Workbench\docs\p3\evidence\P3_1_v1.5\final_closure_junit.xml -
+=========================== short test summary info ===========================
+FAILED tests/test_remediation_uploads.py::TestOrphanTempQuotaAndCrossProcess::test_killed_process_releases_reservation_and_capacity
+1 failed, 774 passed, 3 warnings in 204.93s (0:03:24)

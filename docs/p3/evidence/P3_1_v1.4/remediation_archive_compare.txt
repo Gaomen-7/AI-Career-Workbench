@@ -1,0 +1,10 @@
+# v1.4 归档前后哈希比较
+
+- before lines: 126; after lines: 126
+- sorted list equal: True
+- changed: 0; added: 0; removed: 0
+- before file sha256: 7c75818408eb796cac36ecbfe334d08990fde7c41710049829cffaa26690cf6e
+- after file sha256: 2eb83be984726d08ed036b7ac505b70e32ead9020f834d0b32e6ff3deb5b87f9
+
+比较范围：docs/p3/evidence/P3_1_v1.2/** 与 docs/p3/evidence/P3_1_v1.3/** 全部文件（126 个）。
+结论：零漂移（sorted 列表逐行一致）；历史 16 FAIL 与首轮 E2E FAIL 均在原处保留。

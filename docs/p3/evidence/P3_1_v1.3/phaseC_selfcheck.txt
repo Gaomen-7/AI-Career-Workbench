@@ -1,0 +1,9 @@
+P3.1 阶段 C 自检（2026-12-21）
+mapping_rows=137
+mapping_unique_ids=137
+mapping_status={"PASS":135,"BLOCKED":2}
+coverage_rows=118
+coverage_check=true
+id_logs_total=324
+phaseC_rerun_exit=0; phaseC_inherited_exit=0
+checks=PASS

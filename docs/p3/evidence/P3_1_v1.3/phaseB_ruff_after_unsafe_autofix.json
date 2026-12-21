@@ -1,0 +1,2016 @@
+[
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 187,
+      "row": 28
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\d05_web.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 28
+    },
+    "message": "Line too long (186 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 32
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\d05_web.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 32
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 33
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\d05_web.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 33
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 131,
+      "row": 40
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\d05_web.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 40
+    },
+    "message": "Line too long (130 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 124,
+      "row": 49
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\d05_web.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 49
+    },
+    "message": "Line too long (123 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 122,
+      "row": 53
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\d05_web.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 53
+    },
+    "message": "Line too long (121 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 54
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\d05_web.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 54
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 60,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 111,
+      "row": 595
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 595
+    },
+    "message": "Line too long (110 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 595,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 146,
+      "row": 614
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 614
+    },
+    "message": "Line too long (145 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 614,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 622
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 622
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 622,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 713
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 713
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 713,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 117,
+      "row": 358
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 358
+    },
+    "message": "Line too long (116 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 358,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 484
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 484
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 484,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 127,
+      "row": 494
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 494
+    },
+    "message": "Line too long (126 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 494,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 122,
+      "row": 509
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 509
+    },
+    "message": "Line too long (121 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 509,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 522
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 522
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 522,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 119,
+      "row": 660
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 660
+    },
+    "message": "Line too long (118 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 660,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 140,
+      "row": 696
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 696
+    },
+    "message": "Line too long (139 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 696,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 711
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 711
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 711,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 871
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 871
+    },
+    "message": "Line too long (104 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 871,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 136,
+      "row": 893
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 893
+    },
+    "message": "Line too long (135 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 893,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 125,
+      "row": 1038
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1038
+    },
+    "message": "Line too long (124 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1038,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 298,
+      "row": 1277
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1277
+    },
+    "message": "Line too long (297 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1277,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 172,
+      "row": 1278
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1278
+    },
+    "message": "Line too long (171 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1278,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 1334
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1334
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1334,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 130,
+      "row": 1371
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1371
+    },
+    "message": "Line too long (129 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1371,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 137,
+      "row": 1385
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1385
+    },
+    "message": "Line too long (136 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1385,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 111,
+      "row": 1396
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1396
+    },
+    "message": "Line too long (110 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1396,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 1440
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1440
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1440,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 1479
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g02.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1479
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1479,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 130,
+      "row": 841
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 841
+    },
+    "message": "Line too long (129 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 841,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 129,
+      "row": 846
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 846
+    },
+    "message": "Line too long (128 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 846,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 155,
+      "row": 852
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 852
+    },
+    "message": "Line too long (154 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 852,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 123,
+      "row": 1064
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1064
+    },
+    "message": "Line too long (122 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1064,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 1145
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1145
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1145,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 190,
+      "row": 1203
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1203
+    },
+    "message": "Line too long (189 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1203,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 130,
+      "row": 1223
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1223
+    },
+    "message": "Line too long (129 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1223,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 140,
+      "row": 1285
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1285
+    },
+    "message": "Line too long (139 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1285,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 132,
+      "row": 1315
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1315
+    },
+    "message": "Line too long (131 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1315,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 1325
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1325
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1325,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 127,
+      "row": 1525
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1525
+    },
+    "message": "Line too long (126 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1525,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 1588
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1588
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1588,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 120,
+      "row": 1664
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1664
+    },
+    "message": "Line too long (119 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1664,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 1887
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1887
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1887,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 202,
+      "row": 1894
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1894
+    },
+    "message": "Line too long (201 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1894,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 130,
+      "row": 1903
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1903
+    },
+    "message": "Line too long (129 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1903,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 155,
+      "row": 1911
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1911
+    },
+    "message": "Line too long (154 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1911,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 111,
+      "row": 1940
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1940
+    },
+    "message": "Line too long (110 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1940,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 130,
+      "row": 1956
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1956
+    },
+    "message": "Line too long (129 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1956,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 122,
+      "row": 1967
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1967
+    },
+    "message": "Line too long (121 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1967,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 136,
+      "row": 1989
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1989
+    },
+    "message": "Line too long (135 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1989,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "B023",
+    "end_location": {
+      "column": 47,
+      "row": 2020
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 41,
+      "row": 2020
+    },
+    "message": "Function definition does not bind loop variable `set_id`",
+    "name": "function-uses-loop-variable",
+    "noqa_row": 2020,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-uses-loop-variable"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 129,
+      "row": 2038
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2038
+    },
+    "message": "Line too long (128 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2038,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 142,
+      "row": 2045
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2045
+    },
+    "message": "Line too long (141 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2045,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "B023",
+    "end_location": {
+      "column": 44,
+      "row": 2056
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 41,
+      "row": 2056
+    },
+    "message": "Function definition does not bind loop variable `gid`",
+    "name": "function-uses-loop-variable",
+    "noqa_row": 2056,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-uses-loop-variable"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 106,
+      "row": 2068
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2068
+    },
+    "message": "Line too long (105 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2068,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 113,
+      "row": 2071
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2071
+    },
+    "message": "Line too long (112 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2071,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "B023",
+    "end_location": {
+      "column": 64,
+      "row": 2223
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 56,
+      "row": 2223
+    },
+    "message": "Function definition does not bind loop variable `round_no`",
+    "name": "function-uses-loop-variable",
+    "noqa_row": 2223,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-uses-loop-variable"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 153,
+      "row": 2241
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2241
+    },
+    "message": "Line too long (152 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2241,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 2249
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2249
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2249,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 121,
+      "row": 2338
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2338
+    },
+    "message": "Line too long (120 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2338,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 2363
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2363
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2363,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 2383
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2383
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2383,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 2396
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2396
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2396,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 2424
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g03.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 2424
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 2424,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 208
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 208
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 208,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 796
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 796
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 796,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 131,
+      "row": 975
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 975
+    },
+    "message": "Line too long (130 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 975,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 118,
+      "row": 1008
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1008
+    },
+    "message": "Line too long (117 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1008,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 127,
+      "row": 1053
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1053
+    },
+    "message": "Line too long (126 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1053,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 1346
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1346
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1346,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 135,
+      "row": 1406
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1406
+    },
+    "message": "Line too long (134 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1406,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 126,
+      "row": 1444
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1444
+    },
+    "message": "Line too long (125 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1444,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 109,
+      "row": 1479
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1479
+    },
+    "message": "Line too long (108 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1479,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 1508
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1508
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1508,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 134,
+      "row": 1525
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1525
+    },
+    "message": "Line too long (133 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1525,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 108,
+      "row": 1539
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1539
+    },
+    "message": "Line too long (107 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1539,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 197,
+      "row": 1573
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1573
+    },
+    "message": "Line too long (196 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1573,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 120,
+      "row": 1581
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1581
+    },
+    "message": "Line too long (119 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1581,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 144,
+      "row": 1588
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1588
+    },
+    "message": "Line too long (143 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1588,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 120,
+      "row": 1836
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g04.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1836
+    },
+    "message": "Line too long (119 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1836,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 109,
+      "row": 373
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g05.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 373
+    },
+    "message": "Line too long (108 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 373,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 195,
+      "row": 401
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g05.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 401
+    },
+    "message": "Line too long (194 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 401,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 195,
+      "row": 440
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g05.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 440
+    },
+    "message": "Line too long (194 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 440,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 135,
+      "row": 708
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g05.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 708
+    },
+    "message": "Line too long (134 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 708,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 139,
+      "row": 860
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g05.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 860
+    },
+    "message": "Line too long (138 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 860,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 142,
+      "row": 868
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g05.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 868
+    },
+    "message": "Line too long (141 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 868,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 905
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g05.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 905
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 905,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 908
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g05.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 908
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 908,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 107,
+      "row": 251
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g06.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 251
+    },
+    "message": "Line too long (106 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 251,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 131,
+      "row": 406
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g06.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 406
+    },
+    "message": "Line too long (130 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 406,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 134,
+      "row": 413
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g06.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 413
+    },
+    "message": "Line too long (133 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 413,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 127,
+      "row": 486
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g06.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 486
+    },
+    "message": "Line too long (126 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 486,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 110,
+      "row": 631
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g06.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 631
+    },
+    "message": "Line too long (109 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 631,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 111,
+      "row": 661
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g06.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 661
+    },
+    "message": "Line too long (110 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 661,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 131,
+      "row": 689
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g06.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 689
+    },
+    "message": "Line too long (130 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 689,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 1
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1
+    },
+    "message": "Line too long (104 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 115,
+      "row": 101
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 101
+    },
+    "message": "Line too long (114 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 101,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 112,
+      "row": 228
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 228
+    },
+    "message": "Line too long (111 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 228,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 123,
+      "row": 321
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 321
+    },
+    "message": "Line too long (122 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 321,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 128,
+      "row": 1442
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1442
+    },
+    "message": "Line too long (127 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1442,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 1465
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1465
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1465,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 1513
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1513
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1513,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 134,
+      "row": 1516
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1516
+    },
+    "message": "Line too long (133 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1516,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 1555
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1555
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1555,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 189,
+      "row": 1575
+    },
+    "filename": "D:\\Project\\AI Career Workbench\\apps\\api\\tests\\test_d05_g07_n01.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 1575
+    },
+    "message": "Line too long (188 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 1575,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  }
+]

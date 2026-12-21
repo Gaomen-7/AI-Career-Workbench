@@ -1,0 +1,10 @@
+python=Python 3.13.16
+pytest 8.4.2
+node=v26.15.0
+npm=12.2.3
+ruff 0.17.7
+mypy 2.4.1 (compiled: yes)
+requirements_lock_sha256=19c8e87ada8263496218972beecf02298dd38909b10f1cd94a6653f93b919aef
+package_lock_sha256=3eb5eafc0610a57f11b649b233de50ff655bd32de9c03e7e5e97e7c74cbea219
+requirements_lock_lines=43
+package_lock_lines=6260

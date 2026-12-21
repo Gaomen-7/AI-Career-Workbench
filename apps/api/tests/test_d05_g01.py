@@ -30,7 +30,7 @@ from tests.d05_support import (
     rpc,
 )
 from tests.test_migration_0002 import ensure_test_database, upgrade_head_guarded
-from tests.test_p3_gap_api import _create_active_mapping, _create_analysis, _mapping_specs
+from tests.test_p3_gap_api import _create_active_mapping
 from tests.test_p3_profiles_api import _insert_skill, _revision_body
 
 pytestmark = pytest.mark.integration
@@ -62,7 +62,9 @@ def _owner(tag: str = "owner") -> str:
     return f"d05-{tag}-{uuid.uuid4().hex[:12]}"
 
 
-def _create_profile(client: TestClient, title: str = "D05 Profile", key: str | None = None) -> dict[str, Any]:
+def _create_profile(
+    client: TestClient, title: str = "D05 Profile", key: str | None = None
+) -> dict[str, Any]:
     resp = client.post(
         "/api/v1/career-profiles",
         json={"title": title},
@@ -108,7 +110,9 @@ def _gap(client: TestClient, revision_id: str, analysis_id: str, key: str | None
     )
 
 
-def test_d05_g01_p01_owner_config_written_on_create(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_d05_g01_p01_owner_config_written_on_create(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.delenv("P3_OWNER_ID", raising=False)
     owner = _owner("p01")
     with d05_client(engine, owner) as client:
@@ -198,6 +202,7 @@ def test_d05_g01_p03_two_owners_scope_and_shared_catalog(engine: Engine) -> None
         b_profiles = {i["id"] for i in cb.get("/api/v1/career-profiles?limit=200").json()["items"]}
         assert pa["id"] in a_profiles and pb["id"] not in a_profiles
         assert pb["id"] in b_profiles and pa["id"] not in b_profiles
+
         def _all_skill_ids(c: TestClient) -> set[str]:
             ids: set[str] = set()
             offset = 0
@@ -331,13 +336,16 @@ def test_d05_g01_n01_owner_fields_never_accepted_as_scope(engine: Engine) -> Non
             json=_revision_body(skill_ids=[str(uuid.uuid4())]),
             headers={"Idempotency-Key": new_key()},
         )
-        b_path = expect_error(pth, 422, "validation_error")
+        expect_error(pth, 422, "validation_error")
         assert db_scalar(engine, "SELECT count(*) FROM career_profile_revisions") == revisions0
         note("body_extra_codes", expected)
         note("query_status", q.status_code)
         note("header_created_owner", owner)
         note("path_status", pth.status_code)
-        note("query_header_interpretation", "D05 7.2: undeclared query params ignored; owner never overridden")
+        note(
+            "query_header_interpretation",
+            "D05 7.2: undeclared query params ignored; owner never overridden",
+        )
 
 
 def test_d05_g01_n02_cross_owner_m1_m3_uniform_404(engine: Engine) -> None:
@@ -349,7 +357,9 @@ def test_d05_g01_n02_cross_owner_m1_m3_uniform_404(engine: Engine) -> None:
         ra = ra_resp.json()
         analysis_id, _ = _create_active_mapping(ca, engine)
         codes: dict[str, str] = {}
-        codes["get_profile"] = expect_error(cb.get(f"/api/v1/career-profiles/{pa['id']}"), 404, "career_profile_not_found")["code"]
+        codes["get_profile"] = expect_error(
+            cb.get(f"/api/v1/career-profiles/{pa['id']}"), 404, "career_profile_not_found"
+        )["code"]
         codes["patch_profile"] = expect_error(
             cb.patch(
                 f"/api/v1/career-profiles/{pa['id']}",
@@ -359,7 +369,9 @@ def test_d05_g01_n02_cross_owner_m1_m3_uniform_404(engine: Engine) -> None:
             404,
             "career_profile_not_found",
         )["code"]
-        codes["list_revisions"] = expect_error(cb.get(f"/api/v1/career-profiles/{pa['id']}/revisions"), 404, "career_profile_not_found")["code"]
+        codes["list_revisions"] = expect_error(
+            cb.get(f"/api/v1/career-profiles/{pa['id']}/revisions"), 404, "career_profile_not_found"
+        )["code"]
         codes["create_revision"] = expect_error(
             _create_revision(
                 cb, engine, pa["id"], body=_revision_body(skill_ids=[str(uuid.uuid4())])
@@ -367,22 +379,53 @@ def test_d05_g01_n02_cross_owner_m1_m3_uniform_404(engine: Engine) -> None:
             404,
             "career_profile_not_found",
         )["code"]
-        codes["get_revision"] = expect_error(cb.get(f"/api/v1/career-profile-revisions/{ra['id']}"), 404, "profile_revision_not_found")["code"]
-        codes["confirm_revision"] = expect_error(_confirm(cb, ra["id"]), 404, "profile_revision_not_found")["code"]
+        codes["get_revision"] = expect_error(
+            cb.get(f"/api/v1/career-profile-revisions/{ra['id']}"),
+            404,
+            "profile_revision_not_found",
+        )["code"]
+        codes["confirm_revision"] = expect_error(
+            _confirm(cb, ra["id"]), 404, "profile_revision_not_found"
+        )["code"]
         assert _confirm(ca, ra["id"]).status_code == 200
         gap_resp = _gap(ca, ra["id"], analysis_id)
         assert gap_resp.status_code == 201, gap_resp.text
         gid = gap_resp.json()["id"]
-        codes["get_gap"] = expect_error(cb.get(f"/api/v1/gap-analyses/{gid}"), 404, "gap_analysis_not_found")["code"]
-        codes["get_items"] = expect_error(cb.get(f"/api/v1/gap-analyses/{gid}/items"), 404, "gap_analysis_not_found")["code"]
-        codes["get_recommendations"] = expect_error(cb.get(f"/api/v1/gap-analyses/{gid}/recommendations"), 404, "gap_analysis_not_found")["code"]
-        codes["get_snapshot"] = expect_error(cb.get(f"/api/v1/gap-analyses/{gid}/snapshot"), 404, "gap_analysis_not_found")["code"]
-        codes["confirm_gap"] = expect_error(cb.post(f"/api/v1/gap-analyses/{gid}/confirm", json={}, headers={"Idempotency-Key": new_key()}), 404, "gap_analysis_not_found")["code"]
+        codes["get_gap"] = expect_error(
+            cb.get(f"/api/v1/gap-analyses/{gid}"), 404, "gap_analysis_not_found"
+        )["code"]
+        codes["get_items"] = expect_error(
+            cb.get(f"/api/v1/gap-analyses/{gid}/items"), 404, "gap_analysis_not_found"
+        )["code"]
+        codes["get_recommendations"] = expect_error(
+            cb.get(f"/api/v1/gap-analyses/{gid}/recommendations"), 404, "gap_analysis_not_found"
+        )["code"]
+        codes["get_snapshot"] = expect_error(
+            cb.get(f"/api/v1/gap-analyses/{gid}/snapshot"), 404, "gap_analysis_not_found"
+        )["code"]
+        codes["confirm_gap"] = expect_error(
+            cb.post(
+                f"/api/v1/gap-analyses/{gid}/confirm",
+                json={},
+                headers={"Idempotency-Key": new_key()},
+            ),
+            404,
+            "gap_analysis_not_found",
+        )["code"]
         # B data unchanged / no cross writes
-        row = db_row(engine, "SELECT title, status, updated_at FROM career_profiles WHERE id = :id", id=uuid.UUID(pa["id"]))
+        row = db_row(
+            engine,
+            "SELECT title, status, updated_at FROM career_profiles WHERE id = :id",
+            id=uuid.UUID(pa["id"]),
+        )
         assert row.title == "N02 A profile SECRET-A-TITLE" and row.status == "active"
-        assert db_scalar(engine, "SELECT status FROM gap_analyses WHERE id = :id", id=uuid.UUID(gid)) == "draft"
-        assert gid not in {i["id"] for i in cb.get("/api/v1/gap-analyses?limit=200").json()["items"]}
+        assert (
+            db_scalar(engine, "SELECT status FROM gap_analyses WHERE id = :id", id=uuid.UUID(gid))
+            == "draft"
+        )
+        assert gid not in {
+            i["id"] for i in cb.get("/api/v1/gap-analyses?limit=200").json()["items"]
+        }
         # A rows were not locked: A can still patch immediately.
         fresh = ca.get(f"/api/v1/career-profiles/{pa['id']}").json()
         upd = ca.patch(
@@ -423,7 +466,9 @@ def test_d05_g01_n03_lists_only_return_current_owner(engine: Engine) -> None:
         note("a_profiles", len(a_list), "b_profiles", len(b_list))
 
 
-def test_d05_g01_n04_no_owner_or_foreign_data_leak(engine: Engine, caplog: pytest.LogCaptureFixture) -> None:
+def test_d05_g01_n04_no_owner_or_foreign_data_leak(
+    engine: Engine, caplog: pytest.LogCaptureFixture
+) -> None:
     caplog.set_level(logging.DEBUG)
     owner = f"d05leakowner{uuid.uuid4().hex[:12]}"
     other_owner = _owner("n04other")
@@ -433,7 +478,11 @@ def test_d05_g01_n04_no_owner_or_foreign_data_leak(engine: Engine, caplog: pytes
     texts: list[str] = []
     bodies: list[dict[str, Any]] = []
     with d05_client(engine, owner) as client:
-        r = client.post("/api/v1/career-profiles", json={"title": "N04 own"}, headers={"Idempotency-Key": new_key()})
+        r = client.post(
+            "/api/v1/career-profiles",
+            json={"title": "N04 own"},
+            headers={"Idempotency-Key": new_key()},
+        )
         assert r.status_code == 201
         p = r.json()
         texts.append(r.text)
@@ -456,10 +505,14 @@ def test_d05_g01_n04_no_owner_or_foreign_data_leak(engine: Engine, caplog: pytes
         err404 = client.get(f"/api/v1/career-profiles/{other_profile['id']}")
         texts.append(err404.text)
         bodies.append(rpc(err404))
-        err422 = client.post("/api/v1/career-profiles", json={"title": ""}, headers={"Idempotency-Key": new_key()})
+        err422 = client.post(
+            "/api/v1/career-profiles", json={"title": ""}, headers={"Idempotency-Key": new_key()}
+        )
         texts.append(err422.text)
         bodies.append(rpc(err422))
-        err_bad = client.post("/api/v1/career-profiles", json={"title": "x"}, headers={"Idempotency-Key": new_key()})
+        err_bad = client.post(
+            "/api/v1/career-profiles", json={"title": "x"}, headers={"Idempotency-Key": new_key()}
+        )
         # valid 201 is fine; skip
         texts.append(err_bad.text)
         bodies.append(rpc(err_bad))
@@ -539,7 +592,8 @@ def test_d05_g01_n07_cross_revision_and_cross_owner_m1_references(engine: Engine
         assert r2.status_code == 422, r2.text
         b2 = rpc(r2)
         assert b2["code"] in ("cross_revision_reference", "validation_error"), b2
-        # (3) Historical dirty data fixture: re-point an evidence row to another revision-owned education row.
+        # (3) Historical dirty data fixture: re-point an evidence row to another revision-owned
+        # education row.
         sk = _insert_skill(engine)
         rev1 = _create_revision(client, engine, p["id"], skill_ids=[sk])
         assert rev1.status_code == 201, rev1.text
@@ -555,9 +609,11 @@ def test_d05_g01_n07_cross_revision_and_cross_owner_m1_references(engine: Engine
         assert other_edu is not None
         with engine.begin() as conn:
             from sqlalchemy import text as _text
+
             conn.execute(
                 _text(
-                    "UPDATE career_skill_evidence SET education_record_id = :edu WHERE revision_id = :rev AND evidence_kind = 'education_record'"
+                    "UPDATE career_skill_evidence SET education_record_id = :edu WHERE revision_id "
+                    "= :rev AND evidence_kind = 'education_record'"
                 ),
                 {"edu": other_edu, "rev": uuid.UUID(rev1_id)},
             )
@@ -565,7 +621,8 @@ def test_d05_g01_n07_cross_revision_and_cross_owner_m1_references(engine: Engine
         dirty_body = rpc(dirty)
         note("dirty_fixture_status", dirty.status_code)
         note("dirty_fixture_code", dirty_body.get("code"))
-        # fail-closed: the Service must not serve a revision whose child references another revision.
+        # fail-closed: the Service must not serve a revision whose child references another
+        # revision.
         assert dirty.status_code >= 400, dirty_body
         assert dirty_body.get("code") in ("internal_error", "cross_revision_reference"), dirty_body
         note("public_id_extra", b1["code"], "unknown_ref", b2["code"])
@@ -584,16 +641,34 @@ def test_d05_g01_n08_owner_change_hides_old_data_until_restored(engine: Engine) 
         assert gr.status_code == 201, gr.text
         gid = gr.json()["id"]
     with d05_client(engine, owner_b) as cb:
-        assert expect_error(cb.get(f"/api/v1/career-profiles/{pa['id']}"), 404, "career_profile_not_found")
+        assert expect_error(
+            cb.get(f"/api/v1/career-profiles/{pa['id']}"), 404, "career_profile_not_found"
+        )
         assert expect_error(cb.get(f"/api/v1/gap-analyses/{gid}"), 404, "gap_analysis_not_found")
-        assert pa["id"] not in {i["id"] for i in cb.get("/api/v1/career-profiles?limit=200").json()["items"]}
-        assert gid not in {i["id"] for i in cb.get("/api/v1/gap-analyses?limit=200").json()["items"]}
-    assert db_scalar(engine, "SELECT owner_id FROM career_profiles WHERE id = :id", id=uuid.UUID(pa["id"])) == owner_a
-    assert db_scalar(engine, "SELECT owner_id FROM career_profiles WHERE id = :id", id=uuid.UUID(pa["id"])) != owner_b
+        assert pa["id"] not in {
+            i["id"] for i in cb.get("/api/v1/career-profiles?limit=200").json()["items"]
+        }
+        assert gid not in {
+            i["id"] for i in cb.get("/api/v1/gap-analyses?limit=200").json()["items"]
+        }
+    assert (
+        db_scalar(
+            engine, "SELECT owner_id FROM career_profiles WHERE id = :id", id=uuid.UUID(pa["id"])
+        )
+        == owner_a
+    )
+    assert (
+        db_scalar(
+            engine, "SELECT owner_id FROM career_profiles WHERE id = :id", id=uuid.UUID(pa["id"])
+        )
+        != owner_b
+    )
     with d05_client(engine, owner_a) as ca2:
         assert ca2.get(f"/api/v1/career-profiles/{pa['id']}").status_code == 200
         assert ca2.get(f"/api/v1/gap-analyses/{gid}").status_code == 200
-        assert pa["id"] in {i["id"] for i in ca2.get("/api/v1/career-profiles?limit=200").json()["items"]}
+        assert pa["id"] in {
+            i["id"] for i in ca2.get("/api/v1/career-profiles?limit=200").json()["items"]
+        }
     note("hidden_after_switch", True, "db_owner_unchanged", True, "readable_after_restore", True)
 
 
@@ -615,36 +690,58 @@ def test_d05_g01_b01_owner_length_and_unicode_boundaries(engine: Engine) -> None
     note("accepted_lengths", [len(o) for o in owners], "101_rejected", True)
 
 
-def test_d05_g01_b02_default_owner_value_and_no_backfill(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_d05_g01_b02_default_owner_value_and_no_backfill(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
     monkeypatch.delenv("P3_OWNER_ID", raising=False)
     settings = Settings(_env_file=None)
     assert settings.p3_owner_id == "local-workspace"
     explicit_other = _owner("b02other")
     with TestClient(create_app(settings=settings, engine=engine)) as default_client:
         p_default = _create_profile(default_client, "B02 default profile")
-        assert db_row(
-            engine,
-            "SELECT owner_id FROM career_profiles WHERE id = :id",
-            id=uuid.UUID(p_default["id"]),
-        ).owner_id == "local-workspace"
-        # Explicit same value reads the same data
-        with d05_client(engine, "local-workspace") as same:
-            same_ids = {i["id"] for i in same.get("/api/v1/career-profiles?limit=200").json()["items"]}
-            assert p_default["id"] in same_ids
-        # Explicit different value cannot see default owner rows and stores its own value (no backfill)
-        with d05_client(engine, explicit_other) as other:
-            other_ids = {i["id"] for i in other.get("/api/v1/career-profiles?limit=200").json()["items"]}
-            assert p_default["id"] not in other_ids
-            p_other = _create_profile(other, "B02 explicit other")
-            assert db_row(
+        assert (
+            db_row(
                 engine,
                 "SELECT owner_id FROM career_profiles WHERE id = :id",
-                id=uuid.UUID(p_other["id"]),
-            ).owner_id == explicit_other
+                id=uuid.UUID(p_default["id"]),
+            ).owner_id
+            == "local-workspace"
+        )
+        # Explicit same value reads the same data
+        with d05_client(engine, "local-workspace") as same:
+            same_ids = {
+                i["id"] for i in same.get("/api/v1/career-profiles?limit=200").json()["items"]
+            }
+            assert p_default["id"] in same_ids
+        # Explicit different value cannot see default owner rows and stores its own value (no
+        # backfill)
+        with d05_client(engine, explicit_other) as other:
+            other_ids = {
+                i["id"] for i in other.get("/api/v1/career-profiles?limit=200").json()["items"]
+            }
+            assert p_default["id"] not in other_ids
+            p_other = _create_profile(other, "B02 explicit other")
+            assert (
+                db_row(
+                    engine,
+                    "SELECT owner_id FROM career_profiles WHERE id = :id",
+                    id=uuid.UUID(p_other["id"]),
+                ).owner_id
+                == explicit_other
+            )
         # default owner list unaffected by explicit owner row
-        d_ids = {i["id"] for i in default_client.get("/api/v1/career-profiles?limit=200").json()["items"]}
+        d_ids = {
+            i["id"] for i in default_client.get("/api/v1/career-profiles?limit=200").json()["items"]
+        }
         assert p_default["id"] in d_ids
-        assert db_row(engine, "SELECT owner_id FROM career_profiles WHERE id = :id", id=uuid.UUID(p_default["id"])).owner_id == "local-workspace"
+        assert (
+            db_row(
+                engine,
+                "SELECT owner_id FROM career_profiles WHERE id = :id",
+                id=uuid.UUID(p_default["id"]),
+            ).owner_id
+            == "local-workspace"
+        )
     note("default_value", "local-workspace", "no_implicit_backfill", True)
 
 
@@ -653,6 +750,7 @@ def test_d05_g01_c01_concurrent_owners_isolated_without_blocking(engine: Engine)
     with d05_client(engine, owner_a) as ca:
         analysis_id, _ = _create_active_mapping(ca, engine)
     sk = _DEFAULT_SKILL[0]
+
     def worker(owner: str, tag: str) -> dict[str, Any]:
         with d05_client(engine, owner) as c:
             p = _create_profile(c, f"C01 {tag}")
@@ -663,9 +761,19 @@ def test_d05_g01_c01_concurrent_owners_isolated_without_blocking(engine: Engine)
             g = _gap(c, rid, analysis_id)
             assert g.status_code == 201, g.text
             gid = g.json()["id"]
-            own_profiles = {i["id"] for i in c.get("/api/v1/career-profiles?limit=200").json()["items"]}
+            own_profiles = {
+                i["id"] for i in c.get("/api/v1/career-profiles?limit=200").json()["items"]
+            }
             own_gaps = {i["id"] for i in c.get("/api/v1/gap-analyses?limit=200").json()["items"]}
-            return {"owner": owner, "profile": p["id"], "gap": gid, "rev": rid, "profiles": own_profiles, "gaps": own_gaps}
+            return {
+                "owner": owner,
+                "profile": p["id"],
+                "gap": gid,
+                "rev": rid,
+                "profiles": own_profiles,
+                "gaps": own_gaps,
+            }
+
     with ThreadPoolExecutor(max_workers=2) as pool:
         fa = pool.submit(worker, owner_a, "A")
         fb = pool.submit(worker, owner_b, "B")
@@ -674,12 +782,28 @@ def test_d05_g01_c01_concurrent_owners_isolated_without_blocking(engine: Engine)
     assert rb["profile"] in rb["profiles"] and ra["profile"] not in rb["profiles"]
     assert ra["gap"] in ra["gaps"] and rb["gap"] not in ra["gaps"]
     assert rb["gap"] in rb["gaps"] and ra["gap"] not in rb["gaps"]
-    assert db_scalar(engine, "SELECT owner_id FROM career_profiles WHERE id = :id", id=uuid.UUID(ra["profile"])) == owner_a
-    assert db_scalar(engine, "SELECT owner_id FROM career_profiles WHERE id = :id", id=uuid.UUID(rb["profile"])) == owner_b
+    assert (
+        db_scalar(
+            engine,
+            "SELECT owner_id FROM career_profiles WHERE id = :id",
+            id=uuid.UUID(ra["profile"]),
+        )
+        == owner_a
+    )
+    assert (
+        db_scalar(
+            engine,
+            "SELECT owner_id FROM career_profiles WHERE id = :id",
+            id=uuid.UUID(rb["profile"]),
+        )
+        == owner_b
+    )
     note("concurrent_owners_ok", True, "cross_visible", False)
 
 
-def test_d05_g01_c02_runtime_config_fixed_restart_switches_scope(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_d05_g01_c02_runtime_config_fixed_restart_switches_scope(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
     owner_a, owner_b = _owner("c02a"), _owner("c02b")
     monkeypatch.setenv("P3_OWNER_ID", owner_a)
     settings_a = Settings(_env_file=None)
@@ -696,8 +820,17 @@ def test_d05_g01_c02_runtime_config_fixed_restart_switches_scope(engine: Engine,
         assert settings_b.p3_owner_id == owner_b
         with TestClient(create_app(settings=settings_b, engine=engine)) as cb:
             assert cb.get(f"/api/v1/career-profiles/{p['id']}").status_code == 404
-            assert p["id"] not in {i["id"] for i in cb.get("/api/v1/career-profiles?limit=200").json()["items"]}
-            assert db_scalar(engine, "SELECT owner_id FROM career_profiles WHERE id = :id", id=uuid.UUID(p["id"])) == owner_a
+            assert p["id"] not in {
+                i["id"] for i in cb.get("/api/v1/career-profiles?limit=200").json()["items"]
+            }
+            assert (
+                db_scalar(
+                    engine,
+                    "SELECT owner_id FROM career_profiles WHERE id = :id",
+                    id=uuid.UUID(p["id"]),
+                )
+                == owner_a
+            )
         # Restoring the old config makes the data readable again.
         monkeypatch.setenv("P3_OWNER_ID", owner_a)
         with TestClient(create_app(settings=Settings(_env_file=None), engine=engine)) as ca2:

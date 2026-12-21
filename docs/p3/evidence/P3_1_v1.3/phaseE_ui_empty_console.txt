@@ -1,0 +1,9 @@
+PASS click tab profile
+PASS Empty owner: ProfileTab empty state
+PASS click tab gap
+PASS Empty owner: GapTab empty state
+PASS click tab mapping
+PASS MappingTab empty state
+NETWORK_CAPTURED 5 api requests
+UI E2E empty ALL PASSED
+EXIT=0

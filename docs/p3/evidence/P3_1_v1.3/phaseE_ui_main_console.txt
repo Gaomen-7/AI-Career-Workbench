@@ -1,0 +1,100 @@
+PASS health pills show 正常
+PASS GET /health 200 captured
+PASS GET /health/db 200 captured
+PASS ProfileTab list loaded seeded profile
+PASS ProfileTab card shows title :: P3.1 联调档案 | 使用中 | ID 82622bee-c2c… | 创建 2026/12/21 12:54:13 | 更新 2026/12/21 12:54:13 | 当前画像
+PASS ProfileTab selected profile button label
+PASS ProfileTab revision detail loads
+PASS ProfileTab revision detail fields/status/fingerprint :: 修订详情 · v1 |  | 修订内容以服务端返回为准；技术字段以原始值展示。 |  | 标题概述（可选） | P3.1 合成画像 | 摘要（可选） | 用于真实 Web/API 联调的合成数据 | 变更摘要（可选） | 初始版本 | 状态 | 已确认 | 创建时间 | 2026/12/21 12:54:13 |  | 内容指纹：fa5b6363f2dd… |  | 修订内容（原始技术信息）
+PASS ProfileTab created_at rendered as formatted date
+PASS ProfileTab no raw ISO datetime in visible detail (outside folded JSON)
+PASS ProfileTab create via UI -> new card appears
+PASS ProfileTab empty state for new profile (no revisions)
+PASS ProfileTab empty title validation in Chinese
+PASS POST /career-profiles 201 captured :: {"id":"9cb27e74-997a-411d-ad14-12abc2e6e627","title":"P3.1 UI 新建画像","status":"active","created_at":"2026-12-21T04:54:21.528384+00:00","updat
+PASS click tab skills
+PASS SkillsTab panel loaded
+PASS SkillsTab filter by keyword returns only Python 编程
+PASS GET /skills?q=Python captured
+PASS SkillsTab create form inputs present :: 3
+PASS SkillsTab create skill notice
+PASS SkillsTab created skill appears in list (key)
+PASS SkillsTab click 废弃 on created skill
+PASS SkillsTab deprecate notice
+PASS SkillsTab deprecated filter shows 已废弃 badge
+PASS SkillsTab click 恢复 on deprecated skill
+PASS SkillsTab restore notice
+PASS SkillsTab active (可用) badge restored after filter reset
+PASS SkillsTab empty key validation in Chinese
+PASS click tab mapping
+PASS MappingTab panel loaded
+PASS MappingTab empty set list state
+PASS MappingTab invalid UUID shows error banner
+PASS MappingTab error displayed in Chinese :: 提交内容未通过校验，请检查输入后重试。 | 原始技术信息（未翻译）
+PASS MappingTab error hides raw English backend message
+PASS POST skill-mappings invalid UUID 422 captured
+PASS MappingTab list shows active + draft sets
+PASS MappingTab draft set detail loads
+PASS MappingTab rows rendered with requirement names :: 映射集详情 · v2 |  | v2 · 草稿 |  | 确认映射集 | 技能编号（选择时必填） | 审核备注（可选） | 映射行（6） | 岗位要求	状态	匹配方式	置信度	审核状态	技能	操作 | Python 工程要求 2c6c08 | 要求编号：3a772014-124d-4a5d-84b8-d50fe7ac40ac | 	已映射	键精确匹配	高	无需审核	programming.pyth
+PASS MappingTab approve first row via UI
+PASS MappingTab non-reviewable row error shown in Chinese
+PASS POST mapping review 409 invalid_state_transition captured
+PASS MappingTab stale draft confirm shows localized catalog_snapshot_stale
+PASS POST mapping confirm 409 catalog_snapshot_stale captured
+PASS MappingTab regenerate mapping via UI
+PASS MappingTab confirm freshly generated set via UI
+PASS POST /skill-mapping-sets/{id}/confirm 200 captured
+PASS click tab gap
+PASS GapTab panel loaded
+PASS GapTab list shows seeded gaps
+PASS GapTab draft detail loads
+PASS GapTab detail: status, items, recommendations :: 差距分析详情 · v2 |  | 岗位要求数：6 |  | 加载输入快照 | 确认差距分析 | 草稿 | 规则版本：m3-rules-1.0 | ID 6d7083be-4dcd-45b2-94a8-9a5e72ab369c | 摘要（原始技术信息） | { |   "item_total": 6, |   "item_counts": { |     "no_gap": 1, |     "skill_gap": 0, |     "
+PASS GapTab summary block rendered
+PASS GapTab includeRejected toggle
+PASS GapTab stale draft confirm shows localized stale-input error (analysis_input_stale / mapping_catalog_stale)
+PASS POST gap confirm 409 captured
+PASS GapTab generate fresh analysis via UI
+PASS GapTab confirm freshly generated analysis via UI
+PASS POST gap confirm 200 captured
+PASS GapTab snapshot loaded and rendered
+PASS GapTab invalid UUID error localized in Chinese
+PASS PhaseE: generate another draft after confirm (legal interaction)
+PASS click tab snapshots
+PASS SnapshotsTab loaded
+PASS SnapshotsTab lists seeded snapshot
+PASS SnapshotsTab detail shows commit SHA
+PASS SnapshotsTab byte metadata formatted :: 68a67c79d6e6…	可用	已验证	7	683 B	2026/12/21 12:54:11	2026/12/21 12:54:11	查看
+PASS GET snapshot files captured
+PASS click tab evidence
+PASS EvidenceTab loaded
+PASS EvidenceTab lists >=13 seeded evidence cards :: 13
+PASS EvidenceTab provenance badges localized
+PASS EvidenceTab source filter narrows to 1 git_metadata card
+PASS GET /evidence?source_type=git_metadata captured
+PASS click tab audits
+PASS AuditsTab loaded
+PASS AuditsTab lists seeded audit versions
+PASS AuditsTab unconfirmed v3 shows not-final notice
+PASS AuditsTab shows confirmed/superseded enum labels
+PASS click tab contributions
+PASS ContributionsTab loaded
+PASS ContributionsTab lists seeded v2 contribution
+PASS ContributionsTab shows >=2 versions :: 2
+PASS click tab dossier
+PASS DossierTab loaded
+PASS DossierTab shows latest confirmed audit v2
+PASS DossierTab shows project name :: 求职竞争力工作台 · P2 演示
+PASS DossierTab shows evidence total 13
+PASS GET /dossier 200 captured
+PASS Reload: seeded profile still listed
+PASS Reload: UI-created profile persists after refresh
+PASS click tab skills
+PASS SkillsTab reload
+PASS Reload: UI-created skill persists after refresh
+PASS click tab gap
+PASS Reload: GapTab opens
+PASS Reload: gap statuses persist (confirmed + draft)
+PASS No uncaught page exceptions :: []
+NETWORK_CAPTURED 104 api requests
+UI E2E main ALL PASSED
+EXIT=0

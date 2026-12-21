@@ -1,0 +1,9 @@
+test_d05_g01.py tests_eq= True 15 asserts 107 107 strdiff 0 0
+test_d05_g02.py tests_eq= True 23 asserts 158 158 strdiff 0 0
+test_d05_g03.py tests_eq= True 25 asserts 266 266 strdiff 0 0
+test_d05_g04.py tests_eq= True 16 asserts 191 191 strdiff 0 0
+test_d05_g05.py tests_eq= True 15 asserts 101 101 strdiff 0 0
+test_d05_g06.py tests_eq= True 11 asserts 90 90 strdiff 0 0
+test_d05_g07_n01.py tests_eq= True 1 asserts 32 32 strdiff 1 1
+  OLD-ONLY 'D05 G07-N01: full Service/generator <-> DB CHECK/UNIQUE consistency matrix (migrations 0007-0009).' 1
+  NEW-ONLY 'D05 G07-N01: full Service/generator <-> DB CHECK/UNIQUE consistency matrix.\n\nMigrations 0007-0009.\n' 1

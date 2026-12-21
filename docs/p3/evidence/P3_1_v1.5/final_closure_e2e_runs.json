@@ -1,0 +1,49 @@
+[
+  {
+    "name": "e2e-seed",
+    "command": [
+      "D:\\Project\\AI Career Workbench\\apps\\api\\.venv\\Scripts\\python.exe",
+      "D:\\Project\\AI Career Workbench\\.scratch\\p31_seed.py"
+    ],
+    "cwd": "D:\\Project\\AI Career Workbench",
+    "exit_code": 0,
+    "seconds": 4.72,
+    "log": "final_closure_e2e_seed.log"
+  },
+  {
+    "name": "e2e-ui-main",
+    "command": [
+      "node",
+      "D:\\Project\\AI Career Workbench\\.scratch\\v15_ui_e2e.mjs",
+      "main"
+    ],
+    "cwd": "D:\\Project\\AI Career Workbench",
+    "exit_code": 0,
+    "seconds": 13.14,
+    "log": "final_closure_e2e_main.log"
+  },
+  {
+    "name": "e2e-ui-d04",
+    "command": [
+      "node",
+      "D:\\Project\\AI Career Workbench\\.scratch\\v15_ui_e2e.mjs",
+      "d04"
+    ],
+    "cwd": "D:\\Project\\AI Career Workbench",
+    "exit_code": 0,
+    "seconds": 3.17,
+    "log": "final_closure_e2e_d04.log"
+  },
+  {
+    "name": "e2e-ui-empty",
+    "command": [
+      "node",
+      "D:\\Project\\AI Career Workbench\\.scratch\\v15_ui_e2e.mjs",
+      "empty"
+    ],
+    "cwd": "D:\\Project\\AI Career Workbench",
+    "exit_code": 0,
+    "seconds": 2.64,
+    "log": "final_closure_e2e_empty.log"
+  }
+]

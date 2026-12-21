@@ -1,0 +1,71 @@
+[
+  {
+    "name": "api-full-pytest",
+    "command": [
+      "D:\\Project\\AI Career Workbench\\apps\\api\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "--junitxml=D:/Project/AI Career Workbench/docs/p3/evidence/P3_1_v1.5/final_closure_junit.xml",
+      "--basetemp=D:/Project/AI Career Workbench/.scratch/bt_v15_final5"
+    ],
+    "cwd": "D:\\Project\\AI Career Workbench\\apps\\api",
+    "exit_code": 0,
+    "seconds": 205.97,
+    "log": "final_closure_full_pytest.txt",
+    "junit": "final_closure_junit.xml",
+    "run_id": "P3.1-v1.5-FINAL-20261221-05",
+    "attempt_id": "1",
+    "result": "775 passed, 3 warnings",
+    "started_at": "2026-12-21T16:24:27+08:00",
+    "finished_at": "2026-12-21T16:27:26+08:00"
+  },
+  {
+    "name": "api-quality",
+    "command": [
+      "cmd",
+      "/c",
+      ".venv\\Scripts\\ruff.exe check app tests && .venv\\Scripts\\ruff.exe check . && .venv\\Scripts\\ruff.exe format --check app && .venv\\Scripts\\mypy.exe app"
+    ],
+    "cwd": "D:\\Project\\AI Career Workbench\\apps\\api",
+    "exit_code": 0,
+    "log": "final_closure_quality_gate.txt",
+    "run_id": "P3.1-v1.5-FINAL-20261221-05",
+    "window": "after last source change 2026-12-21T16:09:44+08:00, before final pytest",
+    "finished_at": "2026-12-21T16:22:20+08:00",
+    "result": "ruff check app tests / ruff check . / ruff format --check app / mypy app 全部退出码 0"
+  },
+  {
+    "name": "web-gate",
+    "command": [
+      "cmd",
+      "/c",
+      "npm run gen:i18n --workspace apps/web && npm run check:i18n --workspace apps/web && npm run typecheck:web && npm run lint:web && npm run build:web"
+    ],
+    "cwd": "D:\\Project\\AI Career Workbench",
+    "exit_code": 0,
+    "log": "final_closure_web_gate.txt",
+    "run_id": "P3.1-v1.5-FINAL-20261221-05",
+    "window": "after last source change 2026-12-21T16:09:44+08:00, before final pytest",
+    "finished_at": "2026-12-21T16:23:28+08:00",
+    "result": "gen:i18n / check:i18n (16 files, 0 violations) / typecheck / lint / next build 全部退出码 0"
+  },
+  {
+    "name": "web-node-test",
+    "command": [
+      "node",
+      "--test",
+      "scripts/check-i18n.test.mjs",
+      "scripts/i18n-runtime.test.mjs"
+    ],
+    "cwd": "D:\\Project\\AI Career Workbench\\apps\\web",
+    "exit_code": 0,
+    "seconds": 8.73,
+    "log": "final_closure_node_test.txt",
+    "run_id": "P3.1-v1.5-FINAL-20261221-05",
+    "finished_at": "2026-12-21T16:27:43+08:00",
+    "result": "18 tests, 18 pass, 0 fail"
+  }
+]

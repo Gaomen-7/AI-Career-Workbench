@@ -1,0 +1,29 @@
+== git rev-parse HEAD ==
+fc9658be543a212922c4d563d5cc201a580f8dd5
+== git branch --show-current ==
+main
+== git log --format=%H %ci %s -15 ==
+fc9658be543a212922c4d563d5cc201a580f8dd5 2026-12-20 23:41:57 +0800 docs(p3.1): add D05 execution receipt and taskbook executor feedback
+5918e2886bb240ed3030ebeb11a0f74815e4b5e7 2026-12-20 23:34:01 +0800 test(p3.1): rerun full backend pytest and quality gates after phase 5
+0fa9bb4b7bf5158162cef1fdab5a090b8f26209b 2026-12-20 23:23:43 +0800 docs(p3.1): rename handoff to v2.5 and record phase 5 commit
+dc80d540f60b9dc0ff5f83d401cd0b760335630c 2026-12-20 23:18:11 +0800 test(p3.1): add G07-I01 phase 5 full-chain drill and authorization record
+12c42eb8f6bac35f696159ce5c8255205379ab2f 2026-12-20 22:42:51 +0800 docs(p3.1): record G07 phase-3 exclusion approval and phase-4 rerun evidence
+6e6b0b638a27932ade85037cbb8a180c49e6c923 2026-12-20 22:33:05 +0800 test(p3.1): add G07-B03 lifecycle matrix and record phase 4 evidence
+4227afd98e1e5a9a5fb26d9baa5228956edcc3f3 2026-12-20 21:41:11 +0800 fix(p3.1): close D05 acceptance nodes and record v1.2 evidence
+ba6703f66c8aceae06f6cb3adb6d9620e6b51746 2026-12-20 20:01:16 +0800 docs(p3.1): add v1.1 test ledger, repair report, evidence, and handoff update
+94201bc316b97b4755fff75af98f7d74e8da287f 2026-12-20 20:01:16 +0800 fix(p3.1): repair Gap/Skills UI contract handling and add G07 drill tests
+4bf83a845018ef8871174fcfbf76e9f89da3f21d 2026-12-20 18:34:37 +0800 docs(p3.1): refresh handoff for new session and recovered database
+98c5ea7e23a7d731be9a9a1a78b6c956b1b0cbc7 2026-12-20 18:31:25 +0800 docs(p3.1): add post-push handoff update record
+175db99bc83d5b67b5f5da739c0b1b938651cd7f 2026-12-20 18:25:15 +0800 feat(p3.1): add P3 implementation, D04 i18n checker and repair evidence
+7e0a9bc7c82695f4c42f250d9170b1864f54d96c 2026-12-16 23:30:51 +0800 docs(P2): record release closeout and workbench migration results
+8c22fb9348b2fda8f72bfdf5d841e0fbfc5eed64 2026-12-16 23:27:45 +0800 feat(P2): complete career workbench workspace T2-T6 with final acceptance remediation
+cebe8d48dd5447a88b91a57680e25bf2ea3307b2 2026-12-15 21:56:13 +0800 docs(P1): amend JD intelligence schema and revision ADRs
+== git diff --name-status 5918e28..fc9658b ==
+A	docs/p3/P3_1_D05_EXECUTION_RECEIPT_v1.0.md
+A	docs/p3/P3_1_D05_TASKBOOK_EXECUTOR_FEEDBACK_v1.0.md
+== git diff --stat 5918e28..fc9658b ==
+ docs/p3/P3_1_D05_EXECUTION_RECEIPT_v1.0.md         | 65 ++++++++++++++++++++++
+ .../p3/P3_1_D05_TASKBOOK_EXECUTOR_FEEDBACK_v1.0.md | 36 ++++++++++++
+ 2 files changed, 101 insertions(+)
+== git log --oneline 5918e28..fc9658b ==
+fc9658b docs(p3.1): add D05 execution receipt and taskbook executor feedback
