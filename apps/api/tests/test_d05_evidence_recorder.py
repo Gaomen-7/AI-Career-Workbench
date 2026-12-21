@@ -250,6 +250,8 @@ def _probe_run(tmp_path: Path, files: dict[str, str], tag: str):
             "-p",
             "no:cacheprovider",
             str(work),
+            f"--rootdir={tmp_path}",
+            f"--confcutdir={tmp_path}",
             f"--basetemp={tmp_path / ('bt-' + tag)}",
         ],
         cwd=API_ROOT,
