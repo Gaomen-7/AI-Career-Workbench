@@ -67,6 +67,7 @@ export type Catalog = {
     "tabMapping": "技能映射";
     "tabGap": "差距分析";
     "healthLine": "{label}：{status}";
+    "tabJob": "岗位 JD";
   };
   "nav": {
     "projects": "项目";
@@ -80,6 +81,7 @@ export type Catalog = {
     "skills": "技能目录";
     "mapping": "技能映射";
     "gap": "差距分析";
+    "job": "岗位 JD";
   };
   "units": {
     "byte": "B";
@@ -179,6 +181,13 @@ export type Catalog = {
       "object_type_invalid": "对象类型无效。";
       "metadata_too_long": "元数据内容超出长度限制。";
       "evidence_source_forbidden": "当前接口不允许使用该证据来源。";
+      "job_revision_not_found": "未找到指定的岗位修订，请刷新后重试。";
+      "duplicate_capability_key": "岗位要求的能力键重复，请修改要求后重试。";
+      "invalid_capability_key": "岗位要求的能力键格式无效，请修改要求后重试。";
+      "required_needs_valid_evidence": "必需/优先类要求必须附带可在 JD 原文中逐字找到的证据引用。";
+      "required_needs_explicit_type_source": "必需/优先类要求的类型来源必须为“原文明确”。";
+      "inferred_missing_reasoning_summary": "能力识别来源为“推断”的要求必须填写推断摘要。";
+      "inferred_type_source_requires_unspecified": "类型来源为“推断”时，要求类型只能为“未指定”。";
     };
     "timeout": "请求超时，请检查网络或服务状态后重试。";
     "unexpected": "发生意外错误，请稍后重试。";
@@ -827,6 +836,116 @@ export type Catalog = {
         "value": "other";
         "label": "其他";
       })[];
+    "jobStatus": readonly ({
+        "value": "active";
+        "label": "招聘中";
+      } | {
+        "value": "archived";
+        "label": "已归档";
+      })[];
+    "jdAnalysisStatus": readonly ({
+        "value": "draft";
+        "label": "草稿";
+      } | {
+        "value": "confirmed";
+        "label": "已确认";
+      } | {
+        "value": "superseded";
+        "label": "已被替代";
+      })[];
+    "jdAnalysisOrigin": readonly ({
+        "value": "manual";
+        "label": "人工整理";
+      } | {
+        "value": "llm";
+        "label": "模型生成";
+      })[];
+    "requirementTypeSource": readonly ({
+        "value": "explicit";
+        "label": "原文明确";
+      } | {
+        "value": "inferred";
+        "label": "推断";
+      })[];
+    "violationCode": readonly ({
+        "value": "inferred_missing_reasoning_summary";
+        "label": "推断类要求缺少推断摘要";
+      } | {
+        "value": "required_needs_explicit_type_source";
+        "label": "必需/优先类要求必须为原文明确";
+      } | {
+        "value": "required_needs_valid_evidence";
+        "label": "必需/优先类要求缺少合法原文证据";
+      } | {
+        "value": "inferred_type_source_requires_unspecified";
+        "label": "推断类型来源要求类型为未指定";
+      } | {
+        "value": "invalid_evidence";
+        "label": "证据引用无法在原文中逐字定位";
+      } | {
+        "value": "duplicate_capability_key";
+        "label": "能力键重复";
+      } | {
+        "value": "invalid_capability_key";
+        "label": "能力键无效";
+      })[];
+    "gapKindUser": readonly ({
+        "value": "no_gap";
+        "label": "满足当前要求（非系统验证）";
+      } | {
+        "value": "skill_gap";
+        "label": "技能等级不足";
+      } | {
+        "value": "evidence_gap";
+        "label": "证据不足";
+      } | {
+        "value": "info_unknown";
+        "label": "能力信息待补充";
+      } | {
+        "value": "requirement_unresolved";
+        "label": "岗位要求尚未映射";
+      })[];
+    "gapKindAction": readonly ({
+        "value": "no_gap";
+        "label": "无需新增行动（按既有规则）";
+      } | {
+        "value": "skill_gap";
+        "label": "提升对应能力并补充证据";
+      } | {
+        "value": "evidence_gap";
+        "label": "补充相关、可归属的支持材料";
+      } | {
+        "value": "info_unknown";
+        "label": "声明或评估理论或实践水平";
+      } | {
+        "value": "requirement_unresolved";
+        "label": "返回映射审核，不是技能缺失";
+      })[];
+    "freshnessInput": readonly ({
+        "value": "profile_revision_status";
+        "label": "画像修订状态";
+      } | {
+        "value": "jd_analysis_status";
+        "label": "岗位分析状态";
+      } | {
+        "value": "mapping_version";
+        "label": "映射集版本";
+      } | {
+        "value": "catalog_snapshot_hash";
+        "label": "技能目录快照";
+      } | {
+        "value": "p2_reference_states";
+        "label": "证据引用状态";
+      } | {
+        "value": "jd_analysis_content_digest";
+        "label": "岗位分析内容摘要";
+      } | {
+        "value": "rule_version";
+        "label": "差距规则版本";
+      } | {
+        "value": "gap_consumer_version";
+        "label": "消费版本";
+      })[];
   };
   "projects": {
     "createTitle": "新建项目";
@@ -1283,6 +1402,64 @@ export type Catalog = {
       "candidatesLabel": "候选技能（原始技术信息）";
       "requirementIdLabel": "要求编号：{value}";
     };
+    "editor": {
+      "title": "画像修订编辑器";
+      "description": "选择或新建职业画像，填写简介与技能声明（理论/实践自评 0–4，留空表示未填写），添加用户自述证据，保存为草稿修订并确认。";
+      "baseLabel": "基于修订（可选，用于回填并保留其余子行）";
+      "baseNone": "从空白开始";
+      "baseHint": "选择已有修订后点击“回填到编辑器”；未编辑的教育、工作、目标子行会在保存时原样保留。";
+      "baseLoad": "回填到编辑器";
+      "baseLoading": "回填中…";
+      "baseLoaded": "已回填修订 v{version} 的内容";
+      "carriedRows": "将保留：教育经历 {edu} 条、工作或实习经历 {work} 条、职业目标 {goal} 条。";
+      "carriedNone": "没有教育、工作或目标子行。";
+      "skillsTitle": "技能声明";
+      "skillsHint": "技能来自受控技能目录中的可用技能；每个技能可填写理论/实践自评和用户自述证据。";
+      "skillSearchLabel": "搜索可用技能";
+      "skillSearchPlaceholder": "按名称、键或别名搜索";
+      "skillSearchButton": "搜索";
+      "skillResultsTitle": "可用技能（{count}）";
+      "skillAdd": "添加";
+      "skillAdded": "已添加技能：{name}";
+      "skillDuplicate": "该技能已在当前修订中";
+      "declaredTitle": "已声明的技能（{count}）";
+      "declaredEmpty": "还没有技能声明，先在上方搜索并添加可用技能。";
+      "theoryLabel": "理论自评";
+      "practiceLabel": "实践自评";
+      "levelUnset": "未填写";
+      "levelOption": "{level} 级";
+      "declarationNoteLabel": "技能声明说明（可选）";
+      "declarationNotePlaceholder": "可选：补充该技能的总体说明";
+      "evidenceTitle": "用户自述证据";
+      "evidenceHint": "以下内容为用户本人声明，不代表系统验证了用户能力。";
+      "evidenceEmpty": "暂无用户自述证据。";
+      "evidenceNoteLabel": "自述内容（必填）";
+      "evidenceNotePlaceholder": "例如：在校课程与个人项目中长期使用 Python 完成数据分析作业。";
+      "evidenceRoleLabel": "支撑角色";
+      "evidenceAdd": "添加用户自述";
+      "evidenceNoteRequired": "请填写自述内容";
+      "evidenceKeptTitle": "保留的历史证据引用（{count}）";
+      "evidenceKeptHint": "该技能来自历史修订的其他证据引用会原样保留。";
+      "removeSkill": "移除技能";
+      "removeEvidence": "移除自述";
+      "saveDraft": "保存画像修订草稿";
+      "savingDraft": "保存中…";
+      "draftSaved": "已保存画像修订草稿 v{version}";
+      "confirmDraft": "确认当前画像修订";
+      "confirmedDraft": "已确认画像修订 v{version}";
+      "useForGap": "设为差距分析画像修订";
+      "usedForGap": "当前差距分析画像修订：v{version}";
+      "useForGapNeedConfirm": "只有已确认的画像修订才能用于差距分析";
+      "useForGapHint": "确认修订后，可将其设为差距分析使用的画像修订。";
+      "needProfile": "请先选择或新建职业画像";
+      "advancedTitle": "高级：教育经历 / 工作经历 / 职业目标（JSON，可选）";
+      "advancedHint": "不编辑时保持回填内容原样保留。";
+      "educationLabel": "教育经历（education_records）";
+      "workLabel": "工作或实习经历（work_experience_records）";
+      "goalsLabel": "职业目标（career_goals）";
+      "errorJsonArray": "字段 {field} 需要是合法的 JSON 数组。";
+      "confirmOnlyDraft": "只有草稿状态的修订可以确认。";
+    };
   };
   "gap": {
     "title": "差距分析";
@@ -1329,5 +1506,252 @@ export type Catalog = {
     "includeRejectedLabel": "包含已驳回历史";
     "selectedRevisionLabel": "当前画像修订：{value}";
     "ruleVersionColumn": "规则版本";
+    "viewDescription": "基于已确认的职业画像修订、已确认的岗位分析与生效的技能映射集生成；只读展示五类结论、证据与建议。";
+    "contextTitle": "当前输入对象";
+    "missingRevision": "尚未选择已确认的画像修订，请先在“职业画像”页确认一份修订并设为差距分析画像修订。";
+    "missingAnalysis": "尚未选择已确认的岗位分析，请先在“岗位 JD”页确认一份岗位分析。";
+    "revisionNotConfirmed": "当前画像修订尚未确认（状态：{status}），请先在“职业画像”页确认。";
+    "analysisNotConfirmed": "当前岗位分析尚未确认（状态：{status}），请先在“岗位 JD”页确认。";
+    "goProfile": "去职业画像页";
+    "goJob": "去岗位 JD 页";
+    "profileRevisionValue": "画像修订：v{version} · {status}";
+    "analysisValue": "岗位分析：v{version} · {status}";
+    "jobTitleValue": "岗位：{title}";
+    "mappingNotReadyHint": "当前岗位分析还没有生效的技能映射集，请先在“技能映射”页生成并确认映射集。";
+    "goMapping": "去技能映射页";
+    "historyTitle": "历史差距分析（{count}）";
+    "historyItem": "v{version} · {status} · {createdAt}";
+    "detailStatusLabel": "状态：{status}";
+    "freshnessOk": "输入与当前数据一致。";
+    "freshnessStale": "上游输入已变化，当前结果可能过期，请重新生成差距分析。";
+    "freshnessChangedTitle": "已变化的输入：";
+    "freshnessRegenerate": "重新生成差距分析";
+    "freshnessStaleConfirmHint": "过期草稿无法确认，请重新生成后再确认。";
+    "overviewTitle": "总体摘要";
+    "statRequirementTotal": "岗位要求数：{count}";
+    "statMatched": "已匹配要求：{count}";
+    "statUnresolved": "未解决要求：{count}";
+    "statItemTotal": "差距项总数：{count}";
+    "statRecTotal": "建议总数：{count}";
+    "statKindCount": "{kind}：{count}";
+    "groupCount": "{count} 项";
+    "groupEmpty": "本类暂无条目。";
+    "itemRequirement": "岗位要求：{name}";
+    "itemMeta": "类型：{type} · 重要度：{importance}";
+    "itemTargetSkill": "目标技能：{skill}";
+    "unmappedSkill": "未映射（不生成技能级结论）";
+    "itemTheory": "理论：当前 {current} / 阈值 {required} · {status}";
+    "itemPractice": "实践：当前 {current} / 阈值 {required} · {status}";
+    "levelUnknown": "未知";
+    "evidenceTitle": "证据摘要";
+    "evidenceSupporting": "计为能力支撑的证据：{supporting} / {total}";
+    "evidenceSufficient": "证据是否充分：{value}";
+    "evidenceEmpty": "没有证据记录。";
+    "evidenceLine": "类型：{kind} · 角色：{role} · 计为支撑：{support}";
+    "evidenceAxisValidity": "事实有效性：{value}";
+    "evidenceAxisAttribution": "用户归属：{value}";
+    "evidenceLimitReason": "支撑限制原因：{reason}";
+    "evidenceNoLimit": "无支撑限制";
+    "attributionQualified": "已归属用户";
+    "attributionNotQualified": "未证明用户归属";
+    "yes": "是";
+    "no": "否";
+    "itemJson": "差距项技术详情";
+    "actionTitle": "行动建议（{count}）";
+    "actionRequirement": "对应岗位要求：{name}";
+    "actionPriority": "优先级：{priority}";
+    "actionKind": "建议类型：{kind}";
+    "confirming": "确认中…";
+    "confirmSuccess": "已确认差距分析 v{version}";
+    "mappingSetValue": "映射集：v{version}";
+    "snapshotEmpty": "暂无输入快照。";
+    "refreshList": "刷新列表";
+    "kindsTitle": "五类结论";
+  };
+  "job": {
+    "title": "岗位与 JD 原文";
+    "description": "新建目标岗位，粘贴 JD 原文保存为不可变修订，再把要求整理成结构化清单并确认分析。";
+    "createTitle": "新建目标岗位";
+    "createDescription": "先填写岗位名称，可同时粘贴 JD 原文；创建后在下方继续维护修订与要求。";
+    "titleLabel": "岗位名称";
+    "titlePlaceholder": "例如：合成后端开发工程师（演示）";
+    "companyLabel": "公司（可选）";
+    "companyPlaceholder": "例如：合成示例公司";
+    "sourceUrlLabel": "来源链接（可选）";
+    "sourceUrlPlaceholder": "https://example.com/job/123";
+    "rawJdLabel": "JD 原文（可选）";
+    "rawJdPlaceholder": "粘贴 JD 原文，系统按原样保存，不做改写。";
+    "createButton": "创建岗位";
+    "creating": "创建中…";
+    "created": "已创建岗位：{title}";
+    "titleRequired": "请输入岗位名称";
+    "listTitle": "岗位列表（{count}）";
+    "listEmpty": "还没有岗位，先新建一个目标岗位。";
+    "select": "选择";
+    "selected": "当前岗位";
+    "noRevision": "尚未保存 JD 原文";
+    "revisionVersionTag": "第 {version} 版修订";
+    "currentJob": "当前岗位：{title}";
+    "noJobSelected": "尚未选择岗位。请先在岗位列表中选择或新建一个岗位。";
+    "revisionTitle": "JD 原文修订";
+    "revisionDescription": "原文保存为不可变修订；内容与最新修订相同会复用，内容变化才生成新版本。";
+    "revisionMetaTitleLabel": "本版岗位名称（可选，留空沿用）";
+    "revisionMetaCompanyLabel": "本版公司（可选，留空沿用）";
+    "revisionRawJdLabel": "JD 原文";
+    "revisionRawJdPlaceholder": "粘贴本版 JD 原文";
+    "saveRevision": "保存 JD 修订";
+    "savingRevision": "保存中…";
+    "revisionSaved": "已保存 JD 修订 v{version}";
+    "revisionReused": "原文与最新修订一致，已复用现有修订 v{version}";
+    "rawJdRequired": "请填写 JD 原文";
+    "revisionListTitle": "修订历史（{count}）";
+    "revisionListEmpty": "还没有修订。";
+    "viewRevision": "查看原文";
+    "revisionDetailTitle": "JD 原文 · 第 {version} 版";
+    "revisionDetailEmpty": "选择一个修订查看已保存的 JD 原文。";
+    "contentHash": "内容指纹：{value}";
+    "analysisTitle": "岗位要求整理";
+    "analysisDescription": "把 JD 原文拆成结构化要求。必需或优先类要求必须选择“原文明确”并附上能在原文中逐字找到的证据引用；能力识别来源为推断时必须填写推断摘要。";
+    "analysisNeedRevision": "请先为当前岗位保存一版 JD 原文修订。";
+    "analysisNeedTitle": "请先填写每条要求的名称";
+    "analysisHint": "共 {count} 条要求；每行选择类型、类型来源、重要度与分类，并可添加原文证据引用。";
+    "addRequirement": "添加要求";
+    "removeRequirement": "删除";
+    "moveUp": "上移";
+    "moveDown": "下移";
+    "reqTitle": "要求 {index}";
+    "reqNameLabel": "要求名称";
+    "reqNamePlaceholder": "例如：Python 编程";
+    "reqKeyLabel": "能力键（可选，留空按名称自动生成）";
+    "reqKeyPlaceholder": "留空由服务端按名称生成";
+    "reqCategoryLabel": "能力分类";
+    "reqTypeLabel": "要求类型";
+    "reqTypeSourceLabel": "类型来源";
+    "reqImportanceLabel": "重要度";
+    "reqSourceTypeLabel": "能力识别来源";
+    "reqTechLabel": "技术标签（英文逗号分隔，可选）";
+    "reqTechPlaceholder": "例如：PostgreSQL, SQL";
+    "reqDescLabel": "说明（可选）";
+    "reqReasoningLabel": "推断摘要（能力识别来源为推断时必填）";
+    "reqReasoningPlaceholder": "说明为何从原文推断出该能力";
+    "reqEvidenceLabel": "原文证据引用";
+    "reqEvidencePlaceholder": "与 JD 原文逐字一致的原句";
+    "reqEvidencePickLabel": "从原文选取片段";
+    "reqEvidencePickPlaceholder": "选择原文片段填入引用";
+    "reqEvidenceAdd": "添加引用";
+    "reqEvidenceRemove": "移除";
+    "reqEvidenceEmpty": "暂无证据引用";
+    "reqEvidenceTag": "证据 {index}";
+    "reqEvidenceQuote": "证据原句：{quote}";
+    "reqEmpty": "还没有要求行，点击“添加要求”开始整理。";
+    "requirementsRequired": "至少需要一条要求";
+    "reqNameRequired": "请填写每条要求的名称";
+    "inferredTypeHint": "类型来源为“推断”时，要求类型自动保持“未指定”。";
+    "submitAnalysis": "保存要求分析草稿";
+    "submittingAnalysis": "保存中…";
+    "analysisSaved": "已保存岗位分析草稿 v{version}";
+    "analysisListTitle": "岗位分析版本（{count}）";
+    "analysisListEmpty": "还没有岗位分析。整理要求后点击“保存要求分析草稿”。";
+    "analysisTag": "分析 v{version}";
+    "analysisVersionLabel": "岗位分析 v{version}";
+    "requirementCount": "要求数量：{count}";
+    "confirmAnalysis": "确认岗位分析";
+    "confirming": "确认中…";
+    "analysisConfirmed": "已确认岗位分析 v{version}";
+    "confirmOnlyDraft": "只有草稿状态的岗位分析可以确认";
+    "viewAnalysis": "查看分析";
+    "analysisDetailTitle": "岗位分析 v{version}";
+    "analysisDetailEmpty": "选择一个岗位分析查看已保存要求。";
+    "savedRequirementsTitle": "已保存的要求（{count}）";
+    "savedEvidenceCount": "证据引用 {count} 条";
+    "savedEvidenceQuote": "证据：{quote}";
+    "goMapping": "用此分析去审核技能映射";
+    "goMappingHint": "确认后的岗位分析可用于生成技能映射；草稿状态暂不可用。";
+    "selectedAnalysis": "当前分析：v{version} · {status}";
+    "violationsTitle": "校验未通过（{count} 项）";
+    "revisionChangedHint": "保存新修订后，请重新创建并确认岗位分析；旧分析作为历史保留。";
+    "listJobsErrorHint": "岗位列表加载失败，请点击重试。";
+    "colHash": "内容指纹";
+    "colRequirementCount": "要求数";
+  };
+  "mapping": {
+    "title": "技能映射审核";
+    "description": "基于已确认的岗位分析生成技能映射草稿，逐行审核或人工指定技能，确认生效后供差距分析使用。";
+    "contextTitle": "当前岗位分析";
+    "noAnalysis": "尚未选择已确认的岗位分析。请先在“岗位 JD”页保存并确认一份岗位分析。";
+    "goJob": "去岗位 JD 页";
+    "analysisVersion": "岗位分析 v{version}";
+    "analysisStatus": "状态：{status}";
+    "jobTitleLabel": "岗位：{title}";
+    "analysisNotConfirmed": "当前岗位分析尚未确认（状态：{status}），请先在“岗位 JD”页确认后再生成技能映射。";
+    "generateTitle": "生成映射草稿";
+    "generateHint": "服务端按受控技能目录的既有规则进行确定性匹配；候选与待审核行不会自动通过。";
+    "generateButton": "生成技能映射集";
+    "generating": "生成中…";
+    "generated": "已生成技能映射集 v{version}";
+    "setsTitle": "映射集版本（{count}）";
+    "setsEmpty": "还没有映射集，点击“生成技能映射集”开始。";
+    "versionOption": "v{version} · {status}";
+    "viewSet": "查看";
+    "selectedSetTitle": "映射集 v{version}";
+    "readonlyActive": "映射集已生效，仅可查看。";
+    "readonlySuperseded": "映射集已被替代，仅可查看历史。";
+    "draftHint": "草稿状态可审核；所有待审核行处理完才能确认生效。";
+    "summaryTitle": "映射统计";
+    "requirementStatsTitle": "按岗位要求统计（共 {count} 条）";
+    "rowStatsTitle": "按映射行统计（共 {count} 行）";
+    "statMatched": "已匹配：{count}";
+    "statUnresolved": "未解决：{count}";
+    "statAmbiguous": "候选未决：{count}";
+    "statUnmapped": "未映射：{count}";
+    "statMappedEffective": "有效映射行：{count}";
+    "statMappedRejected": "已驳回映射行：{count}";
+    "statAmbiguousRows": "候选未决行：{count}";
+    "statRejectedRows": "已驳回行：{count}";
+    "statUnmappedRows": "未映射行：{count}";
+    "statNeedsReview": "待审核行：{count}";
+    "statNeedsReviewReqs": "仍需审核的要求：{count}";
+    "rowsTitle": "要求映射行（{count}）";
+    "rowsEmpty": "该映射集没有映射行。";
+    "colRequirement": "岗位要求";
+    "colStatus": "映射状态";
+    "colSkill": "目标技能";
+    "colConfidence": "置信度";
+    "colReview": "审核状态";
+    "colBasis": "映射依据";
+    "colActions": "操作";
+    "skillNone": "未映射";
+    "candidatesTitle": "候选技能";
+    "candidatesEmpty": "没有候选技能，可人工选择目录技能。";
+    "candidatePick": "选择此技能";
+    "approve": "通过";
+    "reject": "驳回";
+    "reviewNoteLabel": "审核备注（可选）";
+    "reviewNotePlaceholder": "可选：填写审核说明";
+    "selectSkillTitle": "人工指定技能";
+    "skillSearchLabel": "搜索可用技能";
+    "skillSearchPlaceholder": "按名称、键或别名搜索";
+    "skillSearchButton": "搜索";
+    "skillSelectLabel": "选择技能";
+    "skillSelectPlaceholder": "（请选择可用技能）";
+    "selectButton": "指定所选技能";
+    "skillRequired": "请先选择技能";
+    "reviewed": "已更新审核结果";
+    "confirmButton": "确认映射集为生效";
+    "confirming": "确认中…";
+    "confirmed": "映射集 v{version} 已生效";
+    "confirmOnlyDraft": "只有草稿状态的映射集可以确认";
+    "incompleteHint": "仍有待审核行，请先处理所有“待审核”行再确认。";
+    "staleHint": "技能目录已变化，当前草稿不可用，请重新生成新的映射集。";
+    "readonlyHint": "只有草稿状态的映射集可以审核或确认。";
+    "goGap": "用生效映射去生成差距分析";
+    "goGapHint": "确认映射集为生效后，可进入差距分析。";
+    "needActiveMapping": "请先确认映射集为生效，再进入差距分析。";
+    "working": "处理中…";
+    "basisNone": "无";
+    "candidateCount": "候选技能 {count} 个";
+    "skillsLoadFailed": "可用技能列表加载失败，请点击搜索重试。";
+    "confidenceValue": "置信度：{value}";
+    "basisValue": "映射依据：{value}";
   };
 };

@@ -8,12 +8,14 @@ export interface ApiErrorBody {
   code: string;
   message: string;
   request_id: string;
+  details?: Record<string, unknown>;
 }
 
 export class ApiError extends Error {
   status: number;
   code: string;
   requestId: string;
+  details: Record<string, unknown>;
 
   constructor(status: number, body: Partial<ApiErrorBody>) {
     super("ApiError");
@@ -21,6 +23,8 @@ export class ApiError extends Error {
     this.status = status;
     this.code = body.code ?? `http_${status}`;
     this.requestId = body.request_id ?? "";
+    this.details =
+      body.details && typeof body.details === "object" ? body.details : {};
   }
 }
 
@@ -455,14 +459,97 @@ export interface ProfileRevisionSummary {
   counts?: Record<string, number>;
 }
 
+export interface ProfileSkillDisplay {
+  id: string;
+  skill_key: string;
+  name: string;
+  category: string;
+  status: string;
+  taxonomy_version?: string;
+}
+
+export interface ProfileSkillAssessment {
+  id: string;
+  assessment_origin: string;
+  assessed_theory_level: number | null;
+  assessed_practice_level: number | null;
+  summary: string | null;
+  created_at: string;
+}
+
+export interface ProfileSkillEvidence {
+  id: string;
+  evidence_kind: string;
+  support_role: string;
+  education_record_id: string | null;
+  work_experience_record_id: string | null;
+  engineering_evidence_id: string | null;
+  project_contribution_id: string | null;
+  source_reference: string | null;
+  note: string | null;
+}
+
+export interface ProfileRevisionSkillRow {
+  id: string;
+  skill_id: string;
+  self_assessed_theory_level: number | null;
+  self_assessed_practice_level: number | null;
+  declaration_note: string | null;
+  assessments: ProfileSkillAssessment[];
+  evidence: ProfileSkillEvidence[];
+  skill_display: ProfileSkillDisplay | null;
+}
+
+export interface ProfileRevisionEducationRow {
+  id: string;
+  institution: string;
+  degree: string | null;
+  field_of_study: string | null;
+  start_date: string | null;
+  start_date_precision: string | null;
+  end_date: string | null;
+  end_date_precision: string | null;
+  is_current: boolean;
+  description: string | null;
+  highlights_json: string[] | null;
+  sort_order: number;
+}
+
+export interface ProfileRevisionWorkRow {
+  id: string;
+  organization: string;
+  role_title: string;
+  employment_type: string | null;
+  start_date: string | null;
+  start_date_precision: string | null;
+  end_date: string | null;
+  end_date_precision: string | null;
+  is_current: boolean;
+  description: string | null;
+  highlights_json: string[] | null;
+  sort_order: number;
+}
+
+export interface ProfileRevisionGoalRow {
+  id: string;
+  title: string;
+  target_role: string | null;
+  target_industry: string | null;
+  description: string | null;
+  target_date: string | null;
+  target_date_precision: string | null;
+  target_job_id: string | null;
+  sort_order: number;
+}
+
 export interface ProfileRevisionDetail extends ProfileRevisionSummary {
   summary: string | null;
   change_summary: string | null;
   content_fingerprint: string;
-  education_records: Array<Record<string, unknown>>;
-  work_experience_records: Array<Record<string, unknown>>;
-  career_goals: Array<Record<string, unknown>>;
-  profile_skills: Array<Record<string, unknown>>;
+  education_records: ProfileRevisionEducationRow[];
+  work_experience_records: ProfileRevisionWorkRow[];
+  career_goals: ProfileRevisionGoalRow[];
+  profile_skills: ProfileRevisionSkillRow[];
 }
 
 export interface SkillSummary {
@@ -479,6 +566,15 @@ export interface SkillSummary {
   updated_at?: string;
 }
 
+export interface MappingCandidate {
+  skill_id: string;
+  skill_key: string;
+  name: string;
+  matched_field: string;
+  matched_value: string;
+  matched_values?: string[];
+}
+
 export interface MappingRow {
   id: string;
   requirement_id: string;
@@ -489,10 +585,21 @@ export interface MappingRow {
   match_method: string;
   confidence: string;
   review_status: string;
-  candidates?: Array<Record<string, unknown>>;
+  candidates?: MappingCandidate[];
   match_basis?: Record<string, unknown>;
   review_note?: string | null;
   reviewed_at?: string | null;
+}
+
+export interface MappingSummary {
+  matched_count?: number;
+  unresolved_count?: number;
+  rejected_count?: number;
+  ambiguous_count?: number;
+  unmapped_count?: number;
+  unresolved_requirement_ids?: string[];
+  row_counts?: Record<string, number>;
+  needs_review_requirement_count?: number;
 }
 
 export interface MappingSet {
@@ -500,11 +607,107 @@ export interface MappingSet {
   analysis_id: string;
   version: number;
   status: "draft" | "active" | "superseded";
-  summary?: Record<string, unknown>;
+  summary?: MappingSummary & Record<string, unknown>;
   created_at: string;
   updated_at: string;
   confirmed_at: string | null;
   rows?: MappingRow[];
+}
+
+export interface GapLevelCandidate {
+  source: string;
+  level: number | null;
+}
+
+export interface GapLevelDimension {
+  known_level: number | null;
+  level_source: string | null;
+  required_level: number;
+  status: string;
+  candidates: GapLevelCandidate[];
+}
+
+export interface GapLevelEvaluation {
+  theory?: GapLevelDimension;
+  practice?: GapLevelDimension;
+}
+
+export interface GapEvidenceItem {
+  career_skill_evidence_id: string;
+  evidence_kind: string;
+  evidence_channel?: string;
+  support_role: string;
+  counts_as_capability_support: boolean;
+  support_limit_reason: string | null;
+  referenced_fact_validity?: string;
+  user_attribution_qualified?: boolean;
+  fact_valid_for_support?: boolean;
+}
+
+export interface GapEvidenceSummary {
+  supporting_count: number;
+  total_evidence_count: number;
+  sufficient: boolean;
+  support_limit_reason_counts?: Record<string, number>;
+  evidence_items?: GapEvidenceItem[];
+}
+
+export interface GapItemDetail {
+  reason_code?: string;
+  mapping_resolution_status?: string;
+  thresholds?: { theory?: number; practice?: number } | null;
+  rule_applicability?: string;
+  profile_skill_id?: string | null;
+  rule_trace?: string[];
+}
+
+export interface GapItem {
+  id: string;
+  requirement_id: string;
+  target_skill_id: string | null;
+  item_kind: string;
+  requirement_type: string;
+  importance: string;
+  required_theory_level: number | null;
+  required_practice_level: number | null;
+  profile_skill_id: string | null;
+  mapping_resolution_status: string | null;
+  level_evaluation?: GapLevelEvaluation | null;
+  evidence_summary?: GapEvidenceSummary | null;
+  detail?: GapItemDetail | null;
+  rule_version: string;
+}
+
+export interface GapRecommendation {
+  id: string;
+  item_id: string;
+  requirement_id: string;
+  target_skill_id: string | null;
+  recommendation_kind: string;
+  reason_code: string;
+  priority: string;
+  rule_version: string;
+}
+
+export interface GapSummary {
+  schema_version?: string;
+  requirement_count: number;
+  matched_requirement_count?: number;
+  unresolved_requirement_count?: number;
+  rejected_only_count?: number;
+  ambiguous_count?: number;
+  unmapped_count?: number;
+  item_counts?: Record<string, number>;
+  item_total?: number;
+  recommendation_counts?: Record<string, number>;
+  recommendation_total?: number;
+  requirements_with_gap_item_count?: number;
+  [key: string]: unknown;
+}
+
+export interface GapFreshness {
+  matches_current_inputs: boolean;
+  changed_inputs: string[];
 }
 
 export interface GapAnalysisSummary {
@@ -512,11 +715,12 @@ export interface GapAnalysisSummary {
   career_profile_revision_id: string;
   jd_analysis_id: string;
   mapping_set_id: string;
+  job_revision_id?: string | null;
   version: number;
   status: "draft" | "confirmed" | "superseded";
   rule_version: string;
   requirement_count: number;
-  summary: Record<string, unknown>;
+  summary: GapSummary;
   created_at: string;
   updated_at: string;
   confirmed_at: string | null;
@@ -526,12 +730,40 @@ export interface GapAnalysisSummary {
 // { analysis, summary, items, recommendations, limit, offset, freshness? }.
 export interface GapAnalysisDetailResponse {
   analysis: GapAnalysisSummary;
-  summary: Record<string, unknown>;
-  items: Array<Record<string, unknown>>;
-  recommendations: Array<Record<string, unknown>>;
+  summary: GapSummary;
+  items: GapItem[];
+  recommendations: GapRecommendation[];
   limit: number;
   offset: number;
-  freshness?: Record<string, unknown>;
+  freshness?: GapFreshness;
+}
+
+export interface GapSnapshotRequirement {
+  id: string;
+  capability_key?: string;
+  name: string;
+  category?: string;
+  requirement_type?: string;
+  importance?: string;
+  technologies?: string[];
+  evidence?: Array<{ source_quote?: string }>;
+}
+
+export interface GapSnapshotSkill {
+  id: string;
+  skill_key?: string;
+  name: string;
+  category?: string;
+}
+
+export interface GapSnapshotResponse {
+  input_snapshot_json?: {
+    jd?: { requirements?: GapSnapshotRequirement[] };
+    mapping?: {
+      mapping_set_id?: string;
+      catalog_skills_consumed?: GapSnapshotSkill[];
+    };
+  };
 }
 
 export interface GapItemsResponse {
@@ -606,7 +838,7 @@ export const p3Api = {
   getMappingSet: (setId: string) =>
     apiRequest<MappingSet>(`/api/v1/skill-mapping-sets/${setId}`),
   reviewMappingRow: (setId: string, rowId: string, body: Record<string, unknown>) =>
-    apiRequest<Record<string, unknown>>(
+    apiRequest<MappingSet & { rows?: MappingRow[] }>(
       `/api/v1/skill-mapping-sets/${setId}/rows/${rowId}/review`,
       { method: "POST", body },
     ),
@@ -627,7 +859,7 @@ export const p3Api = {
     apiRequest<GapAnalysisSummary>("/api/v1/gap-analyses", { method: "POST", body }),
   getGapAnalysis: (gapId: string, includeFreshness = true) =>
     apiRequest<GapAnalysisDetailResponse>(
-      `/api/v1/gap-analyses/${gapId}?include_freshness=${includeFreshness ? "true" : "false"}`,
+      `/api/v1/gap-analyses/${gapId}?include_freshness=${includeFreshness ? "true" : "false"}&limit=200`,
     ),
   confirmGapAnalysis: (gapId: string) =>
     apiRequest<GapAnalysisSummary>(`/api/v1/gap-analyses/${gapId}/confirm`, {
@@ -649,5 +881,147 @@ export const p3Api = {
     );
   },
   getGapSnapshot: (gapId: string) =>
-    apiRequest<Record<string, unknown>>(`/api/v1/gap-analyses/${gapId}/snapshot`),
+    apiRequest<GapSnapshotResponse>(`/api/v1/gap-analyses/${gapId}/snapshot`),
+};
+
+// ---------------------------------------------------------------------------
+// P3 MVP JD core API (ADR-MVP-001)
+// ---------------------------------------------------------------------------
+
+export interface JobRevisionSummary {
+  id: string;
+  job_id: string;
+  version: number;
+  content_hash: string;
+  metadata: { title?: string | null; company?: string | null; source_url?: string | null };
+  created_at: string;
+}
+
+export interface JobSummary {
+  id: string;
+  title: string;
+  company: string | null;
+  source_url: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  latest_revision: JobRevisionSummary | null;
+}
+
+export interface JobRevisionDetail extends JobRevisionSummary {
+  job_title: string | null;
+  raw_jd: string;
+  reused?: boolean;
+}
+
+export interface JdRequirementEvidence {
+  id: string;
+  segment_id: string;
+  source_quote: string;
+  start_offset: number;
+  end_offset: number;
+}
+
+export interface JdRequirement {
+  id: string;
+  capability_key: string;
+  name: string;
+  category: string;
+  description: string | null;
+  technologies: string[];
+  requirement_type: string;
+  requirement_type_source: string;
+  importance: string;
+  source_type: string;
+  reasoning_summary: string | null;
+  sort_order: number;
+  evidence: JdRequirementEvidence[];
+}
+
+export interface JdAnalysisSummary {
+  id: string;
+  job_revision_id: string;
+  job_id: string | null;
+  revision_version: number | null;
+  version: number;
+  status: string;
+  origin: string;
+  schema_version: string;
+  taxonomy_version: string;
+  requirement_count: number;
+  created_at: string;
+  updated_at: string;
+  confirmed_at: string | null;
+}
+
+export interface JdAnalysisDetail extends JdAnalysisSummary {
+  summary: Record<string, unknown> | null;
+  unknowns: unknown[] | null;
+  provenance: Record<string, unknown> | null;
+  requirements: JdRequirement[];
+}
+
+export interface RequirementEvidenceInput {
+  segment_id?: string;
+  source_quote: string;
+  start_offset?: number;
+  end_offset?: number;
+}
+
+export interface RequirementInput {
+  name: string;
+  capability_key?: string;
+  category?: string;
+  description?: string;
+  technologies?: string[];
+  requirement_type?: string;
+  requirement_type_source?: string;
+  importance?: string;
+  source_type?: string;
+  reasoning_summary?: string;
+  evidence?: RequirementEvidenceInput[];
+}
+
+export interface JdAnalysisCreateInput {
+  requirements: RequirementInput[];
+  unknowns?: string[];
+}
+
+export const jdApi = {
+  listJobs: () => apiRequest<P3List<JobSummary>>("/api/v1/jobs?limit=200"),
+  createJob: (body: {
+    title: string;
+    company?: string;
+    source_url?: string;
+    raw_jd?: string;
+  }) => apiRequest<JobSummary>("/api/v1/jobs", { method: "POST", body }),
+  getJob: (jobId: string) => apiRequest<JobSummary>(`/api/v1/jobs/${jobId}`),
+  listRevisions: (jobId: string) =>
+    apiRequest<P3List<JobRevisionSummary>>(`/api/v1/jobs/${jobId}/revisions?limit=200`),
+  createRevision: (
+    jobId: string,
+    body: {
+      raw_jd: string;
+      metadata?: { title?: string; company?: string; source_url?: string };
+    },
+  ) =>
+    apiRequest<JobRevisionDetail>(`/api/v1/jobs/${jobId}/revisions`, { method: "POST", body }),
+  getRevision: (revisionId: string) =>
+    apiRequest<JobRevisionDetail>(`/api/v1/job-revisions/${revisionId}`),
+  listAnalyses: (revisionId: string) =>
+    apiRequest<P3List<JdAnalysisSummary>>(
+      `/api/v1/job-revisions/${revisionId}/analyses?limit=200`,
+    ),
+  createAnalysis: (revisionId: string, body: JdAnalysisCreateInput) =>
+    apiRequest<JdAnalysisDetail>(`/api/v1/job-revisions/${revisionId}/analyses`, {
+      method: "POST",
+      body,
+    }),
+  getAnalysis: (analysisId: string) =>
+    apiRequest<JdAnalysisDetail>(`/api/v1/jd-analyses/${analysisId}`),
+  confirmAnalysis: (analysisId: string) =>
+    apiRequest<JdAnalysisDetail>(`/api/v1/jd-analyses/${analysisId}/confirm`, {
+      method: "POST",
+      body: {},
+    }),
 };

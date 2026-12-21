@@ -13,10 +13,12 @@ export const TOP_LEVEL_NAMESPACES = [
   "dossier",
   "profile",
   "gap",
+  "job",
+  "mapping",
   "errors",
   "enums",
   "units",
-] as const;
+];
 
 export const CJK_PATTERN = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u;
 export const PLACEHOLDER_PATTERN = /\{([A-Za-z0-9_]+)\}/g;

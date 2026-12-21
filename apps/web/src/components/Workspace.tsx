@@ -8,6 +8,7 @@ import ContributionsTab from "@/components/ContributionsTab";
 import DossierTab from "@/components/DossierTab";
 import EvidenceTab from "@/components/EvidenceTab";
 import GapTab from "@/components/GapTab";
+import JobTab from "@/components/JobTab";
 import MappingTab from "@/components/MappingTab";
 import ProfileTab from "@/components/ProfileTab";
 import ProjectsTab from "@/components/ProjectsTab";
@@ -15,19 +16,7 @@ import RepositoriesTab from "@/components/RepositoriesTab";
 import SkillsTab from "@/components/SkillsTab";
 import SnapshotsTab from "@/components/SnapshotsTab";
 import { formatApiError, t, type ApiErrorDisplay } from "@/i18n";
-
-type TabId =
-  | "projects"
-  | "repositories"
-  | "snapshots"
-  | "evidence"
-  | "audits"
-  | "contributions"
-  | "dossier"
-  | "profile"
-  | "skills"
-  | "mapping"
-  | "gap";
+import { useWorkbenchSelection, type TabId } from "@/lib/workbench";
 
 const TABS: TabId[] = [
   "projects",
@@ -37,6 +26,7 @@ const TABS: TabId[] = [
   "audits",
   "contributions",
   "dossier",
+  "job",
   "profile",
   "skills",
   "mapping",
@@ -51,13 +41,14 @@ const TAB_ITEMS: ReadonlyArray<{ id: TabId; label: string }> = [
   { id: "audits", label: t("nav.audits") },
   { id: "contributions", label: t("nav.contributions") },
   { id: "dossier", label: t("nav.dossier") },
+  { id: "job", label: t("nav.job") },
   { id: "profile", label: t("nav.profile") },
   { id: "skills", label: t("nav.skills") },
   { id: "mapping", label: t("nav.mapping") },
   { id: "gap", label: t("nav.gap") },
 ];
 
-const P3_TABS: TabId[] = ["profile", "skills", "mapping", "gap"];
+const P3_TABS: TabId[] = ["job", "profile", "skills", "mapping", "gap"];
 
 type HealthState = "loading" | "ok" | "error";
 
@@ -79,6 +70,7 @@ export default function Workspace() {
   const [dbHealth, setDbHealth] = useState<HealthState>("loading");
   const [error, setError] = useState<ApiErrorDisplay | string | null>(null);
   const [loading, setLoading] = useState(true);
+  const { selection, updateSelection } = useWorkbenchSelection();
 
   const loadProjects = useCallback(async () => {
     setError(null);
@@ -245,14 +237,16 @@ export default function Workspace() {
             }}
           />
         ) : P3_TABS.includes(activeTab) ? (
-          activeTab === "profile" ? (
-            <ProfileTab />
+          activeTab === "job" ? (
+            <JobTab selection={selection} onSelect={updateSelection} onNavigate={selectTab} />
+          ) : activeTab === "profile" ? (
+            <ProfileTab selection={selection} onSelect={updateSelection} onNavigate={selectTab} />
           ) : activeTab === "skills" ? (
             <SkillsTab />
           ) : activeTab === "mapping" ? (
-            <MappingTab />
+            <MappingTab selection={selection} onSelect={updateSelection} onNavigate={selectTab} />
           ) : (
-            <GapTab />
+            <GapTab selection={selection} onSelect={updateSelection} onNavigate={selectTab} />
           )
         ) : !selectedId ? (
           <div className="banner banner-info">
@@ -292,6 +286,8 @@ function tabLabel(tab: TabId): string {
       return t("nav.contributions");
     case "dossier":
       return t("nav.dossier");
+    case "job":
+      return t("nav.job");
     case "profile":
       return t("nav.profile");
     case "skills":
