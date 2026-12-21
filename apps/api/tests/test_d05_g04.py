@@ -1629,8 +1629,14 @@ def test_d05_g04_n08_review_note_allowed_paths_and_retention_matrix(
 def test_d05_g04_n09_a12_unique_exception_matrix(engine: Engine) -> None:
     owner = _owner("n09")
     with d05_client(engine, owner) as client:
-        # enumerate every P3 write route from the OpenAPI document
+        # enumerate every P3 write route from the OpenAPI document.
+        # ADR-MVP-001 adds one separate manual-JD confirm route under the same
+        # /api/v1/jd-analyses prefix; its idempotent write contract is covered
+        # by tests/test_mvp_jd_core_api.py, so this legacy P3-Frozen matrix
+        # keeps its original 13 routes and asserts the MVP route separately.
+        mvp_confirm_route = ("POST", "/api/v1/jd-analyses/{analysis_id}/confirm")
         paths = client.get("/openapi.json").json()["paths"]
+        assert "post" in {m.lower() for m in paths["/api/v1/jd-analyses/{analysis_id}/confirm"]}
         p3_write = []
         for path, ops in paths.items():
             if not (
@@ -1644,7 +1650,10 @@ def test_d05_g04_n09_a12_unique_exception_matrix(engine: Engine) -> None:
                 continue
             for method in ops:
                 if method.upper() in ("POST", "PATCH"):
-                    p3_write.append((method.upper(), path))
+                    route = (method.upper(), path)
+                    if route == mvp_confirm_route:
+                        continue
+                    p3_write.append(route)
         assert len(p3_write) == 13, p3_write
         matrix = _exercise_all_writes(engine, client)
         step_names = {s["name"] for s in matrix["steps"]}
