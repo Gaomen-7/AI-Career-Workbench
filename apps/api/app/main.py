@@ -18,6 +18,7 @@ from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.audits import router as audits_router
+from app.api.career_packs import router as career_packs_router
 from app.api.career_profiles import router as career_profiles_router
 from app.api.contributions import router as contributions_router
 from app.api.dossier import router as dossier_router
@@ -79,7 +80,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
         allow_origins=resolved.cors_origin_list,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Content-Type", "Idempotency-Key", "X-Request-ID"],
-        expose_headers=["X-Request-ID"],
+        expose_headers=["X-Request-ID", "Content-Disposition"],
     )
 
     @app.middleware("http")
@@ -139,6 +140,7 @@ def create_app(settings: Settings | None = None, engine: Engine | None = None) -
     app.include_router(skills_router)
     app.include_router(skill_mappings_router)
     app.include_router(gap_analyses_router)
+    app.include_router(career_packs_router)
     app.include_router(jobs_router)
     app.include_router(jd_analyses_router)
     return app

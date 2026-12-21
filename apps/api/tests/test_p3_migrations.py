@@ -77,8 +77,12 @@ P3_0007_TABLES = {
 }
 P3_0008_TABLES = {"jd_skill_mapping_sets", "jd_requirement_skill_mappings"}
 P3_0009_TABLES = {"gap_analyses", "gap_analysis_items", "gap_recommendations"}
-ALL_BUSINESS_TABLES = P1_TABLES | P2_TABLES | P3_0007_TABLES | P3_0008_TABLES | P3_0009_TABLES
+CP_0010_TABLES = {"career_packs"}
+ALL_BUSINESS_TABLES = (
+    P1_TABLES | P2_TABLES | P3_0007_TABLES | P3_0008_TABLES | P3_0009_TABLES | CP_0010_TABLES
+)
 P3_TABLES = P3_0007_TABLES | P3_0008_TABLES | P3_0009_TABLES
+MVP_CP_TABLES = CP_0010_TABLES
 
 PARTIAL_UNIQUE_INDEXES = {
     "career_profile_revisions": {
@@ -100,6 +104,10 @@ PARTIAL_UNIQUE_INDEXES = {
     "gap_analysis_items": {
         "uq_gap_analysis_items_analysis_req_skill": "target_skill_id IS NOT NULL",
         "uq_gap_analysis_items_analysis_req_unresolved": "target_skill_id IS NULL",
+    },
+    "career_packs": {
+        "uq_career_packs_active_draft": "'draft'",
+        "uq_career_packs_active_confirmed": "'confirmed'",
     },
 }
 
@@ -168,8 +176,14 @@ def test_p01_stepwise_upgrade_exact_tables(db_url: str) -> None:
     )
     upgrade_to_guarded(db_url, "0009")
     assert _version_num(db_url) == "0009"
+    assert _table_names(db_url) == (
+        P1_TABLES | P2_TABLES | P3_TABLES | {"alembic_version"}
+    )
+    assert len(P1_TABLES | P2_TABLES | P3_TABLES) == 30
+    upgrade_to_guarded(db_url, "0010")
+    assert _version_num(db_url) == "0010"
     assert _table_names(db_url) == (ALL_BUSINESS_TABLES | {"alembic_version"})
-    assert len(ALL_BUSINESS_TABLES) == 30
+    assert len(ALL_BUSINESS_TABLES) == 31
 
 
 # ---------------------------------------------------------------------------
@@ -188,7 +202,7 @@ def test_p02_upgrade_head_twice_idempotent(db_url: str) -> None:
     finally:
         engine.dispose()
     upgrade_head_guarded(db_url)
-    assert _version_num(db_url) == "0009"
+    assert _version_num(db_url) == "0010"
     assert _table_names(db_url) == first_tables
     engine = _engine(db_url)
     try:
@@ -248,7 +262,13 @@ def test_p03_stepwise_downgrade_roundtrip_keeps_p1_p2(db_url: str) -> None:
     finally:
         engine.dispose()
     upgrade_head_guarded(db_url)
+    assert _version_num(db_url) == "0010"
+    assert _table_names(db_url) == (ALL_BUSINESS_TABLES | {"alembic_version"})
+    run_guarded_alembic(db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0009"))
     assert _version_num(db_url) == "0009"
+    assert _table_names(db_url) == (
+        P1_TABLES | P2_TABLES | P3_TABLES | {"alembic_version"}
+    )
     run_guarded_alembic(db_url, EXPECTED_TEST_DB, lambda cfg: command.downgrade(cfg, "0008"))
     assert _version_num(db_url) == "0008"
     assert _table_names(db_url) == (
@@ -272,7 +292,7 @@ def test_p03_stepwise_downgrade_roundtrip_keeps_p1_p2(db_url: str) -> None:
     finally:
         engine.dispose()
     upgrade_head_guarded(db_url)
-    assert _version_num(db_url) == "0009"
+    assert _version_num(db_url) == "0010"
     assert _table_names(db_url) == (ALL_BUSINESS_TABLES | {"alembic_version"})
 
 
@@ -316,10 +336,10 @@ def test_p05_exact_introspection(head_url: str) -> None:
     insp = inspect(engine)
     try:
         assert set(insp.get_table_names()) == ALL_BUSINESS_TABLES | {"alembic_version"}
-        assert len(ALL_BUSINESS_TABLES) == 30
+        assert len(ALL_BUSINESS_TABLES) == 31
         check_names = _constraint_names(engine)
         dialect = postgresql.dialect()
-        for table_name in sorted(P3_TABLES):
+        for table_name in sorted(P3_TABLES | MVP_CP_TABLES):
             orm_table = Base.metadata.tables[table_name]
             db_cols = {c["name"]: c for c in insp.get_columns(table_name)}
             orm_cols = {c.name: c for c in orm_table.columns}
@@ -367,7 +387,7 @@ def test_p05_exact_introspection(head_url: str) -> None:
                     "select count(*) from pg_trigger t join pg_class r on r.oid=t.tgrelid "
                     "where not t.tgisinternal and r.relname = any(:t)"
                 ),
-                {"t": sorted(P3_TABLES)},
+                {"t": sorted(P3_TABLES | MVP_CP_TABLES)},
             ).scalar_one()
             assert trigger_count == 0
             rule_def = conn.execute(

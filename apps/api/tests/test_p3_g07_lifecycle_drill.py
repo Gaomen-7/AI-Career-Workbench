@@ -27,6 +27,7 @@ import app.services.gap_analyses as gap_service
 from app.core.errors import AppError
 from app.services.skill_catalog import SeedCatalogService
 from tests.test_migration_0002 import (
+    P3_HEAD_VERSION,
     _reset_public_schema,
     ensure_test_database,
     upgrade_head_guarded,
@@ -501,7 +502,7 @@ def _build_personal_export(conn: Connection, owner: str) -> dict[str, Any]:
         "format_version": "p3.personal_export.v1",
         "generated_at": datetime.now(UTC).isoformat(),
         "owner_id": owner,
-        "source_schema_revision": "0009",
+        "source_schema_revision": P3_HEAD_VERSION,
         "table_counts": {name: len(rows) for name, rows in tables.items()},
         "tables": manifest_tables,
         "p2_refs": p2_refs,
@@ -662,10 +663,19 @@ def test_g07_n13_static_cross_reference(engine: Engine) -> None:
 def test_g07_n05_no_public_export_or_clear_endpoints(engine: Engine) -> None:
     with _client(engine) as client:
         paths = set(client.app.openapi()["paths"])
+        # MVP Career Pack adds one owner-scoped, confirmed+fresh gated Markdown
+        # export route; every other export/erase/purge/GDPR route stays absent.
+        approved_export_paths = {"/api/v1/career-packs/{pack_id}/export"}
         assert not any(
             token in path.lower()
             for path in paths
+            if path not in approved_export_paths
             for token in ("/export", "/erase", "/purge", "/gdpr", "personal-data")
+        )
+        career_pack_paths = [p for p in paths if p.startswith("/api/v1/career-packs")]
+        assert career_pack_paths
+        assert all(
+            "delete" not in client.app.openapi()["paths"][path] for path in career_pack_paths
         )
         some_uuid = str(uuid.uuid4())
         probes = [
@@ -716,7 +726,10 @@ def test_g07_n06_n07_b01_b02_b03_export_and_clear_drill(engine: Engine) -> None:
         tables = export["tables"]
         manifest = export["manifest"]
         assert manifest["format_version"] == "p3.personal_export.v1"
-        assert manifest["owner_id"] == owner_a and manifest["source_schema_revision"] == "0009"
+        assert (
+            manifest["owner_id"] == owner_a
+            and manifest["source_schema_revision"] == P3_HEAD_VERSION
+        )
         assert "p2_refs" in manifest and "exclusions" in manifest
         for name, rows in tables.items():
             assert manifest["tables"][name]["row_count"] == len(rows)

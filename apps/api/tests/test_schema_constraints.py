@@ -311,7 +311,9 @@ def test_p1_and_p2_business_tables_exist(engine: Engine) -> None:
         "gap_analysis_items",
         "gap_recommendations",
     }
-    assert names - P1_TABLES == {"alembic_version"} | P2_TABLES | p3_tables
+    # MVP Career Pack adds migration 0010 (one new table career_packs).
+    mvp_cp_tables = {"career_packs"}
+    assert names - P1_TABLES == {"alembic_version"} | P2_TABLES | p3_tables | mvp_cp_tables
 
 
 def test_column_types_and_nullability(engine: Engine) -> None:

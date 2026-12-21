@@ -1554,6 +1554,14 @@ def _compute_freshness(
     return {"matches_current_inputs": len(changed) == 0, "changed_inputs": changed}
 
 
+def compute_gap_freshness(session: Session, analysis: GapAnalysis) -> dict[str, Any]:
+    """Public wrapper (MVP CP reuse) over the M3 freshness computation."""
+    snapshot_obj = analysis.input_snapshot_json
+    if not isinstance(snapshot_obj, dict):
+        raise _integrity()
+    return _compute_freshness(session, analysis, cast(dict[str, Any], snapshot_obj))
+
+
 def list_gap_analyses(
     session: Session,
     *,

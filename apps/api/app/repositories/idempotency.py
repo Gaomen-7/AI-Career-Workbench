@@ -110,6 +110,10 @@ OP_SKILL_MAPPINGS_REVIEW: Final = "skill_mappings.review"
 OP_SKILL_MAPPINGS_CONFIRM: Final = "skill_mappings.confirm"
 OP_GAP_ANALYSES_CREATE: Final = "gap_analyses:create"
 OP_GAP_ANALYSES_CONFIRM: Final = "gap_analyses.confirm"
+# MVP Career Pack append-only extension (MVP-CP-03; disjoint from legacy ops)
+OP_CAREER_PACKS_CREATE: Final = "career_packs:create"
+OP_CAREER_PACKS_UPDATE: Final = "career_packs.update"
+OP_CAREER_PACKS_CONFIRM: Final = "career_packs.confirm"
 
 P3_COLLECTION_OPERATIONS: Final[frozenset[str]] = frozenset(
     {
@@ -117,6 +121,7 @@ P3_COLLECTION_OPERATIONS: Final[frozenset[str]] = frozenset(
         OP_SKILLS_CREATE,
         OP_SKILL_MAPPINGS_GENERATE,
         OP_GAP_ANALYSES_CREATE,
+        OP_CAREER_PACKS_CREATE,
     }
 )
 
@@ -130,6 +135,8 @@ P3_SCOPED_OPERATIONS: Final[frozenset[str]] = frozenset(
         OP_SKILLS_RESTORE,
         OP_SKILL_MAPPINGS_CONFIRM,
         OP_GAP_ANALYSES_CONFIRM,
+        OP_CAREER_PACKS_UPDATE,
+        OP_CAREER_PACKS_CONFIRM,
     }
 )
 

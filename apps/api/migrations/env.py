@@ -34,6 +34,14 @@ run registers all ten business tables on Base.metadata (previously the P2
 tables were only registered when the application imported them). The
 database target guard, connection injection, frozen targets and the T1.6b
 dedicated entry are unchanged.
+
+MVP Career Pack (CP-02, Product Owner authorized): a second dedicated
+controlled entry (migrations/mvp_cp_upgrade_workbench.py) may upgrade the
+development database `workbench` from its verified prior revision (0006..0009)
+to head. It requires an injected connection AND the exact boolean marker
+config.attributes["mvp_cp_upgrade_workbench"] is True; the marker carries no
+database name and can only switch the frozen target to "workbench". The
+default engine_from_config path ignores it and stays workbench_test-only.
 """
 
 from alembic import context
@@ -41,6 +49,7 @@ from sqlalchemy import Connection, engine_from_config, pool, text
 
 from app.core.config import get_settings
 from app.domain.base import Base
+from app.domain.career_pack import entities as career_pack_entities  # noqa: F401  (registers MVP CP table)
 from app.domain.gap import entities as gap_entities  # noqa: F401  (registers M3 tables)
 from app.domain.jd import entities  # noqa: F401  (registers tables on Base.metadata)
 from app.domain.p2 import entities as p2_entities  # noqa: F401  (registers T3-T5 P2 tables)
@@ -101,7 +110,12 @@ def run_migrations_online() -> None:
         # marker (exact boolean True) switches the frozen target to workbench;
         # any other value keeps the normal workbench_test target.
         t1_6b = config.attributes.get("t1_6b_upgrade_head") is True
-        allowed = T1_6B_TARGET_DATABASE if t1_6b else ALLOWED_MIGRATION_DATABASE
+        mvp_cp = config.attributes.get("mvp_cp_upgrade_workbench") is True
+        allowed = (
+            T1_6B_TARGET_DATABASE
+            if (t1_6b or mvp_cp)
+            else ALLOWED_MIGRATION_DATABASE
+        )
         _run_on_connection(injected, allowed)
         return
     connectable = engine_from_config(

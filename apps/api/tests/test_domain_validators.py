@@ -17,6 +17,7 @@ from pydantic import ValidationError
 from sqlalchemy import CheckConstraint, String, UniqueConstraint, Uuid
 
 from app.domain.base import Base
+from app.domain.career_pack import entities as career_pack_entities  # noqa: F401  (M4 registration)
 from app.domain.gap import entities as gap_entities  # noqa: F401  (P3 registration)
 from app.domain.jd import entities
 from app.domain.jd.enums import (
@@ -225,7 +226,7 @@ def test_metadata_registers_exactly_the_p1_and_p2_tables() -> None:
     # regardless of test collection order. P3.1 adds the frozen P3 tables to
     # the exact registered set (design freeze Registry v1.18).
     assert entities.Job.__tablename__ == "jobs"
-    assert set(Base.metadata.tables) == P1_TABLES | P2_TABLES | P3_TABLES
+    assert set(Base.metadata.tables) == P1_TABLES | P2_TABLES | P3_TABLES | {"career_packs"}
 
 
 def test_timestamp_lifecycle_columns() -> None:
