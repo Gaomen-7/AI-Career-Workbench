@@ -1,0 +1,592 @@
+........................................................................ [  9%]
+...................................................................s.... [ 18%]
+........................................................................ [ 27%]
+........................................................................ [ 37%]
+F................................................F...................... [ 46%]
+........................................................................ [ 55%]
+........................................................................ [ 64%]
+........................................................................ [ 74%]
+...................................s............................s....... [ 83%]
+..............................................F.F.........FF..FFF....... [ 92%]
+.................................................s..F.FF.F               [100%]
+================================== FAILURES ===================================
+__________________ test_parent_chain_and_given_tree_not_head __________________
+
+workspace = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_parent_chain_and_given_tr0/workspace')
+
+    def test_parent_chain_and_given_tree_not_head(workspace: Path) -> None:
+        repo, first = _make_repo(workspace, "demo")
+        (repo / "second.txt").write_text("2\n", encoding="utf-8")
+        _git(repo, "add", ".")
+>       _git(repo, "commit", "-q", "-m", "second")
+
+tests\test_git_import_integration.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cwd = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_parent_chain_and_given_tr0/workspace/demo')
+args = ('commit', '-q', '-m', 'second')
+env = {'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\admin\\AppData\\Roaming', 'CHROME_CRASHPAD_PIPE_NAME': '...OUD_CONFIG_FILE': 'C:\\Users\\admin\\AppData\\Local\\Doubao\\User Data\\Default\\cloud_config\\cloud_config.json', ...}
+
+    def _git(cwd: Path, *args: str) -> str:
+        """Fixture-side git (synthetic repo creation only, controlled env)."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_CONFIG_SYSTEM=os.devnull,
+            GIT_TERMINAL_PROMPT="0",
+        )
+        proc = subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Test User",
+                "-c",
+                "user.email=test@example.test",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                f"core.hooksPath={os.devnull}",
+                "-c",
+                "init.defaultBranch=main",
+                *args,
+            ],
+            cwd=cwd,
+            env=env,
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError: fatal: cannot lock ref 'HEAD': Unable to create 'D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_parent_chain_and_given_tr0/workspace/demo/.git/HEAD.lock': File exists.
+E         
+E         Another git process seems to be running in this repository, or the lock file may be stale
+E         
+E       assert 128 == 0
+E        +  where 128 = CompletedProcess(args=['git', '-c', 'user.name=Test User', '-c', 'user.email=test@example.test', '-c', 'commit.gpgsign...AD.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale\n").returncode
+
+tests\test_git_import_integration.py:72: AssertionError
+_____________________ test_nested_directory_tree_manifest _____________________
+
+workspace = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_nested_directory_tree_man0/workspace')
+
+    def test_nested_directory_tree_manifest(workspace: Path) -> None:
+        repo, sha = _make_repo(workspace, "demo")
+        deep = repo / "a" / "b"
+        deep.mkdir(parents=True)
+        (deep / "c.txt").write_text("c\n", encoding="utf-8")
+        _git(repo, "add", ".")
+>       _git(repo, "commit", "-q", "-m", "deep")
+
+tests\test_git_security_remediation.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cwd = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_nested_directory_tree_man0/workspace/demo')
+args = ('commit', '-q', '-m', 'deep')
+env = {'ALLUSERSPROFILE': 'C:\\ProgramData', 'APPDATA': 'C:\\Users\\admin\\AppData\\Roaming', 'CHROME_CRASHPAD_PIPE_NAME': '...OUD_CONFIG_FILE': 'C:\\Users\\admin\\AppData\\Local\\Doubao\\User Data\\Default\\cloud_config\\cloud_config.json', ...}
+
+    def _git(cwd: Path, *args: str) -> str:
+        """Fixture-side git (synthetic repo creation only, controlled env)."""
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        env.update(
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_CONFIG_SYSTEM=os.devnull,
+            GIT_TERMINAL_PROMPT="0",
+        )
+        proc = subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=Test User",
+                "-c",
+                "user.email=test@example.test",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                f"core.hooksPath={os.devnull}",
+                "-c",
+                "init.defaultBranch=main",
+                *args,
+            ],
+            cwd=cwd,
+            env=env,
+            shell=False,
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+>       assert proc.returncode == 0, proc.stderr
+E       AssertionError: fatal: cannot lock ref 'HEAD': Unable to create 'D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_nested_directory_tree_man0/workspace/demo/.git/HEAD.lock': File exists.
+E         
+E         Another git process seems to be running in this repository, or the lock file may be stale
+E         
+E       assert 128 == 0
+E        +  where 128 = CompletedProcess(args=['git', '-c', 'user.name=Test User', '-c', 'user.email=test@example.test', '-c', 'commit.gpgsign...AD.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale\n").returncode
+
+tests\test_git_import_integration.py:72: AssertionError
+_ TestTransactionOutcomeIsolationAndRecovery.test_reconcile_deletes_after_original_transaction_rolls_back _
+
+self = <tests.test_remediation_r2.TestTransactionOutcomeIsolationAndRecovery object at 0x000002B408B7ED70>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_deletes_after_o0/uploads')
+
+    def test_reconcile_deletes_after_original_transaction_rolls_back(
+        self,
+        engine: Engine,
+        settings: Settings,
+        upload_root: Path,
+    ) -> None:
+        sid, final = self._plant_pending(upload_root, b"aborted-in-flight")
+        append_journal(upload_root, "commit_uncertain", sid)
+        key = storage_transaction_advisory_key(sid)
+        conn = engine.connect()
+        tx = conn.begin()
+        try:
+            held = conn.execute(
+                text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": key}
+            ).scalar_one()
+            assert held is True
+            reconcile_uploads(engine, settings)
+            assert final.exists()
+            assert f"reconciled {sid}" not in _journal(upload_root)
+            tx.rollback()
+        finally:
+            conn.close()
+        # Transaction terminated without commit -> deletion now proven safe.
+        reconcile_uploads(engine, settings)
+>       assert not final.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_deletes_after_o0/uploads/22/22377dc4-69d4-4225-9f9e-f24395ad006e.bin').exists
+
+tests\test_remediation_r2.py:389: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  acw.uploads:upload_storage.py:928 upload reconciliation deferred: transaction for 22377dc4-69d4-4225-9f9e-f24395ad006e not yet terminated
+_ TestTransactionOutcomeIsolationAndRecovery.test_failed_rollback_keeps_final_as_uncertain_then_reconcile_recovers _
+
+self = <tests.test_remediation_r2.TestTransactionOutcomeIsolationAndRecovery object at 0x000002B4086B6210>
+client = <starlette.testclient.TestClient object at 0x000002B40BF0A470>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_failed_rollback_keeps_fin0/uploads')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B40C58A200>
+
+    def test_failed_rollback_keeps_final_as_uncertain_then_reconcile_recovers(
+        self,
+        client: TestClient,
+        engine: Engine,
+        settings: Settings,
+        upload_root: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        project = _create_project(client)
+    
+        def _raise_integrity(self: Session, *args: object, **kwargs: object) -> None:
+            raise IntegrityError("COMMIT", {}, Exception("server rejected"))
+    
+        def _broken_rollback(self: Session, *args: object, **kwargs: object) -> None:
+            raise RuntimeError("rollback failed")
+    
+        monkeypatch.setattr(Session, "commit", _raise_integrity)
+        monkeypatch.setattr(Session, "rollback", _broken_rollback)
+        with pytest.raises(UploadCommitUncertainError):
+            upload_service.create_uploaded_evidence(
+                engine,
+                settings,
+                UUID(project["id"]),
+                self._parsed(b"rollback-broken"),
+                request_hash="f" * 64,
+                idempotency_key=_key(),
+            )
+        monkeypatch.undo()
+        # Rollback could not prove termination -> the final file is kept and
+        # marked uncertain, never deleted or marked aborted in-process.
+        finals = _final_files(upload_root)
+        assert len(finals) == 1 and finals[0].read_bytes() == b"rollback-broken"
+        sid = finals[0].name[: -len(".bin")]
+        journal = _journal(upload_root)
+        assert f"pending {sid}" in journal
+        assert f"commit_uncertain {sid}" in journal
+        assert f"aborted {sid}" not in journal
+        assert _evidence_rows(engine, project["id"]) == []
+        # Simulate termination of the broken connection's backend session.
+        engine.dispose()
+        reconcile_uploads(engine, settings)
+>       assert not finals[0].exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_failed_rollback_keeps_fin0/uploads/2b/2b8a94e2-f39a-4ae6-a608-d75e68bc3207.bin').exists
+
+tests\test_remediation_r2.py:471: AssertionError
+_ TestCommitIsolationAndRecovery.test_definite_commit_server_error_deletes_final_and_records_aborted _
+
+self = <tests.test_remediation_uploads.TestCommitIsolationAndRecovery object at 0x000002B408B1F750>
+client = <starlette.testclient.TestClient object at 0x000002B40BF0AAD0>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_definite_commit_server_er0/uploads')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B40984F540>
+
+    def test_definite_commit_server_error_deletes_final_and_records_aborted(
+        self,
+        client: TestClient,
+        engine: Engine,
+        settings: Settings,
+        upload_root: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        project = _create_project(client)
+    
+        def _raise_integrity(self: Session, *args: object, **kwargs: object) -> None:
+            raise IntegrityError("COMMIT", {}, Exception("server rejected"))
+    
+        monkeypatch.setattr(Session, "commit", _raise_integrity)
+        with pytest.raises(IntegrityError):
+            upload_service.create_uploaded_evidence(
+                engine,
+                settings,
+                UUID(project["id"]),
+                self._parsed(b"definite-server"),
+                request_hash="c" * 64,
+                idempotency_key=_key(),
+            )
+        monkeypatch.undo()
+>       assert _final_files(upload_root) == []
+E       AssertionError: assert [WindowsPath(...f4d10bb.bin')] == []
+E         
+E         Left contains one more item: WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_definite_commit_server_er0/uploads/4f/4f642145-8e7c-42d0-90c7-d6a88f4d10bb.bin')
+E         Use -v to get more diff
+
+tests\test_remediation_uploads.py:319: AssertionError
+_ TestCommitIsolationAndRecovery.test_commit_session_error_before_send_is_definite _
+
+self = <tests.test_remediation_uploads.TestCommitIsolationAndRecovery object at 0x000002B408B1F4D0>
+client = <starlette.testclient.TestClient object at 0x000002B407FE79B0>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_commit_session_error_befo0/uploads')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B408EC59B0>
+
+    def test_commit_session_error_before_send_is_definite(
+        self,
+        client: TestClient,
+        engine: Engine,
+        settings: Settings,
+        upload_root: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        project = _create_project(client)
+    
+        def _raise_session(self: Session, *args: object, **kwargs: object) -> None:
+            raise InvalidRequestError("COMMIT not sent")
+    
+        monkeypatch.setattr(Session, "commit", _raise_session)
+        with pytest.raises(InvalidRequestError):
+            upload_service.create_uploaded_evidence(
+                engine,
+                settings,
+                UUID(project["id"]),
+                self._parsed(b"definite-session"),
+                request_hash="d" * 64,
+                idempotency_key=_key(),
+            )
+        monkeypatch.undo()
+>       assert _final_files(upload_root) == []
+E       AssertionError: assert [WindowsPath(...d405246.bin')] == []
+E         
+E         Left contains one more item: WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_commit_session_error_befo0/uploads/b6/b6f346a8-cacd-4790-b2f8-9872cd405246.bin')
+E         Use -v to get more diff
+
+tests\test_remediation_uploads.py:355: AssertionError
+_ TestCommitIsolationAndRecovery.test_reconcile_is_deterministic_and_retries_orphan _
+
+self = <tests.test_remediation_uploads.TestCommitIsolationAndRecovery object at 0x000002B4086B7BF0>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_is_deterministi0/uploads')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B40C1A11D0>
+
+    def test_reconcile_is_deterministic_and_retries_orphan(
+        self,
+        engine: Engine,
+        settings: Settings,
+        upload_root: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        sid = str(uuid4())
+        shard = upload_root / sid[:2]
+        shard.mkdir(parents=True)
+        final = shard / f"{sid}.bin"
+        final.write_bytes(b"orphan-1")
+        upload_storage.append_journal(upload_root, "pending", sid)
+        reconcile_uploads(engine, settings)
+>       assert not final.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_is_deterministi0/uploads/82/8269e0cf-2e5d-4aa5-9b4e-90857c04bb22.bin').exists
+
+tests\test_remediation_uploads.py:441: AssertionError
+_ TestCommitIsolationAndRecovery.test_reconcile_fails_closed_on_unreadable_active_reservation _
+
+self = <tests.test_remediation_uploads.TestCommitIsolationAndRecovery object at 0x000002B408894490>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_fails_closed_on0/uploads')
+
+    def test_reconcile_fails_closed_on_unreadable_active_reservation(
+        self, engine: Engine, settings: Settings, upload_root: Path
+    ) -> None:
+        upload_id = str(uuid4())
+        reservation_sid = str(uuid4())
+        reservation = reserve_capacity(settings, upload_root, upload_id, reservation_sid)
+        lock_path = reservation.lock_path
+        with open(lock_path, "r+b") as handle:
+            handle.seek(1)
+            handle.write(b"not-a-valid-uuid")
+            handle.flush()
+        sid = str(uuid4())
+        shard = upload_root / sid[:2]
+        shard.mkdir(exist_ok=True)
+        final = shard / f"{sid}.bin"
+        final.write_bytes(b"protected")
+        upload_storage.append_journal(upload_root, "pending", sid)
+        reconcile_uploads(engine, settings)
+        assert final.exists()
+        assert f"reconciled {sid}" not in _journal(upload_root)
+        release_reservation(reservation)
+        reconcile_uploads(engine, settings)
+>       assert not final.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_fails_closed_on0/uploads/18/18412898-a47d-4a75-8cee-fe3ac602967b.bin').exists
+
+tests\test_remediation_uploads.py:491: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  acw.uploads:upload_storage.py:851 upload reconciliation: invalid active reservation id 1097ff99-9ec0-48ab-9143-f8a15253e5b6.lock
+WARNING  acw.uploads:upload_storage.py:967 upload reconciliation skipped: active reservation metadata unreadable; fail-closed
+_ TestOrphanTempQuotaAndCrossProcess.test_orphan_temp_file_counts_against_quota _
+
+self = <tests.test_remediation_uploads.TestOrphanTempQuotaAndCrossProcess object at 0x000002B408B1F250>
+workspace = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_orphan_temp_file_counts_a0/workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_orphan_temp_file_counts_a0/uploads')
+
+    def test_orphan_temp_file_counts_against_quota(
+        self, workspace: Path, upload_root: Path
+    ) -> None:
+        settings = Settings(
+            _env_file=None,
+            p2_workspace_root=str(workspace),
+            p2_upload_root=str(upload_root),
+            p2_upload_max_file_bytes=100,
+            p2_upload_max_total_bytes=150,
+        )
+        orphan_upload_id = str(uuid4())
+        orphan_sid = str(uuid4())
+        shard = upload_root / orphan_sid[:2]
+        shard.mkdir(parents=True)
+        tmp = shard / f"tmp-{orphan_upload_id}.part"
+        tmp.write_bytes(b"o" * 100)
+        with pytest.raises(UploadStorageFullError):
+            reserve_capacity(settings, upload_root, str(uuid4()), str(uuid4()))
+        tmp.unlink()
+>       reservation = reserve_capacity(settings, upload_root, str(uuid4()), str(uuid4()))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_remediation_uploads.py:520: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._upload_max_file_bytes=100, p2_upload_max_total_bytes=150, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_orphan_temp_file_counts_a0/uploads')
+upload_id = '4d961724-331c-4077-aa74-c9a3b1e3ecc6'
+storage_id = '8ab0910c-9ca6-4ce7-9360-3119b8e7f3bb'
+
+    def reserve_capacity(
+        settings: Settings, upload_root: Path, upload_id: str, storage_id: str
+    ) -> Reservation:
+        """Atomic admission under quota.lock using filesystem-derived usage."""
+        state = ensure_state_dirs(upload_root)
+        quota_path = state / "quota.lock"
+        _assert_safe_under(upload_root, quota_path)
+        quota = OSFileLock(quota_path)
+        if not quota.acquire(blocking=True):
+            raise UploadStorageUnavailableError()
+        try:
+            committed, reserved = _derive_usage_locked(upload_root, settings.p2_upload_max_file_bytes)
+            _write_usage_best_effort(state, committed)
+            if (
+                committed + reserved + settings.p2_upload_max_file_bytes
+                > settings.p2_upload_max_total_bytes
+            ):
+>               raise UploadStorageFullError()
+E               app.services.upload_storage.UploadStorageFullError: Upload storage quota exceeded
+
+app\services\upload_storage.py:493: UploadStorageFullError
+_ TestUploadReadAndReconcile.test_reconcile_pending_no_db_row_deletes_and_records _
+
+self = <tests.test_uploads.TestUploadReadAndReconcile object at 0x000002B4089F96D0>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_pending_no_db_r0/uploads')
+
+    def test_reconcile_pending_no_db_row_deletes_and_records(
+        self, engine: Engine, settings: Settings, upload_root: Path
+    ) -> None:
+        sid = str(uuid4())
+        shard = upload_root / sid[:2]
+        shard.mkdir(exist_ok=True)
+        final = shard / f"{sid}.bin"
+        final.write_bytes(b"orphan")
+        upload_storage.append_journal(upload_root, "pending", sid)
+        reconcile_uploads(engine, settings)
+>       assert not final.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_pending_no_db_r0/uploads/fb/fb1577a7-b529-44d9-8b2c-b1ab6738ea2e.bin').exists
+
+tests\test_uploads.py:415: AssertionError
+_ TestUploadReadAndReconcile.test_reconcile_active_upload_protected_and_tmp_cleanup _
+
+self = <tests.test_uploads.TestUploadReadAndReconcile object at 0x000002B408201940>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_active_upload_p0/uploads')
+
+    def test_reconcile_active_upload_protected_and_tmp_cleanup(
+        self, engine: Engine, settings: Settings, upload_root: Path
+    ) -> None:
+        upload_id = str(uuid4())
+        sid = str(uuid4())
+        reservation = reserve_capacity(settings, upload_root, upload_id, sid)
+        shard = upload_root / sid[:2]
+        shard.mkdir(parents=True, exist_ok=True)
+        final = shard / f"{sid}.bin"
+        final.write_bytes(b"active")
+        tmp = shard / f"tmp-{upload_id}.part"
+        tmp.write_bytes(b"partial")
+        upload_storage.append_journal(upload_root, "pending", sid)
+        journal_before = _journal(upload_root)
+        reconcile_uploads(engine, settings)
+        # Active reservation protects final + tmp; journal untouched.
+        assert final.exists() and tmp.exists()
+        assert _journal(upload_root) == journal_before
+        release_reservation(reservation)
+        reconcile_uploads(engine, settings)
+>       assert not final.exists() and not tmp.exists()
+E       AssertionError: assert (not True)
+E        +  where True = exists()
+E        +    where exists = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_active_upload_p0/uploads/fd/fdb5be8d-9eed-4aa6-8643-f5c28d2b614f.bin').exists
+
+tests\test_uploads.py:472: AssertionError
+_ TestUploadReadAndReconcile.test_reconcile_commit_uncertain_and_db_unreachable _
+
+self = <tests.test_uploads.TestUploadReadAndReconcile object at 0x000002B408A3E7B0>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_commit_uncertai0/uploads')
+
+    def test_reconcile_commit_uncertain_and_db_unreachable(
+        self, engine: Engine, settings: Settings, upload_root: Path
+    ) -> None:
+        sid = str(uuid4())
+        shard = upload_root / sid[:2]
+        shard.mkdir(exist_ok=True)
+        final = shard / f"{sid}.bin"
+        final.write_bytes(b"uncertain")
+        upload_storage.append_journal(upload_root, "pending", sid)
+        upload_storage.append_journal(upload_root, "commit_uncertain", sid)
+        # DB unreachable -> fail-closed: no deletion, no reconciled
+        bad_engine = build_engine(UNREACHABLE_DB_URL, 1)
+        try:
+            reconcile_uploads(bad_engine, settings)
+        finally:
+            bad_engine.dispose()
+        assert final.exists()
+        assert f"reconciled {sid}" not in _journal(upload_root)
+        # DB reachable and no referencing row -> delete + reconciled
+        reconcile_uploads(engine, settings)
+>       assert not final.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_reconcile_commit_uncertai0/uploads/5c/5c9507f6-c4f8-4c86-96d0-bcd8fcab243d.bin').exists
+
+tests\test_uploads.py:495: AssertionError
+------------------------------ Captured log call ------------------------------
+WARNING  acw.uploads:upload_storage.py:980 upload reconciliation: database unreachable; fail-closed
+_ TestUploadReadAndReconcile.test_definite_db_failure_deletes_final_and_records_aborted _
+
+self = <tests.test_uploads.TestUploadReadAndReconcile object at 0x000002B4088959D0>
+client = <starlette.testclient.TestClient object at 0x000002B40964D590>
+engine = Engine(postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench_test)
+settings = Settings(database_url='postgresql+psycopg://workbench:***@127.0.0.1:5432/workbench', test_database_ur..._file_bytes=10485760, p2_upload_max_total_bytes=536870912, p2_dossier_max_bytes=2097152, p3_owner_id='local-workspace')
+upload_root = WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_definite_db_failure_delet0/uploads')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002B40BF1B380>
+
+    def test_definite_db_failure_deletes_final_and_records_aborted(
+        self,
+        client: TestClient,
+        engine: Engine,
+        settings: Settings,
+        upload_root: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        project = _create_project(client)
+        parsed = upload_service.ParsedUpload(
+            evidence_type="design",
+            title="definite",
+            description=None,
+            locator_json=None,
+            file_bytes=b"definite-bytes",
+            raw_filename="d.txt",
+            display_filename="d.txt",
+        )
+    
+        def _archived_lock(session: Session, project_id: object) -> object:
+            return SimpleNamespace(status="archived")
+    
+        monkeypatch.setattr(
+            upload_service.projects_repo, "lock_project_for_update", _archived_lock
+        )
+        with pytest.raises(Exception) as exc:
+            upload_service.create_uploaded_evidence(
+                engine,
+                settings,
+                UUID(project["id"]),
+                parsed,
+                request_hash="b" * 64,
+                idempotency_key=_key(),
+            )
+        assert getattr(exc.value, "code", None) == "project_archived"
+        monkeypatch.undo()
+>       assert _final_files(upload_root) == []
+E       AssertionError: assert [WindowsPath(...d09bad0.bin')] == []
+E         
+E         Left contains one more item: WindowsPath('D:/Project/AI Career Workbench/apps/api/pytest-of-admin/pytest-8/test_definite_db_failure_delet0/uploads/ec/ec50e203-dfca-4711-a89f-db1bed09bad0.bin')
+E         Use -v to get more diff
+
+tests\test_uploads.py:585: AssertionError
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\Project\AI Career Workbench\apps\api\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_git_import_integration.py::test_parent_chain_and_given_tree_not_head
+FAILED tests/test_git_security_remediation.py::test_nested_directory_tree_manifest
+FAILED tests/test_remediation_r2.py::TestTransactionOutcomeIsolationAndRecovery::test_reconcile_deletes_after_original_transaction_rolls_back
+FAILED tests/test_remediation_r2.py::TestTransactionOutcomeIsolationAndRecovery::test_failed_rollback_keeps_final_as_uncertain_then_reconcile_recovers
+FAILED tests/test_remediation_uploads.py::TestCommitIsolationAndRecovery::test_definite_commit_server_error_deletes_final_and_records_aborted
+FAILED tests/test_remediation_uploads.py::TestCommitIsolationAndRecovery::test_commit_session_error_before_send_is_definite
+FAILED tests/test_remediation_uploads.py::TestCommitIsolationAndRecovery::test_reconcile_is_deterministic_and_retries_orphan
+FAILED tests/test_remediation_uploads.py::TestCommitIsolationAndRecovery::test_reconcile_fails_closed_on_unreadable_active_reservation
+FAILED tests/test_remediation_uploads.py::TestOrphanTempQuotaAndCrossProcess::test_orphan_temp_file_counts_against_quota
+FAILED tests/test_uploads.py::TestUploadReadAndReconcile::test_reconcile_pending_no_db_row_deletes_and_records
+FAILED tests/test_uploads.py::TestUploadReadAndReconcile::test_reconcile_active_upload_protected_and_tmp_cleanup
+FAILED tests/test_uploads.py::TestUploadReadAndReconcile::test_reconcile_commit_uncertain_and_db_unreachable
+FAILED tests/test_uploads.py::TestUploadReadAndReconcile::test_definite_db_failure_deletes_final_and_records_aborted
+13 failed, 761 passed, 4 skipped, 1 warning in 240.49s (0:04:00)
