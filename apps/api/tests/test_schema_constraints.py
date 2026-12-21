@@ -313,7 +313,12 @@ def test_p1_and_p2_business_tables_exist(engine: Engine) -> None:
     }
     # MVP Career Pack adds migration 0010 (one new table career_packs).
     mvp_cp_tables = {"career_packs"}
-    assert names - P1_TABLES == {"alembic_version"} | P2_TABLES | p3_tables | mvp_cp_tables
+    # MVP Application Ready adds 0011 (resumes) and 0012 (interview_practices).
+    mvp_ar_tables = {"resumes", "interview_practices"}
+    assert (
+        names - P1_TABLES
+        == {"alembic_version"} | P2_TABLES | p3_tables | mvp_cp_tables | mvp_ar_tables
+    )
 
 
 def test_column_types_and_nullability(engine: Engine) -> None:

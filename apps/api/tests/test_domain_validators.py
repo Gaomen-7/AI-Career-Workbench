@@ -226,7 +226,9 @@ def test_metadata_registers_exactly_the_p1_and_p2_tables() -> None:
     # regardless of test collection order. P3.1 adds the frozen P3 tables to
     # the exact registered set (design freeze Registry v1.18).
     assert entities.Job.__tablename__ == "jobs"
-    assert set(Base.metadata.tables) == P1_TABLES | P2_TABLES | P3_TABLES | {"career_packs"}
+    assert set(Base.metadata.tables) == (
+        P1_TABLES | P2_TABLES | P3_TABLES | {"career_packs", "resumes", "interview_practices"}
+    )
 
 
 def test_timestamp_lifecycle_columns() -> None:

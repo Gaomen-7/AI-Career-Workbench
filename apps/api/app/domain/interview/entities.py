@@ -67,9 +67,7 @@ class InterviewPractice(Base):
     requirement_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
     item_kind: Mapped[str | None] = mapped_column(String(30), nullable=True)
     status: Mapped[str] = mapped_column(String(24), nullable=False)
-    answer_json: Mapped[dict[str, object]] = mapped_column(
-        JSONB, nullable=False, default=dict
-    )
+    answer_json: Mapped[dict[str, object]] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=_utcnow
     )

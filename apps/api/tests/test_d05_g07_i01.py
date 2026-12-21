@@ -202,7 +202,7 @@ def test_d05_g07_i01_full_chain_drill(engine: Engine) -> None:
         db_name = conn.execute(text("SELECT current_database()")).scalar_one()
         assert db_name == "workbench_test"
         version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-        assert version == P3_HEAD_VERSION == "0010"
+        assert version == P3_HEAD_VERSION == "0012"
     with Session(engine) as session:
         with session.begin():
             SeedCatalogService.import_seed(session)

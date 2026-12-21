@@ -664,8 +664,13 @@ def test_g07_n05_no_public_export_or_clear_endpoints(engine: Engine) -> None:
     with _client(engine) as client:
         paths = set(client.app.openapi()["paths"])
         # MVP Career Pack adds one owner-scoped, confirmed+fresh gated Markdown
-        # export route; every other export/erase/purge/GDPR route stays absent.
-        approved_export_paths = {"/api/v1/career-packs/{pack_id}/export"}
+        # export route; MVP Application Ready adds the resume Markdown export
+        # route (same confirmed+fresh gate). Every other export/erase/purge/GDPR
+        # route stays absent.
+        approved_export_paths = {
+            "/api/v1/career-packs/{pack_id}/export",
+            "/api/v1/resumes/{resume_id}/export",
+        }
         assert not any(
             token in path.lower()
             for path in paths

@@ -64,6 +64,8 @@ P3_TABLES = {
 }
 # MVP Career Pack (migration 0010): one new persisted table registered on Base.
 MVP_CP_TABLES = {"career_packs"}
+# MVP Application Ready: migration 0011 adds resumes; 0012 adds interview_practices.
+MVP_AR_TABLES = {"resumes", "interview_practices"}
 
 
 @pytest.fixture(scope="module")
@@ -318,7 +320,9 @@ def test_standalone_alembic_metadata_registration(test_db_url: str) -> None:
     # P2-specific structural assertions in this module stay pinned at 0006.
     upgrade_head_guarded(test_db_url)
     assert P1_TABLES | ALL_P2_TABLES <= _table_names(test_db_url)
-    assert set(Base.metadata.tables) == P1_TABLES | ALL_P2_TABLES | P3_TABLES | MVP_CP_TABLES
+    assert set(Base.metadata.tables) == (
+        P1_TABLES | ALL_P2_TABLES | P3_TABLES | MVP_CP_TABLES | MVP_AR_TABLES
+    )
     env = {**os.environ, "DATABASE_URL": test_db_url}
     result = subprocess.run(
         [sys.executable, "-m", "alembic", "check"],

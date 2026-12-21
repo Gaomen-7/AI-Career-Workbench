@@ -170,9 +170,7 @@ def _counts(content: dict[str, Any]) -> dict[str, int]:
         "experience_count": len(content["experiences"]),
         "education_count": len(content["education"]),
         "filled_basics_count": sum(
-            1
-            for key in ("full_name", "email", "phone", "location")
-            if content["basics"].get(key)
+            1 for key in ("full_name", "email", "phone", "location") if content["basics"].get(key)
         )
         + len(content["basics"]["links"]),
     }
@@ -296,9 +294,7 @@ def _build_candidates(
         if ps is not None:
             matched_profile_skill_ids.add(str(ps.id))
         skill_name = (
-            skill_name_by_id.get(item.target_skill_id)
-            if item.target_skill_id is not None
-            else None
+            skill_name_by_id.get(item.target_skill_id) if item.target_skill_id is not None else None
         )
         supporting: list[dict[str, Any]] = []
         ev_summary = item.evidence_summary_json
@@ -326,13 +322,13 @@ def _build_candidates(
             "block_kind": block_kind,
         }
         if (
-        item_kind == "no_gap"
-        and ps is not None
-        and block_kind in ("existing_claim", "user_edited")
-    ):
+            item_kind == "no_gap"
+            and ps is not None
+            and block_kind in ("existing_claim", "user_edited")
+        ):
             origin = (
-            "existing_claim" if block_kind == "existing_claim" else "user_edited_unverified"
-        )
+                "existing_claim" if block_kind == "existing_claim" else "user_edited_unverified"
+            )
             skill_candidates.append(
                 {
                     "candidate_key": f"skill:{item.id}",
@@ -383,9 +379,7 @@ def _build_candidates(
                     "item_kind": item_kind,
                     "requirement_name": req.name,
                     "reason": (
-                        item_kind
-                        if item_kind != "no_gap"
-                        else "not_supported_by_declaration"
+                        item_kind if item_kind != "no_gap" else "not_supported_by_declaration"
                     ),
                 }
             )
@@ -435,19 +429,19 @@ def _build_candidates(
         )
 
     education_candidates: list[dict[str, Any]] = []
-    for rec in edu_rows:
+    for edu in edu_rows:
         education_candidates.append(
             {
-                "candidate_key": f"education:{rec.id}",
-                "institution": rec.institution,
-                "degree": rec.degree,
-                "field_of_study": rec.field_of_study,
-                "start_date": _date_out(rec.start_date, rec.start_date_precision),
-                "end_date": _date_out(rec.end_date, rec.end_date_precision),
-                "is_current": rec.is_current,
-                "description": rec.description,
-                "highlights": list(rec.highlights_json or []),
-                "source_ref": {"ref_type": "education_record", "ref_id": str(rec.id)},
+                "candidate_key": f"education:{edu.id}",
+                "institution": edu.institution,
+                "degree": edu.degree,
+                "field_of_study": edu.field_of_study,
+                "start_date": _date_out(edu.start_date, edu.start_date_precision),
+                "end_date": _date_out(edu.end_date, edu.end_date_precision),
+                "is_current": edu.is_current,
+                "description": edu.description,
+                "highlights": list(edu.highlights_json or []),
+                "source_ref": {"ref_type": "education_record", "ref_id": str(edu.id)},
                 "origin": "profile_education",
                 "selectable": True,
             }
@@ -932,7 +926,7 @@ def list_resumes(
 
 
 def get_resume_detail(
-    session,
+    session: Session,
     *,
     owner_id: str,
     resume_id: uuid.UUID,

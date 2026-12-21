@@ -119,9 +119,7 @@ def _fresh_pack_for_write(
         raise _err("career_pack_superseded", 409)
     freshness = pack_service.compute_pack_freshness(session, pack=pack, owner_id=owner_id)
     if not freshness["matches_current_inputs"]:
-        raise _err(
-            "career_pack_stale", 409, {"changed_inputs": list(freshness["changed_inputs"])}
-        )
+        raise _err("career_pack_stale", 409, {"changed_inputs": list(freshness["changed_inputs"])})
     return pack, sections
 
 

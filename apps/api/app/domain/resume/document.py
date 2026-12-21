@@ -255,14 +255,14 @@ def validate_content(content: object) -> dict[str, Any]:
         if not _date_token(entry["start_date"]) or not _date_token(entry["end_date"]):
             raise ResumeIntegrityError("experience dates invalid")
         if not isinstance(entry["is_current"], bool) or not isinstance(
-        entry["user_declared"], bool
-    ):
+            entry["user_declared"], bool
+        ):
             raise ResumeIntegrityError("experience flags invalid")
         if entry["is_current"] and entry["end_date"] is not None:
             raise ResumeIntegrityError("experience current with end_date")
         if not _opt_text(entry["description"], max_len=2000) or not _highlights(
-        entry["highlights"]
-    ):
+            entry["highlights"]
+        ):
             raise ResumeIntegrityError("experience text invalid")
         if not _source_ref(entry["source_ref"], allowed_types=EXPERIENCE_REF_TYPES):
             raise ResumeIntegrityError("experience source_ref invalid")
@@ -284,14 +284,14 @@ def validate_content(content: object) -> dict[str, Any]:
         if not _date_token(entry["start_date"]) or not _date_token(entry["end_date"]):
             raise ResumeIntegrityError("education dates invalid")
         if not isinstance(entry["is_current"], bool) or not isinstance(
-        entry["user_declared"], bool
-    ):
+            entry["user_declared"], bool
+        ):
             raise ResumeIntegrityError("education flags invalid")
         if entry["is_current"] and entry["end_date"] is not None:
             raise ResumeIntegrityError("education current with end_date")
         if not _opt_text(entry["description"], max_len=2000) or not _highlights(
-        entry["highlights"]
-    ):
+            entry["highlights"]
+        ):
             raise ResumeIntegrityError("education text invalid")
         if not _source_ref(entry["source_ref"], allowed_types=("education_record",)):
             raise ResumeIntegrityError("education source_ref invalid")
@@ -300,9 +300,7 @@ def validate_content(content: object) -> dict[str, Any]:
     return doc
 
 
-def check_reference_policy(
-    content: dict[str, Any], allowed: dict[str, set[str]]
-) -> None:
+def check_reference_policy(content: dict[str, Any], allowed: dict[str, set[str]]) -> None:
     """Reject source refs outside the pack's revision or non-supported gap items."""
     for entry in content["skills"]:
         ref = entry["source_ref"]

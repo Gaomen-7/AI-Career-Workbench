@@ -51,10 +51,12 @@ from app.core.config import get_settings
 from app.domain.base import Base
 from app.domain.career_pack import entities as career_pack_entities  # noqa: F401  (registers MVP CP table)
 from app.domain.gap import entities as gap_entities  # noqa: F401  (registers M3 tables)
+from app.domain.interview import entities as interview_entities  # noqa: F401  (registers MVP interview_practices table)
 from app.domain.jd import entities  # noqa: F401  (registers tables on Base.metadata)
 from app.domain.p2 import entities as p2_entities  # noqa: F401  (registers T3-T5 P2 tables)
 from app.domain.profile import entities as profile_entities  # noqa: F401  (registers M1 tables)
 from app.domain.project import entities as project_entities  # noqa: F401  (registers P2 tables)
+from app.domain.resume import entities as resume_entities  # noqa: F401  (registers MVP resumes table)
 from app.domain.skills import entities as skills_entities  # noqa: F401  (registers M2 tables)
 
 config = context.config
@@ -111,11 +113,7 @@ def run_migrations_online() -> None:
         # any other value keeps the normal workbench_test target.
         t1_6b = config.attributes.get("t1_6b_upgrade_head") is True
         mvp_cp = config.attributes.get("mvp_cp_upgrade_workbench") is True
-        allowed = (
-            T1_6B_TARGET_DATABASE
-            if (t1_6b or mvp_cp)
-            else ALLOWED_MIGRATION_DATABASE
-        )
+        allowed = T1_6B_TARGET_DATABASE if (t1_6b or mvp_cp) else ALLOWED_MIGRATION_DATABASE
         _run_on_connection(injected, allowed)
         return
     connectable = engine_from_config(

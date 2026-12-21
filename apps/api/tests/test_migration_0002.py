@@ -30,10 +30,11 @@ from tests.conftest import API_ROOT
 
 EXPECTED_TEST_DB = "workbench_test"
 REPO_ROOT = Path(API_ROOT).parents[1]
-# P2 migration chain head asserted by P2 migration tests. P3 adds 0007-0009 and
-# MVP Career Pack adds 0010; the true head (0010) is asserted by the P3 migration tests.
+# P2 migration chain head asserted by P2 migration tests. P3 adds 0007-0009,
+# MVP Career Pack adds 0010, MVP Application Ready adds 0011 (resumes) and 0012
+# (interview_practices); the true head (0012) is asserted by the migration tests.
 HEAD_VERSION = "0006"
-P3_HEAD_VERSION = "0010"
+P3_HEAD_VERSION = "0012"
 
 
 class DatabaseTargetError(RuntimeError):

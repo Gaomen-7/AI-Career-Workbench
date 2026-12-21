@@ -425,9 +425,7 @@ def validated_pack_parts(pack: CareerPack) -> tuple[dict[str, Any], dict[str, An
     return _validated_parts(pack)
 
 
-def compute_pack_freshness(
-    session: Session, *, pack: CareerPack, owner_id: str
-) -> dict[str, Any]:
+def compute_pack_freshness(session: Session, *, pack: CareerPack, owner_id: str) -> dict[str, Any]:
     """Public wrapper around the validated Career Pack freshness computation."""
     snapshot, _sections = _validated_parts(pack)
     return _compute_pack_freshness(session, pack=pack, snapshot=snapshot, owner_id=owner_id)
